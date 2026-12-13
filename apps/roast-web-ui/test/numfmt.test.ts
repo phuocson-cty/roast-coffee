@@ -26,3 +26,8 @@ describe('localizeDecimals', () => {
   test('vi: a bare degree sign', () => expect(localizeDecimals('vi', 'TP 99.7°')).toBe('TP 99,7°'));
   test('en is unchanged', () => expect(localizeDecimals('en', 'Nạp 15.0 kg, 58.0%')).toBe('Nạp 15.0 kg, 58.0%'));
 });
+
+test('the separator follows the language and thousands are never grouped', () => {
+  expect(formatNumber('vi', 1234.5, 1)).toBe('1234,5');
+  expect(formatNumber('en', 1234.5, 1)).toBe('1234.5');
+});

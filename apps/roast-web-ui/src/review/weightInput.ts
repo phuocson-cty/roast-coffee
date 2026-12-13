@@ -1,5 +1,5 @@
 import { parseDecimal, type Result } from '@roast/core';
-import type { Locale } from '@roast/i18n';
+import { decimalSeparator, type Locale } from '@roast/i18n';
 import { BATCH_KG, type Command } from '@roast/protocol/browser';
 
 /** A typed weight (`12,4` or `12.4`) in kg, or null when it is empty, not a number or outside 0.1 to 100. */
@@ -12,7 +12,7 @@ export function parseKg(text: string): number | null {
 export function formatKgInput(locale: Locale, kg: number | null): string {
   if (kg === null) return '';
   const s = String(kg);
-  return locale === 'vi' ? s.replace('.', ',') : s;
+  return decimalSeparator(locale) === ',' ? s.replace('.', ',') : s;
 }
 
 /**

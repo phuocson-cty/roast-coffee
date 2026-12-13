@@ -1,5 +1,5 @@
 import { isRoasting, type BatchMeta, type BatchSummary, type Phase, type RoastEvent, type Sample, type SessionState } from '@roast/core';
-import { t, type Locale } from '@roast/i18n';
+import { DEFAULT_LOCALE, t, type Locale } from '@roast/i18n';
 import type { ChannelInfo, DeviceStatus, EmailStatus, LiveSample, ServerMessage, Snapshot } from '@roast/protocol/browser';
 import { fmt } from './format.js';
 
@@ -63,7 +63,7 @@ export const initialView: ViewModel = {
   channels: [],
   warnings: [],
   defaults: { lot: '', weightKg: 0, species: null },
-  locale: 'vi',
+  locale: DEFAULT_LOCALE,
   message: null,
 };
 

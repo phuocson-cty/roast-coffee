@@ -1,3 +1,4 @@
+import { LOCALES, type Locale } from '@roast/i18n';
 import { z } from 'zod';
 import { BATCH_KG, LOT_MAX, NOTE_MAX, OPERATOR_MAX } from './commandRules.js';
 import type {
@@ -27,7 +28,7 @@ export type SmtpSettings = { host: string; port: number; secure: boolean; user: 
 
 /** Settings as clients see them: never includes the SMTP password. */
 export type PublicSettings = {
-  locale: 'vi' | 'en';
+  locale: Locale;
   roastery: RoasteryInfo | null;
   machine: { profile: string; port: string };
   batch: BatchSettings;
@@ -37,7 +38,7 @@ export type PublicSettings = {
 
 /** A partial update: only the fields present change. `smtp: null` removes the SMTP block. */
 export type SettingsPatch = {
-  locale?: 'vi' | 'en';
+  locale?: Locale;
   roastery?: Partial<RoasteryInfo>;
   machine?: Partial<{ profile: string; port: string }>;
   batch?: Partial<BatchSettings>;
@@ -128,7 +129,7 @@ export interface Snapshot {
   /** What the next Charge starts with: the last named lot, its species and weight (`species` null: none said). */
   defaults: { lot: string; weightKg: number; species: Species | null };
   clockSynced: boolean;
-  locale: 'vi' | 'en';
+  locale: Locale;
   setupComplete: boolean;
   summary: BatchSummary | null;
   /** `ready`: smtp is configured and a password is saved. `queued`: mails still waiting to go. */
@@ -192,7 +193,7 @@ const smtpFields = {
 /** Strict at every level: an unknown field is rejected, and the error names its path. Value ranges are checked by roastd's config schema. */
 const settingsPatchSchema = z
   .object({
-    locale: z.enum(['vi', 'en']).optional(),
+    locale: z.enum(LOCALES).optional(),
     roastery: z
       .object({
         name: short.min(1).optional(),

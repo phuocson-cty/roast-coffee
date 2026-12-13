@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parse, YAMLParseError } from 'yaml';
 import { z } from 'zod';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@roast/i18n';
 import {
   BATCH_LIMITS,
   defaultSocketPath,
@@ -16,7 +17,7 @@ import {
 import { expandHome } from './paths.js';
 
 export interface Config {
-  locale: 'vi' | 'en';
+  locale: Locale;
   machine: { profile: string; port: string };
   roastery?: RoasteryInfo;
   batch: BatchSettings;
@@ -33,7 +34,8 @@ const limited = ({ min, max, integer }: { min: number; max: number; integer: boo
   (integer ? z.number().int() : z.number()).min(min).max(max);
 
 export const configSchema = z.object({
-  locale: z.enum(['vi', 'en']).default('vi'),
+  // Any string here: a language this version does not know must not stop roastd (finishConfig, loadConfigWithWarnings).
+  locale: z.string().default(DEFAULT_LOCALE),
   machine: z
     .object({ profile: z.string().min(1).default('simulator'), port: z.string().min(1).default(SIM_PORT) })
     .prefault({}),
@@ -89,9 +91,10 @@ function unknownKeys(raw: unknown, parsed: unknown, prefix = ''): string[] {
   );
 }
 
-/** Fills in the socket default and types the parsed result. */
+/** Fills in the socket default, replaces an unknown language and types the parsed result. */
 export function finishConfig(data: z.output<typeof configSchema>): Config {
-  return { ...data, paths: { ...data.paths, socket: data.paths.socket ?? defaultSocketPath() } } as Config;
+  const locale = isLocale(data.locale) ? data.locale : DEFAULT_LOCALE;
+  return { ...data, locale, paths: { ...data.paths, socket: data.paths.socket ?? defaultSocketPath() } } as Config;
 }
 
 /** Zod issues as `path: message`, joined, so an error names the field. */
@@ -128,6 +131,7 @@ export function loadConfigWithWarnings(file: string): { config: Config; warnings
   if (!parsed.success) throw new Error(`invalid config ${file}: ${describeIssues(parsed.error)}`);
   const warnings = unknownKeys(raw, parsed.data).map((k) => `unknown key ${k}`);
   if (parsed.data.smtp && !isEmailAddress(parsed.data.smtp.from)) warnings.push(SMTP_FROM_WARNING);
+  if (!isLocale(parsed.data.locale)) warnings.push(`unknown language ${parsed.data.locale}: using ${DEFAULT_LOCALE}`);
   return { config: finishConfig(parsed.data), warnings };
 }
 

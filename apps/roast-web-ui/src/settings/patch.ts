@@ -1,4 +1,4 @@
-import type { MessageKey } from '@roast/i18n';
+import { isLocale, type MessageKey } from '@roast/i18n';
 import { passwordNeededAgain, type BatchSettings, type PublicSettings, type RoasteryInfo, type SettingsPatch, type SmtpSettings } from '@roast/protocol/browser';
 import {
   BATCH_FIELDS,
@@ -165,7 +165,7 @@ export function buildPatch(original: PublicSettings, form: SettingsForm): PatchR
   }
 
   const patch: SettingsPatch = {};
-  if ((form.locale === 'vi' || form.locale === 'en') && form.locale !== original.locale) patch.locale = form.locale;
+  if (isLocale(form.locale) && form.locale !== original.locale) patch.locale = form.locale;
   const roastery = roasteryPatch(original, form, base);
   if (Object.keys(roastery).length > 0) patch.roastery = roastery;
   const machine = machinePatch(original, form, base);

@@ -20,8 +20,16 @@ export function languageName(locale: Locale): string {
   return t(locale, 'lang.name');
 }
 
+const separators = new Map<Locale, ',' | '.'>();
+
+/** The language's decimal separator, from `Intl`. Kept: numbers are formatted many times a second. */
 export function decimalSeparator(locale: Locale): ',' | '.' {
-  return new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === 'decimal')?.value === ',' ? ',' : '.';
+  let found = separators.get(locale);
+  if (!found) {
+    found = new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === 'decimal')?.value === ',' ? ',' : '.';
+    separators.set(locale, found);
+  }
+  return found;
 }
 
 /** `catalog`'s phrase for `key`, or `fallback`'s when it has none, with `{name}` placeholders filled; one with no param stays as written. */
