@@ -4,6 +4,7 @@ import { parseRecipient } from '@roast/client';
 import { t, type Locale } from '@roast/i18n';
 import type { Command } from '@roast/protocol/browser';
 import { errorText } from '../app/errorText';
+import { LanguageSelect } from './LanguageSelect';
 
 export interface EmailBoxProps {
   batchId: string;
@@ -18,6 +19,9 @@ export interface EmailBoxProps {
 /** The recipient and the send button for a dropped batch. An empty or malformed address is refused here, before any send. */
 export function EmailBox({ batchId, defaultTo, locale, send, notify }: EmailBoxProps) {
   const [to, setTo] = useState(defaultTo ?? '');
+  // The language of the report: the screen's until another is picked.
+  const [picked, setPicked] = useState<Locale | null>(null);
+  const language = picked ?? locale;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -37,7 +41,7 @@ export function EmailBox({ batchId, defaultTo, locale, send, notify }: EmailBoxP
     busyRef.current = true;
     setBusy(true);
     setError(null);
-    void send({ cmd: 'email', batchId, to: parsed.to })
+    void send({ cmd: 'email', batchId, to: parsed.to, locale: language })
       .catch((err: unknown): Result<never> => ({ ok: false, code: 'INTERNAL', message: err instanceof Error ? err.message : String(err) }))
       .then((result) => {
         busyRef.current = false;
@@ -73,6 +77,7 @@ export function EmailBox({ batchId, defaultTo, locale, send, notify }: EmailBoxP
           {t(locale, busy ? 'web.prompt.sending' : 'web.batches.email')}
         </button>
       </div>
+      <LanguageSelect value={language} label={t(locale, 'web.lang.label')} onChange={setPicked} />
       {error !== null && (
         <p className="ferr" role="alert" title={error}>
           {error}

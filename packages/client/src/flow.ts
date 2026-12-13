@@ -1,5 +1,5 @@
 import type { SessionState } from '@roast/core';
-import type { MessageKey } from '@roast/i18n';
+import type { Locale, MessageKey } from '@roast/i18n';
 import { BATCH_KG, isEmailAddress, LOT_MAX, type Command } from '@roast/protocol/browser';
 import type { Intent, Mode } from './keys.js';
 import { MARK_SLOTS, type Pill, type PillId } from './pills.js';
@@ -38,7 +38,8 @@ export interface FlowState {
 export type FlowInput =
   | { type: 'pills'; pills: Pill[]; defaultIndex: number; now: number } // whenever pillsFor(view) output changes
   | { type: 'intent'; intent: Intent; now: number }
-  | { type: 'promptSubmit'; value: string; now: number }
+  // `locale`: the language picked for the report, in the email prompt.
+  | { type: 'promptSubmit'; value: string; locale?: Locale; now: number }
   | { type: 'promptCancel'; now: number }
   | { type: 'result'; ok: boolean; now: number }
   | { type: 'disconnected' };
@@ -245,7 +246,7 @@ function onConfirmIntent(s: FlowState, intent: Intent, now: number, ctx: FlowCon
   return send(disarmed, { cmd: s.armed.pill });
 }
 
-function onPromptSubmit(s: FlowState, rawValue: string, now: number, ctx: FlowContext): Step {
+function onPromptSubmit(s: FlowState, rawValue: string, locale: Locale | undefined, now: number, ctx: FlowContext): Step {
   const prompt = s.prompt;
   if (!prompt) return done(s);
   // Phones auto-capitalise and add trailing spaces, so `X` and `x ` cancel too (the check only; other values are trimmed below).
@@ -268,7 +269,7 @@ function onPromptSubmit(s: FlowState, rawValue: string, now: number, ctx: FlowCo
       const waiting: FlowState = { ...s, error: null, prompt: { ...prompt, sending: true } };
       return prompt.batchId === undefined
         ? noBatch(finished)
-        : send(waiting, { cmd: 'email', batchId: prompt.batchId, to: to.to }, { key: 'mail.queued', params: { to: to.to } });
+        : send(waiting, { cmd: 'email', batchId: prompt.batchId, to: to.to, ...(locale && { locale }) }, { key: 'mail.queued', params: { to: to.to } });
     }
   }
 }
@@ -313,7 +314,7 @@ export function flowStep(s: FlowState, input: FlowInput, ctx: FlowContext): Step
     case 'intent':
       return onIntent(s, input.intent, input.now, ctx);
     case 'promptSubmit':
-      return onPromptSubmit(s, input.value, input.now, ctx);
+      return onPromptSubmit(s, input.value, input.locale, input.now, ctx);
     case 'promptCancel':
       // A prompt cancelled while its command is still out: the answer must not hold Enter back, and shows only its message.
       return s.prompt ? done({ ...closePrompt(s, input.now), ...(s.prompt.sending ? { inFlight: false } : {}) }) : done(s);

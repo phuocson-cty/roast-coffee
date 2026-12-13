@@ -249,6 +249,16 @@ button:disabled {
   color: var(--text);
   white-space: nowrap;
 }
+/* Where a report is sent, the list has its label beside it. */
+.dialog .lang-pick,
+.bform .lang-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dim);
+}
+
 /* In the menu the list speaks for itself: its label is for screen readers. */
 .tabs .lang-label {
   position: absolute;

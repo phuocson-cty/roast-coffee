@@ -125,7 +125,7 @@ export function SettingsScreen({ view, api, active, send, notify, onAskReset, de
   };
 
   const sendTest = async (to: string): Promise<string | null> => {
-    const result = await send({ cmd: 'test_email', to });
+    const result = await send({ cmd: 'test_email', to, locale });
     if (result.ok) {
       notify(t(locale, 'mail.testSent', { to }), 'info');
       return null;

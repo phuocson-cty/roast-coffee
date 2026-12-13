@@ -1,3 +1,4 @@
+import type { Locale } from '@roast/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Result } from '@roast/core';
 import { t } from '@roast/i18n';
@@ -15,7 +16,7 @@ export interface FlowApi {
   /** Runs one action button: a confirm pill arms first and runs on its second press. */
   run(pill: PillId): void;
   intent(i: Intent): void;
-  promptSubmit(value: string): void;
+  promptSubmit(value: string, locale?: Locale): void;
   promptCancel(): void;
 }
 
@@ -148,7 +149,7 @@ export function useFlow(
     [intent],
   );
 
-  const promptSubmit = useCallback((value: string): void => feed({ type: 'promptSubmit', value, now: now() }), [feed]);
+  const promptSubmit = useCallback((value: string, locale?: Locale): void => feed({ type: 'promptSubmit', value, locale, now: now() }), [feed]);
 
   const promptCancel = useCallback((): void => feed({ type: 'promptCancel', now: now() }), [feed]);
 
