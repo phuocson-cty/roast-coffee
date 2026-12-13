@@ -1,7 +1,7 @@
 import { isRoasting } from '@roast/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { longBatchMinutes } from '@roast/client';
-import { t } from '@roast/i18n';
+import { t, type Locale } from '@roast/i18n';
 import type { Command } from '@roast/protocol/browser';
 import { AppLockScreen } from '../components/AppLockScreen';
 import { OperatorDialog } from '../components/OperatorDialog';
@@ -20,6 +20,7 @@ import { RoastScreen } from '../screens/RoastScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { SummaryScreen } from '../screens/SummaryScreen';
 import { addRecent, loadRecent, persistRecent, type RecentStorage } from '../settings/operators';
+import { LANGUAGE_STORAGE_KEY, loadLanguage } from '../settings/language';
 import { dropOnLock } from '../settings/session';
 import { useChangePin } from '../settings/useChangePin';
 import { useResetDialog } from '../settings/useResetDialog';
@@ -65,10 +66,12 @@ export function App() {
   const [operator, setOperator] = useState(readOperator);
   const [tab, setTab] = useState<TabId>('roast');
   const [theme, setTheme] = useState<ThemeName>(() => loadTheme(window.localStorage));
+  // The language picked on this phone; until one is, it follows the roastery's.
+  const [language, setLanguage] = useState<Locale | null>(() => loadLanguage(recentStorage()));
   // The note typed and not yet sent. Held here: it outlives the roast screen (a tab change, Details) and waits for the next batch.
   const [note, setNote] = useState('');
 
-  const { lock, view, send, notify, bridgeError, pin, getPin, bridgeOp } = useRoastWeb(operator === '' ? null : operator);
+  const { lock, view, send, notify, bridgeError, pin, getPin, bridgeOp } = useRoastWeb(operator === '' ? null : operator, language);
 
   // ---- who is roasting: the dialog opens from the next-batch card and from Settings; nothing waits for a name ----
   const [recent, setRecent] = useState<string[]>(() => loadRecent(recentStorage()));
@@ -193,6 +196,15 @@ export function App() {
     setTheme(name);
   }, []);
 
+  const chooseLanguage = useCallback((locale: Locale): void => {
+    store(LANGUAGE_STORAGE_KEY, locale);
+    setLanguage(locale);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = view.locale;
+  }, [view.locale]);
+
   const closePicker = useCallback((): void => {
     setPicking(false);
     const back = pickerReturnRef.current;
@@ -277,10 +289,10 @@ export function App() {
   );
 
   const { locale } = view;
-  const submitPrompt = (value: string): void => {
+  const submitPrompt = (value: string, mailLanguage: Locale): void => {
     // Nothing can be sent now, and a submit would close the prompt: say so and keep the text. `x` still cancels.
     if (offline && value.trim().toLowerCase() !== 'x') return notify(t(locale, 'flow.notConnected'), 'error');
-    flowApi.promptSubmit(value);
+    flowApi.promptSubmit(value, mailLanguage);
   };
   // Notes log at once, with no dialog: the command goes out and only a failure says anything.
   const quick = (cmd: Command): Promise<boolean> => quickSend({ send: gatedSend, notify, offline, locale }, cmd);
@@ -326,7 +338,7 @@ export function App() {
   const toastOnChart = onRoast && !dialogOpen;
   return (
     <div className={onRoast ? 'app on-roast' : 'app'} ref={appRef}>
-      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} detailsOpen={detailsOpen} flow={flow} onRun={run} />
+      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} onLocale={chooseLanguage} detailsOpen={detailsOpen} flow={flow} onRun={run} />
       <div className="banners">
         {offline && (
           <div className="banner" role="alert">

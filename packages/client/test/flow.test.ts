@@ -611,6 +611,12 @@ describe('email prompt', () => {
     expect(r.state.prompt).toEqual({ kind: 'email', field: 0, values: ['khach@example.com'], batchId: '20261207-01', openedAt: 1000 });
   });
 
+  it('the language chosen in the prompt goes with the report', () => {
+    const r = emailPrompt();
+    expect(sends(r.step({ type: 'promptSubmit', value: 'a@b.vn', locale: 'en', now: 1400 })))
+      .toEqual([{ cmd: 'email', batchId: '20261207-01', to: 'a@b.vn', locale: 'en' }]);
+  });
+
   it('an Enter within 400 ms of the prompt opening is ignored; after it an address sends', () => {
     const r = emailPrompt();
     expect(r.step(submit('', 1100))).toEqual([]);

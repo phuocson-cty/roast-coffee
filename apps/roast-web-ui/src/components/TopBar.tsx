@@ -1,11 +1,12 @@
 import { isRoasting } from '@roast/core';
 import { secondaryFor, type FlowState, type PillId, type ViewModel } from '@roast/client';
-import { t, type MessageKey } from '@roast/i18n';
+import { t, type Locale, type MessageKey } from '@roast/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { closesEditPanel, EDIT_PANEL_ATTR } from '../app/useHotkeys';
 import { formatNumber } from '../numfmt';
 import { shortBatchId } from '../review/lastBatchLine';
 import { THEME_NAMES, type ThemeName } from '../theme/tokens';
+import { LanguageSelect } from './LanguageSelect';
 import { menuScreen, menuShown, pressClosesMenu } from './topMenu';
 
 export type TabId = 'roast' | 'batches' | 'settings';
@@ -20,6 +21,8 @@ export interface TopBarProps {
   onTab(tab: TabId): void;
   theme: ThemeName;
   onTheme(name: ThemeName): void;
+  /** This phone picks its own language. */
+  onLocale(locale: Locale): void;
   /** The Details screen is open: it has these buttons itself. */
   detailsOpen?: boolean;
   flow: FlowState;
@@ -28,10 +31,10 @@ export interface TopBarProps {
 
 /**
  * Link state, device status, recording and the batch line; while a batch runs on the Roast tab, Abort (two presses, as
- * armed by the flow); and the menu: the Roast tab's other buttons, the tabs and the theme. On a phone the menu is behind
+ * armed by the flow); and the menu: the Roast tab's other buttons, the tabs, the language and the theme. On a phone the menu is behind
  * ☰ (the CSS decides: it is the same buttons in every layout).
  */
-export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, detailsOpen = false, flow, onRun }: TopBarProps) {
+export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale, detailsOpen = false, flow, onRun }: TopBarProps) {
   const { locale, connected, batch } = view;
   const live = connected && bridgeError === null;
   const recording = isRoasting(view.state);
@@ -153,6 +156,14 @@ export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, detailsO
               {t(locale, `web.tab.${id}`)}
             </button>
           ))}
+          <LanguageSelect
+            value={locale}
+            label={t(locale, 'web.lang.label')}
+            onChange={(l) => {
+              onLocale(l);
+              setMenuOpen(false);
+            }}
+          />
           <label className="theme-pick">
             <span className="sr-only">{t(locale, 'web.theme.label')}</span>
             <select value={theme} onChange={(e) => {

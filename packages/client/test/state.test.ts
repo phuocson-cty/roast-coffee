@@ -246,3 +246,27 @@ describe('longBatchMinutes', () => {
     expect(at('ROASTING', null)).toBeNull();
   });
 });
+
+describe('the language of a phone', () => {
+  it('a phone with its own language keeps it across snapshots, event lines included', () => {
+    const v = run(
+      initialView,
+      { type: 'deviceLocale', locale: 'en' },
+      { type: 'snapshot', snapshot: snap({ locale: 'vi' }), at: 1 },
+      { type: 'snapshot', snapshot: snap({ locale: 'vi' }), at: 2 },
+      { type: 'server', msg: { type: 'event', event: ev('FC', 500), replaced: null }, at: 3 },
+    );
+    expect(v.locale).toBe('en');
+    expect(v.message?.text).toContain('First Crack');
+  });
+
+  it('a phone with no choice follows the roastery language, also when it changes', () => {
+    const v = run(initialView, { type: 'snapshot', snapshot: snap({ locale: 'en' }), at: 1 });
+    expect(v.locale).toBe('en');
+    expect(run(v, { type: 'snapshot', snapshot: snap({ locale: 'vi' }), at: 2 }).locale).toBe('vi');
+  });
+
+  it('a roastery language this page does not have yet shows the default', () => {
+    expect(run(initialView, { type: 'snapshot', snapshot: snap({ locale: 'xx' as never }), at: 1 }).locale).toBe('vi');
+  });
+});

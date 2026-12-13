@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Result } from '@roast/core';
-import { appReducer, initialView, type ViewModel } from '@roast/client';
+import { appReducer, viewFor, type ViewModel } from '@roast/client';
+import type { Locale } from '@roast/i18n';
 import { t } from '@roast/i18n';
 import type { Command, ServerMessage } from '@roast/protocol/browser';
 import { NO_PIN, type BridgeOpFn, type PinState } from '../app/pinModel';
@@ -41,8 +42,9 @@ export interface RoastWeb {
 }
 
 /** One WebSocket to the web server, reconnecting with backoff; `operator` changes reconnect. */
-export function useRoastWeb(operator: string | null): RoastWeb {
-  const [view, dispatch] = useReducer(appReducer, initialView);
+export function useRoastWeb(operator: string | null, deviceLocale: Locale | null): RoastWeb {
+  const [view, dispatch] = useReducer(appReducer, deviceLocale, viewFor);
+  useEffect(() => dispatch({ type: 'deviceLocale', locale: deviceLocale }), [deviceLocale]);
   const [lockState, lockDispatch] = useReducer(lockStep, INITIAL_LOCK);
   const lockStepRef = useRef(lockState.step);
   lockStepRef.current = lockState.step;

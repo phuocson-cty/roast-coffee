@@ -1,3 +1,4 @@
+import type { Locale } from '@roast/i18n';
 import type { EmailStatus } from '@roast/protocol';
 import type { OutboxRow, Store } from '../store.js';
 import { redact, type MailMessage } from './compose.js';
@@ -54,11 +55,11 @@ export class Outbox {
   constructor(private readonly deps: OutboxDeps) {}
 
   /** Queues a mail for a batch. The caller ticks afterwards. */
-  enqueue(batchId: string, to: string): number {
+  enqueue(batchId: string, to: string, locale?: Locale): number {
     const { store, now } = this.deps;
     const at = now();
     if (store.countEmailsSince(at - HOUR_MS) >= MAX_EMAILS_PER_HOUR) throw new RateLimitError();
-    return store.enqueueEmail(batchId, to, at);
+    return store.enqueueEmail(batchId, to, at, locale ?? null);
   }
 
   /**

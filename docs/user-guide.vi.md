@@ -22,7 +22,7 @@ Màn hình không hỏi tên khi mở. Tên người rang được chọn ở ph
 trên thiết bị đó và được lưu cùng mỗi mẻ. Chưa chọn tên thì mẻ vẫn được ghi, dưới nguồn `web`. Nếu trang
 ghi `Ứng dụng đã khoá` thì nhập mã PIN của ứng dụng trước (mục 9).
 
-Trên cùng có ba thẻ: `Rang`, `Mẻ rang` và `Cài đặt`. Bên cạnh là ô chọn giao diện: `Sáng`, `Tối` hoặc `Ấm`. Trên điện thoại, ba thẻ và ô chọn giao diện nằm sau nút ☰ (`Menu`) ở góc trên.
+Trên cùng có ba thẻ: `Rang`, `Mẻ rang` và `Cài đặt`. Bên cạnh là ô chọn ngôn ngữ của điện thoại hoặc máy tính bảng này (`English`, `Tiếng Việt`) và ô chọn giao diện: `Sáng`, `Tối` hoặc `Ấm`. Trên điện thoại, ba thẻ, ô ngôn ngữ và ô giao diện nằm sau nút ☰ (`Menu`) ở góc trên. Chưa chọn thì màn hình dùng ngôn ngữ mặc định của xưởng (mục 8); đã chọn thì thiết bị đó giữ ngôn ngữ ấy.
 
 ## 2. Thẻ `Rang`
 
@@ -165,7 +165,7 @@ ví dụ `đã cân 2/3` (2 trong 3 mẻ đã rang xong có khối lượng), v�
 - **Sửa mẻ.** Khung `Sửa mẻ` có cho mọi mẻ, kể cả mẻ đang rang: chọn `Loại cà phê` (bấm lại nút đang chọn, hoặc `Chưa chọn`, để bỏ chọn), sửa `Nguyên liệu` (không được để trống) và `Khối lượng nhân xanh (kg)`
   (khối lượng hạt cho vào máy, không phải khối lượng sau rang), rồi bấm `Lưu`. Mọi thay đổi được lưu lại cùng người sửa, lúc sửa và giá trị cũ; chưa có màn hình nào xem lịch sử này.
 - **Khối lượng sau rang.** Nhập khối lượng vào ô `Khối lượng sau rang (kg)` rồi bấm `Lưu khối lượng`. Hao hụt và thanh tổng của ngày cập nhật ngay. Sau này bạn vẫn sửa lại được theo cách đó.
-- **Email.** Ô `Gửi tới` có sẵn địa chỉ đã dùng lần trước; bấm `Gửi báo cáo`. Màn hình hỏi mã PIN một lần cho mỗi lần kết nối (mục 9). Địa chỉ sai báo
+- **Email.** Ô `Gửi tới` có sẵn địa chỉ đã dùng lần trước, ô `Ngôn ngữ` có sẵn ngôn ngữ của màn hình; sửa nếu cần rồi bấm `Gửi báo cáo`. Màn hình hỏi mã PIN một lần cho mỗi lần kết nối (mục 9). Địa chỉ sai báo
   `Địa chỉ email không hợp lệ`. Chỉ gửi được mẻ đã rang xong, và chỉ khi đã cài email (nếu chưa, màn hình nhắc cách cài).
 - **Mẻ mẫu.** `Dùng làm mẻ mẫu` chọn mẻ này làm đường để rang theo; khi đó nút đổi thành `Bỏ mẻ mẫu`.
   **Mẻ mẫu dùng chung cho mọi màn hình:** biểu đồ Rang của mọi trình duyệt đều hiện nó, và nó ở đó cho tới khi có người bấm `Bỏ mẻ mẫu`
@@ -198,7 +198,7 @@ lần đầu mở thẻ trong một kết nối, màn hình hỏi mã PIN. Nếu
 Biểu mẫu gồm các khung dưới đây và **một** nút `Lưu cài đặt` ở cuối. Ô nhập sai thì có chữ đỏ ngay dưới ô (ví dụ `Khối lượng từ 0,1 đến 100 kg`) và nút chưa bấm được
 cho đến khi bạn sửa xong. Khi còn thay đổi chưa lưu, cạnh nút hiện `Có thay đổi chưa lưu`; chuyển sang thẻ khác rồi quay lại không làm mất chữ bạn đã gõ. Chỉ những ô bạn đã sửa mới được gửi đi.
 
-- **`Ngôn ngữ`**: hai nút `Tiếng Việt` và `English`. Ngôn ngữ này dùng cho mọi màn hình và cho email báo cáo.
+- **`Ngôn ngữ mặc định của xưởng`**: các nút `English` và `Tiếng Việt`. Màn hình dùng ngôn ngữ này cho đến khi ai đó chọn ngôn ngữ khác trên thiết bị ấy (mục 4), và đây là ngôn ngữ của báo cáo tự gửi cho quản lý.
 - **`Cơ sở rang`**: `Tên cơ sở rang` (bắt buộc), `Tiền tố mã mẻ (A-Z, 0-9, tối đa 8)`, `Địa chỉ`, `Liên hệ (điện thoại hoặc email)` và `Tệp logo (png/jpg, trong thư mục ~/.config/roastd)`.
   Tiền tố tự gợi ý từ chữ cái đầu của tên và đổi theo tên cho đến khi bạn tự gõ tiền tố. Ba ô sau cùng có thể bỏ trống. Logo là đường dẫn tệp trên máy Pi, không phải tải tệp lên.
   Khi chưa có thông tin cơ sở rang (máy mới, hoặc ngay sau khi đặt lại), chưa lưu được gì cho đến khi tên và tiền tố hợp lệ: `Nhập tên cơ sở rang`, `Tiền tố gồm 1 đến 8 ký tự A-Z hoặc 0-9`.
@@ -222,7 +222,7 @@ Thêm nữa:
 - `Người nhận mặc định` và tệp logo, một khi đã lưu, **không xoá được ở đây**: `Không xoá được ở đây. Dùng mục Đặt lại để xoá.` Xoá trống ô thì giá trị cũ vẫn giữ nguyên.
 - **Gửi thử.** Gõ địa chỉ vào ô `Gửi email thử tới` (để trống thì dùng người nhận mặc định đã lưu, hiện mờ trong ô; không có cả hai thì báo `Nhập địa chỉ nhận email thử`) rồi bấm `Gửi email thử`.
   Trong lúc gửi nút ghi `Đang gửi, tối đa 45 giây…`; gửi được thì có thông báo `Đã gửi email thử tới ...`, không được thì lý do hiện ngay dưới ô (bằng tiếng Anh, như máy chủ thư trả về).
-  Email thử luôn dùng cài đặt **đã lưu**, nên khi bạn vừa sửa các ô email, dưới ô hiện `Email thử dùng cài đặt email đã lưu. Hãy lưu các thay đổi trước.`
+  Email thử viết bằng ngôn ngữ của màn hình bạn đang dùng. Email thử luôn dùng cài đặt **đã lưu**, nên khi bạn vừa sửa các ô email, dưới ô hiện `Email thử dùng cài đặt email đã lưu. Hãy lưu các thay đổi trước.`
 
 **Lưu và khởi động lại.** Bấm `Lưu cài đặt`. Trong lúc lưu mọi ô bị khoá và nút ghi `Đang lưu…`; xong thì biểu mẫu hiện đúng những giá trị `roastd` đã lưu. Có hai trường hợp:
 
@@ -276,8 +276,8 @@ Từng bước:
 3. Gõ `RESET` vào ô `Gõ RESET để xác nhận` (không phân biệt chữ hoa thường). Nút `Đặt lại` chỉ bấm được khi từ gõ đúng. Muốn thôi thì bấm `Hủy` hoặc Esc.
 4. Bấm `Đặt lại`. Màn hình báo `Đã đặt lại cài đặt. Hãy cài đặt lại, bắt đầu từ tên cơ sở rang.` (kèm `roastd đang khởi động lại…` nếu máy rang hoặc một ngưỡng của mẻ phải đổi lại). Màn hình chuyển sang tiếng Việt, các mặc định mỗi mẻ hiện giá trị mặc định, còn phần cơ sở rang và email thì trống; dải `Chưa hoàn tất cài đặt, nên máy rang có thể chưa được ghi lại.` hiện trên mọi thẻ, và bạn điền lại cơ sở rang, bắt đầu từ tên.
 
-Cụ thể, đặt lại đưa về mặc định: ngôn ngữ (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp) và cài đặt email kèm mật khẩu.
-Mọi mẻ rang, mẫu đo, tệp xuất, nhật ký, mẻ mẫu, tên người rang, mã PIN và kiểu hiển thị của từng thiết bị đều giữ nguyên. Không có cách hoàn tác: các giá trị cũ không được sao lưu trước.
+Cụ thể, đặt lại đưa về mặc định: ngôn ngữ mặc định của xưởng (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp) và cài đặt email kèm mật khẩu.
+Mọi mẻ rang, mẫu đo, tệp xuất, nhật ký, mẻ mẫu, tên người rang, mã PIN, kiểu hiển thị và ngôn ngữ của từng thiết bị đều giữ nguyên. Không có cách hoàn tác: các giá trị cũ không được sao lưu trước.
 Email đang chờ gửi sẽ báo thất bại (vì email không còn được cài).
 
 ### Mã PIN của cả ứng dụng (tuỳ chọn)
@@ -302,7 +302,7 @@ Các tệp nằm trên máy Pi, không nằm trong điện thoại hay máy tín
 
 ### Gửi báo cáo bằng email
 
-Việc này chỉ dùng được khi đã cài email (mục 8). Email viết bằng ngôn ngữ đã chọn trong thẻ `Cài đặt`. Thư là một báo cáo ngắn: kết quả, cân vào, cân ra và hao hụt, biểu đồ nhiệt độ hạt ngay trong thư,
+Việc này chỉ dùng được khi đã cài email (mục 8). Email viết bằng ngôn ngữ bạn chọn lúc gửi; thư tự gửi cho quản lý dùng ngôn ngữ mặc định của xưởng. Thư là một báo cáo ngắn: kết quả, cân vào, cân ra và hao hụt, biểu đồ nhiệt độ hạt ngay trong thư,
 và `Diễn biến mẻ rang` theo từng giai đoạn (viết từ những gì đã ghi: các mốc, lúc chỉnh gas và gió, ghi chú). Thư kèm biểu đồ đầy đủ (PNG) và dữ liệu (CSV) của mẻ.
 
 **Tự gửi cho quản lý.** Điền `Email quản lý` trong khung `Email` của thẻ `Cài đặt` thì mỗi mẻ rang xong sẽ tự gửi tới địa chỉ đó, một lần:
@@ -315,9 +315,9 @@ và `Diễn biến mẻ rang` theo từng giai đoạn (viết từ những gì 
 Để trống ô rồi lưu là tắt tự gửi.
 
 **Ngay sau khi Xả.** Bấm `Gửi email`, nút trên cùng (trên điện thoại nằm trong ☰; có cả ở trang tổng kết; chỉ hiện khi đã cài email). Ô `Gửi tới` mở ra đã điền sẵn địa chỉ dùng
-lần trước; sửa nếu cần rồi bấm `Đồng ý`. Màn hình hỏi mã PIN một lần cho mỗi lần kết nối (mục 9).
+lần trước, ô `Ngôn ngữ` có sẵn ngôn ngữ của màn hình; sửa nếu cần rồi bấm `Đồng ý`. Màn hình hỏi mã PIN một lần cho mỗi lần kết nối (mục 9).
 
-**Từ một mẻ cũ.** Ở thẻ `Mẻ rang`, mở mẻ rồi bấm `Gửi báo cáo`. Chỉ gửi được mẻ đã rang xong.
+**Từ một mẻ cũ.** Ở thẻ `Mẻ rang`, mở mẻ, chọn `Ngôn ngữ` rồi bấm `Gửi báo cáo`. Chỉ gửi được mẻ đã rang xong.
 
 **Sau khi gửi,** có thông báo cho biết thư đang ở đâu:
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { t, type Locale } from '@roast/i18n';
+import { decimalSeparator, t, type Locale } from '@roast/i18n';
 import type { FormErrors, SettingsForm } from '../../settings/form';
 
 /** What every settings card gets: the form, its errors by field, and one way to change fields. */
@@ -81,7 +81,7 @@ export function TextField(p: TextFieldProps) {
 
 /** A number as typed: the form keeps it with a point (a comma typed in either language is stored as a point), vi shows a comma. */
 export function NumberField({ locale, value, onChange, ...p }: Omit<TextFieldProps, 'value' | 'onChange' | 'inputMode' | 'numeric'> & { locale: Locale; value: string; onChange(value: string): void }) {
-  const shown = locale === 'vi' ? value.replace('.', ',') : value;
+  const shown = decimalSeparator(locale) === ',' ? value.replace('.', ',') : value;
   return <TextField {...p} numeric inputMode="decimal" value={shown} onChange={(v) => onChange(v.replace(',', '.'))} />;
 }
 

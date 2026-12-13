@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { DEFAULT_ENGINE_OPTIONS } from '@roast/core';
+import { en } from '@roast/i18n';
 import type { EmailStatus } from '@roast/protocol';
 import { loadConfig } from '../src/config.js';
 import type { MailMessage } from '../src/mail/compose.js';
@@ -125,4 +126,27 @@ test('a failed test mail is reported without the password', async () => {
   const r = await m.mail.test('buyer@example.com');
   expect(r).toMatchObject({ ok: false, code: 'INTERNAL' });
   expect(JSON.stringify([r, m.logs])).not.toContain(SMTP.password);
+});
+
+test('a queued report keeps its own language; one with none takes the roastery language when it is sent', async () => {
+  const m = make({ manager: false });
+  m.config.locale = 'vi';
+  m.busy.value = true;
+  const id = m.dropped();
+  m.mail.queue(id, 'vi@example.com', 'vi');
+  m.mail.queue(id, 'default@example.com');
+  m.config.locale = 'en';
+  m.busy.value = false;
+  await m.mail.tick();
+  await m.settle(2);
+  const subject = (to: string) => m.sent.find((x) => x.to === to)!.subject;
+  expect(subject('vi@example.com')).toContain('Báo cáo mẻ rang');
+  expect(subject('default@example.com')).toContain('Roast report');
+});
+
+test('the test mail is written in the language asked for', async () => {
+  const m = make();
+  m.config.locale = 'vi';
+  await m.mail.test('a@example.com', 'en');
+  expect(m.sent.at(-1)!.subject).toContain(en['mail.testSubject']);
 });

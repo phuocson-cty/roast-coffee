@@ -1,3 +1,4 @@
+import { LOCALES, type Locale } from '@roast/i18n';
 import { z } from 'zod';
 import { BATCH_KG, LOT_MAX, NOTE_MAX, OPERATOR_MAX } from './commandRules.js';
 import type {
@@ -27,7 +28,7 @@ export type SmtpSettings = { host: string; port: number; secure: boolean; user: 
 
 /** Settings as clients see them: never includes the SMTP password. */
 export type PublicSettings = {
-  locale: 'vi' | 'en';
+  locale: Locale;
   roastery: RoasteryInfo | null;
   machine: { profile: string; port: string };
   batch: BatchSettings;
@@ -37,7 +38,7 @@ export type PublicSettings = {
 
 /** A partial update: only the fields present change. `smtp: null` removes the SMTP block. */
 export type SettingsPatch = {
-  locale?: 'vi' | 'en';
+  locale?: Locale;
   roastery?: Partial<RoasteryInfo>;
   machine?: Partial<{ profile: string; port: string }>;
   batch?: Partial<BatchSettings>;
@@ -93,8 +94,9 @@ export type Command =
   | { cmd: 'list_machines' }
   | { cmd: 'update_settings'; patch: SettingsPatch }
   | { cmd: 'reset_settings' }
-  | { cmd: 'email'; batchId: string; to: string }
-  | { cmd: 'test_email'; to: string };
+  // `locale`: the language of the mail; without it, the roastery's.
+  | { cmd: 'email'; batchId: string; to: string; locale?: Locale }
+  | { cmd: 'test_email'; to: string; locale?: Locale };
 
 /**
  * The commands that read or change the settings or send mail from the roastery's address. The web bridge refuses them until
@@ -128,7 +130,7 @@ export interface Snapshot {
   /** What the next Charge starts with: the last named lot, its species and weight (`species` null: none said). */
   defaults: { lot: string; weightKg: number; species: Species | null };
   clockSynced: boolean;
-  locale: 'vi' | 'en';
+  locale: Locale;
   setupComplete: boolean;
   summary: BatchSummary | null;
   /** `ready`: smtp is configured and a password is saved. `queued`: mails still waiting to go. */
@@ -171,6 +173,7 @@ const EMAIL_ADDRESS = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 /** One address, at most 254 characters: no list, no display name, no spaces. */
 export const isEmailAddress = (s: string): boolean => s.length <= 254 && EMAIL_ADDRESS.test(s);
 
+const mailLocale = z.enum(LOCALES).optional();
 const emailTo = z.string().refine(isEmailAddress, 'not a valid email address');
 const batchId = z.string().min(1).max(64);
 const kg = z.number().min(BATCH_KG.min).max(BATCH_KG.max);
@@ -192,7 +195,7 @@ const smtpFields = {
 /** Strict at every level: an unknown field is rejected, and the error names its path. Value ranges are checked by roastd's config schema. */
 const settingsPatchSchema = z
   .object({
-    locale: z.enum(['vi', 'en']).optional(),
+    locale: z.enum(LOCALES).optional(),
     roastery: z
       .object({
         name: short.min(1).optional(),
@@ -266,8 +269,8 @@ const commandSchema = z.discriminatedUnion('cmd', [
   z.object({ cmd: z.literal('list_machines') }),
   z.object({ cmd: z.literal('update_settings'), patch: settingsPatchSchema }),
   z.object({ cmd: z.literal('reset_settings') }).strict(),
-  z.object({ cmd: z.literal('email'), batchId, to: emailTo }),
-  z.object({ cmd: z.literal('test_email'), to: emailTo }),
+  z.object({ cmd: z.literal('email'), batchId, to: emailTo, locale: mailLocale }),
+  z.object({ cmd: z.literal('test_email'), to: emailTo, locale: mailLocale }),
 ]);
 
 export const clientMessageSchema = z.discriminatedUnion('type', [

@@ -14,6 +14,7 @@ const bar = (over: Partial<ViewModel> = {}, props: Partial<TopBarProps> = {}): s
       onTab: () => {},
       theme: THEME_NAMES[0]!,
       onTheme: () => {},
+      onLocale: () => {},
       flow: initialFlow(),
       onRun: () => {},
       ...props,
@@ -97,4 +98,10 @@ describe('TopBar buttons', () => {
     expect(html).toMatch(/class="btn menu-btn" aria-label="Menu" aria-expanded="false"/);
     expect(html).not.toContain('data-owns-escape');
   });
+});
+
+test('the menu offers every language by its own name, with the one in use chosen', () => {
+  const html = bar({ locale: 'en' });
+  expect(html).toContain('>Tiếng Việt<');
+  expect(html).toContain('<option value="en" selected="">English</option>');
 });

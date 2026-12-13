@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { summarize, type ErrorCode, type FailureReason, type Result } from '@roast/core';
 import { batchCsv, batchPng, renderPng, writeBatchFile } from '@roast/export';
+import { isLocale, type Locale } from '@roast/i18n';
 import { isEmailAddress, type EmailStatus, type Snapshot } from '@roast/protocol';
 import type { Clock } from '../clock.js';
 import type { Config } from '../config.js';
@@ -104,7 +105,7 @@ export class ReportMail {
   }
 
   /** Queues a person's own send of a dropped batch. The send runs in the background; pushes report it. */
-  queue(batchId: string, to: string): Result<{ outboxId: number }> {
+  queue(batchId: string, to: string, locale?: Locale): Result<{ outboxId: number }> {
     const { store } = this.deps;
     if (!this.ready()) return notSetUp();
     const b = store.getBatch(batchId);
@@ -112,7 +113,7 @@ export class ReportMail {
     if (b.meta.status !== 'dropped') return fail('INVALID_STATE', `batch ${batchId} is ${b.meta.status}: only a dropped batch is emailed`);
     let outboxId: number;
     try {
-      outboxId = this.outbox.enqueue(batchId, to);
+      outboxId = this.outbox.enqueue(batchId, to, locale);
     } catch (err) {
       if (err instanceof RateLimitError) return fail('BAD_REQUEST', 'too many emails in the last hour', 'email_rate_limit');
       throw err;
@@ -127,7 +128,7 @@ export class ReportMail {
    * Sends one test mail now, outside the queue, and never more than one at a time. Gives up after 45 s, and the SMTP
    * session is aborted then too. Only the redacted message leaves here.
    */
-  async test(to: string): Promise<Result<null>> {
+  async test(to: string, locale?: Locale): Promise<Result<null>> {
     if (!this.ready()) return notSetUp();
     if (this.testBusy) return fail('BAD_REQUEST', 'a test email is already being sent');
     this.testBusy = true;
@@ -136,7 +137,7 @@ export class ReportMail {
     const password = live.smtp?.password; // the one this send uses, whatever the settings say when it fails
     let timer: unknown;
     try {
-      const message = composeTest({ roastery: live.roastery, locale: live.locale, from: live.smtp!.from, to });
+      const message = composeTest({ roastery: live.roastery, locale: locale ?? live.locale, from: live.smtp!.from, to });
       const send = this.deps.send ?? smtpTransport(live.smtp!, TEST_EMAIL_TIMEOUT_MS);
       const timeout = new Promise<never>((_, reject) => {
         timer = clock.setTimeout(() => reject(new Error(`the mail server did not answer within ${TEST_EMAIL_TIMEOUT_MS / 1000} seconds`)), TEST_EMAIL_TIMEOUT_MS);
@@ -216,6 +217,8 @@ export class ReportMail {
     const b = store.getBatch(row.batchId);
     if (!b) throw new Error(`no batch ${row.batchId}`);
     if (!live.smtp) throw new Error('email is not set up');
+    // The language the mail was asked for in; a queued row may name none, or one this version no longer has.
+    const locale = isLocale(row.locale) ? row.locale : live.locale;
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const [csvFile, pngFile] = await Promise.all([this.exportedFile(`${b.meta.id}.csv`), this.exportedFile(`${b.meta.id}.png`)]);
     const png = pngFile ?? batchPng(b, timeZone);
@@ -235,7 +238,7 @@ export class ReportMail {
     const internal = this.managerAddress()?.toLowerCase() === row.to.trim().toLowerCase();
     let chart: Buffer | null = null;
     try {
-      const svg = mailChartSvg(b, live.locale);
+      const svg = mailChartSvg(b, locale);
       if (svg) chart = renderPng(svg);
     } catch (e) {
       log(`mail chart for ${b.meta.id} failed: ${(e as Error).message}`);
@@ -247,7 +250,7 @@ export class ReportMail {
       previous: internal ? store.previousDropped(b.meta.lot, b.meta.chargeAt) : null,
       summary: b.summary ?? summarize(b.meta, b.events),
       roastery: live.roastery,
-      locale: live.locale,
+      locale,
       timeZone,
       from: live.smtp.from,
       to: row.to,

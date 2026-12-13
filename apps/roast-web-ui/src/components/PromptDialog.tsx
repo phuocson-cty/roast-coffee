@@ -1,12 +1,14 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { FlowState, PromptKind } from '@roast/client';
 import { t, type Locale, type MessageKey } from '@roast/i18n';
+import { LanguageSelect } from './LanguageSelect';
 
 export interface PromptDialogProps {
   locale: Locale;
   prompt: NonNullable<FlowState['prompt']>;
   error: FlowState['error'];
-  onSubmit(value: string): void;
+  /** `language`: the one picked for the report. */
+  onSubmit(value: string, language: Locale): void;
   onCancel(): void;
 }
 
@@ -20,12 +22,15 @@ const MAX: Record<PromptKind, number> = { email: 254 };
  */
 export function PromptDialog({ locale, prompt, error, onSubmit, onCancel }: PromptDialogProps) {
   const [value, setValue] = useState(prompt.values[0] ?? '');
+  // The screen's language until another is picked; kept while a refused send is corrected.
+  const [picked, setPicked] = useState<Locale | null>(null);
+  const language = picked ?? locale;
   const sending = prompt.sending === true;
 
   const submit = (e?: FormEvent): void => {
     e?.preventDefault();
     if (sending) return;
-    onSubmit(value);
+    onSubmit(value, language);
   };
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') {
@@ -55,6 +60,7 @@ export function PromptDialog({ locale, prompt, error, onSubmit, onCancel }: Prom
             onChange={(e) => setValue(e.target.value)}
           />
         </label>
+        <LanguageSelect value={language} label={t(locale, 'web.lang.label')} onChange={setPicked} />
         {error && (
           <p className="error" role="alert">
             {t(locale, error)}

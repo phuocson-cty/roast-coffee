@@ -238,7 +238,8 @@ button:disabled {
 }
 
 .tab-btn,
-.theme-pick select {
+.theme-pick select,
+.lang-pick select {
   min-height: 44px;
   min-width: 44px;
   padding: 0 12px;
@@ -248,6 +249,26 @@ button:disabled {
   color: var(--text);
   white-space: nowrap;
 }
+/* Where a report is sent, the list has its label beside it. */
+.dialog .lang-pick,
+.bform .lang-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dim);
+}
+
+/* In the menu the list speaks for itself: its label is for screen readers. */
+.tabs .lang-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .tab-btn.on {
   border: 2px solid var(--text);
   font-weight: 700;
@@ -1923,7 +1944,8 @@ span.l-a::before {
   .tabs {
     margin-left: 0;
   }
-  .theme-pick select {
+  .theme-pick select,
+  .tabs .lang-pick select {
     width: 100%;
   }
   .cards-big {
