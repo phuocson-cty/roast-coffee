@@ -85,8 +85,8 @@ test('a YAML parse error names the line but never quotes the file', () => {
 
 test('an unknown language warns and falls back to the default', () => {
   const f = join(tmp(), 'config.yaml');
-  writeFileSync(f, 'locale: fr\n');
+  writeFileSync(f, 'locale: xx\n');
   const r = loadConfigWithWarnings(f);
   expect(r.config.locale).toBe('vi');
-  expect(r.warnings).toContain('unknown language fr: using vi');
+  expect(r.warnings).toContain('unknown language xx: using vi');
 });

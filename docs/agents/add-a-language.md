@@ -7,9 +7,9 @@ an AI coding agent.
 ## Steps
 
 1. Copy `packages/i18n/src/locales/en.json` to `packages/i18n/src/locales/<code>.json`, where `<code>` is the language's
-   standard short code (`id`, `es`, `pt-BR`, …).
+   standard code (a BCP 47 tag): `id`, `es`, `fr`, `pt-BR`, …, with a hyphen and never an underscore.
 2. Set `lang.name` to the language's own name, as its speakers write it (`Bahasa Indonesia`, `Español`). It is what the
-   language lists show.
+   language lists show. Every file needs it, a partial one too.
 3. Translate the values only. Keep every key and every `{placeholder}` exactly as written.
 4. In `packages/i18n/src/languages.ts`, add the import and the entry:
 
@@ -23,11 +23,12 @@ an AI coding agent.
 5. Check, from the repo root:
 
    ```bash
-   npx vitest run packages/i18n
+   npx vitest run
    npm run typecheck
    ```
 
-   The tests fail on a key that `en.json` does not have, an empty phrase, or placeholders that differ from the English ones.
+   The tests fail on a key that `en.json` does not have, an empty phrase, placeholders that differ from the English ones, a
+   code that is not a proper one, or a missing or repeated `lang.name`.
 
 A partial file is fine: a phrase it does not have shows in English. Delete the lines you have not translated instead of leaving
 them empty.

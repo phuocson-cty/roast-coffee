@@ -14,6 +14,16 @@ test('en and vi have every key; every language has only known keys, no empty phr
   }
 });
 
+test('every language is registered under a proper code and has its own name', () => {
+  for (const locale of LOCALES) {
+    // Intl refuses or rewrites a code such as pt_BR, and the screen formats numbers with it.
+    expect(Intl.getCanonicalLocales(locale), `${locale}: a code such as pt-BR, with a hyphen`).toEqual([locale]);
+    const catalog: Partial<Record<MessageKey, string>> = CATALOGS[locale];
+    expect(catalog['lang.name'], `${locale} lang.name`).toBeDefined();
+  }
+  expect(new Set(LOCALES.map(languageName)).size, 'two languages show the same name').toBe(LOCALES.length);
+});
+
 test('a missing phrase shows the English one, with its values filled in', () => {
   expect(translate({}, en, 'warn.longBatch', { n: 31 })).toBe('Batch running 31 min: forgot Drop?');
 });

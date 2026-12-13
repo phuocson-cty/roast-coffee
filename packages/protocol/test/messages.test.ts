@@ -83,7 +83,7 @@ test('a settings patch is strict at every level and names the unknown field with
     expect(!r.ok && r.message).toContain(where);
     expect(!r.ok && r.message).toContain(key);
   }
-  expect(bad({ locale: 'de' }).ok).toBe(false);
+  expect(bad({ locale: 'xx' }).ok).toBe(false);
   expect(bad({ smtp: { port: 'x' } }).ok).toBe(false);
 });
 
