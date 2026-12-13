@@ -289,10 +289,10 @@ export function App() {
   );
 
   const { locale } = view;
-  const submitPrompt = (value: string, language: Locale): void => {
+  const submitPrompt = (value: string, mailLanguage: Locale): void => {
     // Nothing can be sent now, and a submit would close the prompt: say so and keep the text. `x` still cancels.
     if (offline && value.trim().toLowerCase() !== 'x') return notify(t(locale, 'flow.notConnected'), 'error');
-    flowApi.promptSubmit(value, language);
+    flowApi.promptSubmit(value, mailLanguage);
   };
   // Notes log at once, with no dialog: the command goes out and only a failure says anything.
   const quick = (cmd: Command): Promise<boolean> => quickSend({ send: gatedSend, notify, offline, locale }, cmd);

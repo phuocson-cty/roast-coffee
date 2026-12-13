@@ -1,7 +1,6 @@
-import type { Locale } from '@roast/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Result } from '@roast/core';
-import { t } from '@roast/i18n';
+import { type Locale, t } from '@roast/i18n';
 import type { Command } from '@roast/protocol/browser';
 import { errorText } from './errorText';
 import { shouldIgnorePress } from './pressGuard';
