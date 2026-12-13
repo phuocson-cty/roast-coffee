@@ -12,6 +12,7 @@ platform. On a 32-bit OS (`armv7l`) there is no prebuilt binary and nothing comp
 deploy with `BUILD FAILED` and the running release stays in place.
 
 The commands below use `pi` as your login on the Pi: put your own user name there. The services run as that user.
+That user needs `sudo` without a password: the deploy hook uses it with no terminal to type one into.
 
 From the repo root on the laptop:
 
