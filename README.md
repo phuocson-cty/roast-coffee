@@ -1,21 +1,56 @@
-# roast-coffee: open-source coffee roast logger for Raspberry Pi
+# roast-coffee: coffee roast logging from your phone, no laptop needed
 
-**See your roast curve live on your phone, keep every batch, and roast the next one the same way.** roast-coffee is free,
-open-source roast logging software: a Raspberry Pi stays connected to your coffee roaster, and from any phone, tablet or laptop
-on your Wi-Fi you follow the temperature and rate of rise (RoR) and mark first crack.
+**Add phone roast logging to the coffee roaster you already own.** roast-coffee is free, open-source roast logger software for
+Raspberry Pi. A small Pi stays plugged into the roaster and records; your phone shows the live roast curve and rate of rise (RoR)
+over Wi-Fi. Nothing to install on the phone: open a web address in the browser.
 
-![roast-coffee web screen showing a live coffee roast curve with bean temperature, air temperature and rate of rise](docs/images/roast-screen.png)
+<p align="center">
+<img src="docs/images/roast-screen.png" width="74%" alt="Coffee roast curve on a tablet: bean temperature, air temperature and rate of rise, watched over Wi-Fi">
+<img src="docs/images/roast-phone.png" width="21%" alt="Coffee roast logging on a phone: live bean temperature, roast curve and buttons for first crack and drop">
+</p>
 
-*The roast screen, running the built-in demo roaster.*
+*One roast, watched on a tablet and a phone at the same time. These are from the built-in demo roaster.*
 
-## Why roasters like it
+## No laptop. No cable to your phone.
 
-- **No laptop beside the roaster.** The Pi records. A closed browser or a dropped Wi-Fi connection does not stop a batch.
-- **No subscription, no cloud account.** Your batches stay on your own Pi, backed up every night.
-- **Every batch remembered.** Load a good roast as a reference curve and follow it.
-- **Reports you can share.** Each batch exports as a chart image, CSV or JSON, and can be emailed.
-- **Vietnamese and English.**
-- **Safe for your machine.** It only *reads* temperatures. It never controls gas, air or drum.
+- **No laptop beside the roaster.** The Raspberry Pi does the recording. Only it is wired to the machine.
+- **Your phone is enough.** A tablet or a computer works too, on the same Wi-Fi.
+- **Nothing to install on it.** Type the Pi's address, or stick it on the roaster as a QR code and scan it.
+- **The whole team sees the roast.** Up to 16 screens can follow the same curve live: the roaster, the owner, a trainee.
+- **A locked or disconnected phone loses nothing.** The batch keeps recording on the Pi.
+
+## Manage your roast profiles with a few taps
+
+1. **Before:** pick Robusta, Arabica or Liberica, type the beans and the weight. The next batch remembers them.
+2. **While roasting:** tap `Charge`, `FC` (first crack) and `Drop`. Turning point and dry end are marked for you.
+3. **After:** enter the roasted weight, make a good batch your **reference curve** and roast the next one against it.
+
+Every batch is saved and listed by day, ready to open again, download or email. No subscription and no cloud account: your
+profiles stay on your own Pi, backed up every night. In Vietnamese or English.
+
+It only *reads* temperatures and never controls gas, air or drum. Anyone on your Wi-Fi who opens the page can use its buttons
+unless you set an app PIN ([how](docs/deploy.md#the-app-pin-roast_web_pin)).
+
+## Show your customers how their coffee was roasted
+
+Email a batch report to a café or a buyer. They see exactly how the coffee they drink, serve or sell was roasted.
+
+<p align="center">
+<img src="docs/images/report-email.png" width="420" alt="Coffee roast profile report by email: drop temperature, roast time, weight loss, roast curve and each stage of the roast">
+</p>
+
+Each report shows:
+
+- the **drop temperature** and the total roast time
+- the **roast curve**, and the share of drying, Maillard and development
+- the time and bean temperature of each mark: charge, turning point, dry end, first crack and drop
+- green weight, roasted weight and weight loss
+- your roastery's name, logo and contact, with the chart and the raw data (CSV) attached
+
+After the drop, press `Email` and type your customer's address; for an older batch, open it in `Batches` and press `Send report`.
+A manager's address can also receive every finished batch automatically. Notes you type during a roast are part of the report, so
+write them as a customer may read them. Email needs an internet connection and is set up once in `Settings`
+([how](docs/user-guide.en.md#emailing-a-report)).
 
 ## Works with many coffee roasters
 
@@ -34,7 +69,7 @@ Make and model: ...   Temperature controllers: ...
 ```
 
 The agent works through it with you at the machine: it finds the port, reads the controllers, and checks the numbers against your
-roaster's panel. Run it on the Pi, or on a laptop that can reach the Pi over SSH.
+roaster's panel. Run it on the Pi, or on a laptop that can reach the Pi over SSH (only for this one-time setup).
 
 | Roaster | Status |
 |---|---|
@@ -80,18 +115,27 @@ Open <http://127.0.0.1:8080> and start a batch.
 You need a Raspberry Pi with a 64-bit OS (we use a Pi 4) and a USB adapter that reaches your roaster's temperature controllers.
 Follow the [setup guide](docs/deploy.md), then add your roaster as above.
 
-The web screen is plain HTTP with no login until you set a PIN. Keep it on your own network, not on the internet.
+The web screen is plain HTTP. Keep it on your own network, not on the internet.
 
 ### 3. Roast
 
-Read the operator guide: [Tiếng Việt](docs/user-guide.vi.md) · [English](docs/user-guide.en.md).
+Open `http://raspberrypi.local:8080` on your phone (or use the Pi's IP address) and read the operator guide:
+[Tiếng Việt](docs/user-guide.vi.md) · [English](docs/user-guide.en.md).
 
-## Tiếng Việt: phần mềm ghi mẻ rang cà phê, mã nguồn mở
+## Tiếng Việt: ghi mẻ rang cà phê bằng điện thoại, không cần laptop
 
-roast-coffee là phần mềm rang cà phê miễn phí: một chiếc Raspberry Pi nối với máy rang cà phê, ghi nhiệt độ từng mẻ rang và vẽ
-đường rang trực tiếp trên điện thoại, máy tính bảng hoặc laptop. Phần mềm chỉ đọc nhiệt độ, không điều khiển máy rang. Máy rang
-của bạn khác loại? Chỉ cần một file cấu hình, và trợ lý lập trình AI có thể hướng dẫn bạn làm.
-[Xem hướng dẫn sử dụng](docs/user-guide.vi.md).
+**Thêm chức năng ghi mẻ rang trên điện thoại cho máy rang cà phê bạn đang có.** roast-coffee là phần mềm rang cà phê miễn phí,
+mã nguồn mở. Một chiếc Raspberry Pi nhỏ cắm vào máy rang và ghi lại nhiệt độ; điện thoại xem đường rang trực tiếp qua Wi-Fi.
+
+- **Không cần laptop** cạnh máy rang, **không cần cắm dây vào điện thoại**. Chỉ Pi nối dây với máy rang.
+- **Điện thoại không phải cài gì:** mở địa chỉ trên trình duyệt, hoặc quét mã QR dán trên máy.
+- **Nhiều người cùng xem** đường rang qua Wi-Fi, tối đa 16 màn hình.
+- **Quản lý profile rang** dễ dàng: lưu mọi mẻ, chọn mẻ ngon làm đường tham chiếu cho mẻ sau.
+- **Gửi báo cáo qua email cho khách hàng:** nhiệt độ xả, thời gian rang, đường rang và hao hụt, để quán cà phê biết rõ hạt mình
+  đang pha và bán được rang thế nào.
+
+Phần mềm chỉ đọc nhiệt độ, không điều khiển máy rang. Máy rang của bạn khác loại? Trợ lý lập trình AI có thể hướng dẫn bạn viết
+file cấu hình. [Xem hướng dẫn sử dụng](docs/user-guide.vi.md).
 
 Dự án mã nguồn mở của Công ty Phước Sơn. Chúng tôi cung cấp cà phê nhân Việt Nam ra thế giới:
 [phuocson.net.vn](https://phuocson.net.vn).
