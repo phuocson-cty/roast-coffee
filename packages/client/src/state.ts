@@ -1,5 +1,5 @@
 import { isRoasting, type BatchMeta, type BatchSummary, type Phase, type RoastEvent, type Sample, type SessionState } from '@roast/core';
-import { DEFAULT_LOCALE, t, type Locale } from '@roast/i18n';
+import { DEFAULT_LOCALE, isLocale, t, type Locale } from '@roast/i18n';
 import type { ChannelInfo, DeviceStatus, EmailStatus, LiveSample, ServerMessage, Snapshot } from '@roast/protocol/browser';
 import { fmt } from './format.js';
 
@@ -26,7 +26,10 @@ export interface ViewModel {
   channels: ChannelInfo[];
   warnings: string[];
   defaults: Snapshot['defaults'];
+  /** The language of this screen: the phone's own choice, or else the roastery's. */
   locale: Locale;
+  /** The language picked on this phone; null: it follows the roastery's (`snapshot.locale`). */
+  deviceLocale: Locale | null;
   message: { text: string; kind: 'info' | 'error'; at: number } | null;
 }
 
@@ -35,7 +38,8 @@ export type Action =
   | { type: 'server'; msg: ServerMessage; at: number }
   | { type: 'disconnected'; at: number }
   | { type: 'reconnecting'; error: string | null; at: number }
-  | { type: 'message'; text: string; kind: 'info' | 'error'; at: number };
+  | { type: 'message'; text: string; kind: 'info' | 'error'; at: number }
+  | { type: 'deviceLocale'; locale: Locale | null };
 
 /** The preview is the idle trace shown before CHARGE: 30 minutes at 1 Hz. */
 const PREVIEW_CAP = 1800;
@@ -64,8 +68,19 @@ export const initialView: ViewModel = {
   warnings: [],
   defaults: { lot: '', weightKg: 0, species: null },
   locale: DEFAULT_LOCALE,
+  deviceLocale: null,
   message: null,
 };
+
+/** A page open since before a deploy may be told a language it does not have. */
+function screenLocale(device: Locale | null, roastery: string | undefined): Locale {
+  return device ?? (isLocale(roastery) ? roastery : DEFAULT_LOCALE);
+}
+
+/** `initialView` for a phone with this choice: what it shows before the first snapshot. */
+export function viewFor(deviceLocale: Locale | null): ViewModel {
+  return { ...initialView, deviceLocale, locale: screenLocale(deviceLocale, undefined) };
+}
 
 /** A batch this long (seconds) without a Drop is probably a forgotten Drop. */
 const LONG_BATCH_SEC = 1800;
@@ -104,7 +119,7 @@ function fromSnapshot(v: ViewModel, s: Snapshot, at: number): ViewModel {
     channels: s.channels,
     warnings: s.warnings,
     defaults: s.defaults,
-    locale: s.locale,
+    locale: screenLocale(v.deviceLocale, s.locale),
   };
 }
 
@@ -184,5 +199,7 @@ export function appReducer(v: ViewModel, a: Action): ViewModel {
       return { ...v, reconnecting: true, connectError: a.error };
     case 'message':
       return { ...v, message: { text: a.text, kind: a.kind, at: a.at } };
+    case 'deviceLocale':
+      return { ...v, deviceLocale: a.locale, locale: screenLocale(a.locale, v.snapshot?.locale) };
   }
 }
