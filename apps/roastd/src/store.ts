@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
 import type { BatchMeta, BatchStatus, BatchSummary, RoastEvent, Sample, Species } from '@roast/core';
+import type { Locale } from '@roast/i18n';
 
 /** The schema text of each version, kept as written: a migration runs the versions a database has not seen. */
 export const SCHEMA_V1 = `
@@ -70,7 +71,12 @@ CREATE TABLE batch_edits (
 CREATE INDEX batch_edits_batch ON batch_edits (batch_id);
 `;
 
-const SCHEMA_VERSION = 3;
+/** The language a queued mail was asked for in; null: the roastery's, when it is sent. An older roastd ignores the column. */
+export const SCHEMA_V4 = `
+ALTER TABLE outbox ADD COLUMN locale TEXT;
+`;
+
+const SCHEMA_VERSION = 4;
 
 export type OutboxStatus = 'queued' | 'sending' | 'sent' | 'failed';
 
@@ -85,6 +91,7 @@ export interface OutboxRow {
   lastError: string | null;
   createdAt: number;
   sentAt: number | null;
+  locale: string | null;
 }
 
 interface OutboxDbRow {
@@ -97,6 +104,7 @@ interface OutboxDbRow {
   last_error: string | null;
   created_at: number;
   sent_at: number | null;
+  locale: string | null;
 }
 
 const toOutbox = (r: OutboxDbRow): OutboxRow => ({
@@ -109,6 +117,7 @@ const toOutbox = (r: OutboxDbRow): OutboxRow => ({
   lastError: r.last_error,
   createdAt: r.created_at,
   sentAt: r.sent_at,
+  locale: r.locale,
 });
 
 interface BatchRow {
@@ -181,6 +190,7 @@ export class Store {
         if (version < 1) db.exec(SCHEMA_V1);
         if (version < 2) db.exec(SCHEMA_V2);
         if (version < 3) db.exec(SCHEMA_V3);
+        if (version < 4) db.exec(SCHEMA_V4);
         db.pragma(`user_version = ${SCHEMA_VERSION}`);
       })();
     }
@@ -337,10 +347,10 @@ export class Store {
   }
 
   /** Queues a mail for `to`, due at once. Returns the outbox row id. */
-  enqueueEmail(batchId: string, to: string, now: number): number {
+  enqueueEmail(batchId: string, to: string, now: number, locale: Locale | null = null): number {
     const r = this.db
-      .prepare("INSERT INTO outbox (batch_id, to_addr, status, next_at, created_at) VALUES (?, ?, 'queued', ?, ?)")
-      .run(batchId, to, now, now);
+      .prepare("INSERT INTO outbox (batch_id, to_addr, status, next_at, created_at, locale) VALUES (?, ?, 'queued', ?, ?, ?)")
+      .run(batchId, to, now, now, locale);
     return Number(r.lastInsertRowid);
   }
 

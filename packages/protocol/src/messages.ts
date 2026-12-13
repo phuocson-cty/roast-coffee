@@ -94,8 +94,9 @@ export type Command =
   | { cmd: 'list_machines' }
   | { cmd: 'update_settings'; patch: SettingsPatch }
   | { cmd: 'reset_settings' }
-  | { cmd: 'email'; batchId: string; to: string }
-  | { cmd: 'test_email'; to: string };
+  // `locale`: the language of the mail; without it, the roastery's.
+  | { cmd: 'email'; batchId: string; to: string; locale?: Locale }
+  | { cmd: 'test_email'; to: string; locale?: Locale };
 
 /**
  * The commands that read or change the settings or send mail from the roastery's address. The web bridge refuses them until
@@ -172,6 +173,7 @@ const EMAIL_ADDRESS = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 /** One address, at most 254 characters: no list, no display name, no spaces. */
 export const isEmailAddress = (s: string): boolean => s.length <= 254 && EMAIL_ADDRESS.test(s);
 
+const mailLocale = z.enum(LOCALES).optional();
 const emailTo = z.string().refine(isEmailAddress, 'not a valid email address');
 const batchId = z.string().min(1).max(64);
 const kg = z.number().min(BATCH_KG.min).max(BATCH_KG.max);
@@ -267,8 +269,8 @@ const commandSchema = z.discriminatedUnion('cmd', [
   z.object({ cmd: z.literal('list_machines') }),
   z.object({ cmd: z.literal('update_settings'), patch: settingsPatchSchema }),
   z.object({ cmd: z.literal('reset_settings') }).strict(),
-  z.object({ cmd: z.literal('email'), batchId, to: emailTo }),
-  z.object({ cmd: z.literal('test_email'), to: emailTo }),
+  z.object({ cmd: z.literal('email'), batchId, to: emailTo, locale: mailLocale }),
+  z.object({ cmd: z.literal('test_email'), to: emailTo, locale: mailLocale }),
 ]);
 
 export const clientMessageSchema = z.discriminatedUnion('type', [

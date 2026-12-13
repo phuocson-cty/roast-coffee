@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { summarize, type BatchMeta, type RoastEvent } from '@roast/core';
 import Database from 'better-sqlite3';
-import { SCHEMA_V1, SCHEMA_V2, Store } from '../src/store.js';
+import { SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, Store } from '../src/store.js';
 
 const opened: Store[] = [];
 const dbFile = () => join(mkdtempSync(join(tmpdir(), 'roastd-store-')), 'sub', 'roast.db');
@@ -163,7 +163,7 @@ const tableNames = (s: Store) =>
 
 test('a fresh database is created at schema v3', () => {
   const s = open();
-  expect(rawDb(s).pragma('user_version', { simple: true })).toBe(3);
+  expect(rawDb(s).pragma('user_version', { simple: true })).toBe(4);
   expect(tableNames(s)).toContain('outbox');
   expect(tableNames(s)).toContain('batch_edits');
 });
@@ -186,7 +186,7 @@ test('a v1 database migrates to v3 keeping its rows', () => {
   const file = dbFile();
   oldDb(file, 1);
   const b = open(file);
-  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(3);
+  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(4);
   expect(tableNames(b)).toContain('outbox');
   expect(tableNames(b)).toContain('batch_edits');
   expect(b.countBatches()).toBe(1);
@@ -198,7 +198,7 @@ test('opens a version 2 database and migrates it to 3 keeping its rows', () => {
   const file = dbFile();
   oldDb(file, 2);
   const b = open(file);
-  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(3);
+  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(4);
   expect(tableNames(b)).toContain('batch_edits');
   const old = b.getBatch('OLD-1')!;
   expect(old.meta).toMatchObject({ id: 'OLD-1', lot: 'Cau Dat', weightKg: 15, operator: 'Lan', status: 'roasting' });
@@ -229,7 +229,7 @@ test('due emails are queued and due', () => {
   expect(s.dueEmails(1999).map((r) => r.id)).toEqual([first]);
   expect(s.dueEmails(5000).map((r) => r.id)).toEqual([first, second, third]);
   expect(s.dueEmails(5000)[0]).toEqual({
-    id: first, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 1000, lastError: null, createdAt: 1000, sentAt: null,
+    id: first, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 1000, lastError: null, createdAt: 1000, sentAt: null, locale: null,
   });
   s.updateEmail(first, { status: 'sent', sentAt: 1500 });
   s.updateEmail(second, { status: 'failed', lastError: 'EAUTH', attempts: 1 });
@@ -308,4 +308,18 @@ test('a database read before its migration never gives species: undefined', () =
   opened.push(ro);
   // The row has no `species` column, which reads as undefined: the meta must not carry the key at all.
   expect('species' in ro.getOpenBatch()!).toBe(false);
+});
+
+test('a version 3 database gains the mail language; mails already queued have none', () => {
+  const file = dbFile();
+  mkdirSync(dirname(file), { recursive: true });
+  const raw = new Database(file);
+  raw.pragma('foreign_keys = OFF');
+  raw.exec(SCHEMA_V1);
+  raw.exec(SCHEMA_V2);
+  raw.exec(SCHEMA_V3);
+  raw.exec("INSERT INTO outbox (batch_id, to_addr, status, next_at, created_at) VALUES ('PS-1', 'a@b.co', 'queued', 0, 0)");
+  raw.pragma('user_version = 3');
+  raw.close();
+  expect(open(file).dueEmails(1)).toMatchObject([{ to: 'a@b.co', locale: null }]);
 });

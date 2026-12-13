@@ -327,7 +327,7 @@ test('a throwing status listener does not stall the queue', async () => {
 
 test('smtpTransport rejects with a retryable error when nothing listens', async () => {
   const send = smtpTransport({ host: '127.0.0.1', port: 1, secure: false, user: 'u@example.com', from: 'u@example.com', password: SECRET });
-  const m = message({ id: 1, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 0, lastError: null, createdAt: 0, sentAt: null });
+  const m = message({ id: 1, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 0, lastError: null, createdAt: 0, sentAt: null, locale: null });
   const err = await send(m).then(
     () => undefined,
     (e: unknown) => e,
@@ -415,7 +415,7 @@ test('smtpTransport gives up on a server that accepts but never answers', async 
   const port = (server.address() as { port: number }).port;
   try {
     const send = smtpTransport({ host: '127.0.0.1', port, secure: false, user: '', from: 'u@example.com' }, 100);
-    const m = message({ id: 1, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 0, lastError: null, createdAt: 0, sentAt: null });
+    const m = message({ id: 1, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 0, lastError: null, createdAt: 0, sentAt: null, locale: null });
     const err = await send(m).then(
       () => undefined,
       (e: unknown) => e,

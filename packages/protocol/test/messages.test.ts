@@ -160,3 +160,14 @@ test('a lot is trimmed by the server, and a blank one is refused (start_batch an
     expect(parse('L'.repeat(81)).ok).toBe(false);
   }
 });
+
+test('an email command keeps the language it asks for, and refuses one that does not exist', () => {
+  const body = (b: object) => {
+    const r = parseClientMessage(JSON.stringify({ type: 'cmd', id: '1', body: b }));
+    return r.ok && r.msg.type === 'cmd' ? r.msg.body : null;
+  };
+  const mail = { cmd: 'email', batchId: 'PS-20261208-01', to: 'a@b.co', locale: 'en' };
+  expect(body(mail)).toEqual(mail);
+  expect(body({ cmd: 'test_email', to: 'a@b.co', locale: 'vi' })).toEqual({ cmd: 'test_email', to: 'a@b.co', locale: 'vi' });
+  expect(body({ ...mail, locale: 'xx' })).toBeNull();
+});

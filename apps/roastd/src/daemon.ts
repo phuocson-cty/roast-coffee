@@ -435,10 +435,10 @@ export class Roastd extends EventEmitter {
         return this.settingsChanged(this.settings.reset({ roasting: !this.idle() }), cmd.cmd);
 
       case 'email':
-        return this.mail.queue(cmd.batchId, cmd.to);
+        return this.mail.queue(cmd.batchId, cmd.to, cmd.locale);
 
       case 'test_email':
-        return this.mail.test(cmd.to);
+        return this.mail.test(cmd.to, cmd.locale);
 
       default:
         return fail('UNKNOWN_COMMAND', `unknown command ${(cmd as { cmd: string }).cmd}`);
