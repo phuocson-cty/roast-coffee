@@ -36,8 +36,10 @@ unless you set an app PIN ([how](docs/deploy.md#the-app-pin-roast_web_pin)).
 Email a batch report to a café or a buyer. They see exactly how the coffee they drink, serve or sell was roasted.
 
 <p align="center">
-<img src="docs/images/report-email.png" width="420" alt="Coffee roast profile report by email: drop temperature, roast time, weight loss, roast curve and each stage of the roast">
+<img src="docs/images/report-email-phone.png" width="640" alt="Coffee roast profile report by email, read on a phone: drop temperature 207 °C, roast time, weight loss, roast curve and each stage of the roast">
 </p>
+
+*The report a customer receives, as it reads on a phone. From a demo roast.*
 
 Each report shows:
 
