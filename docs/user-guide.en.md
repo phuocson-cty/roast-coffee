@@ -21,7 +21,7 @@ If the device cannot find `raspberrypi.local`, use the Pi's IP address instead (
 The screen does not ask for your name when it opens. You choose the roaster's name in the next-batch area above the mark buttons (the button with the name, section 2) or in the `Settings` tab (section 9); it is remembered on that device and saved with each
 batch. Until a name is chosen the batch is still recorded, under the source `web`. If the page shows `The app is locked`, enter the app PIN first (section 9).
 
-Three tabs sit at the top: `Roast`, `Batches` and `Settings`. Beside them you choose the theme: `Light`, `Dark` or `Warm`. On a phone the tabs and the theme are behind the ☰ (`Menu`) button in the top corner.
+Three tabs sit at the top: `Roast`, `Batches` and `Settings`. Beside them you choose the language of this phone or tablet (`English`, `Tiếng Việt`) and the theme: `Light`, `Dark` or `Warm`. On a phone the tabs, the language and the theme are behind the ☰ (`Menu`) button in the top corner. Until you pick a language, the screen is in the roastery's (section 8); what you pick stays on that device.
 
 ## 2. The `Roast` screen
 
@@ -164,7 +164,7 @@ how many have one, for example `weighed 2/3` (2 of the 3 dropped batches have a 
 - **Edit batch.** The `Edit batch` panel is there for every batch, a roasting one too: choose `Species` (press the selected one again, or `Not set`, to clear it), change `Material` (it must not be empty) and `Green weight (kg)`
   (the weight that went into the roaster, not the roasted weight), then press `Save`. Every change is kept with who made it, when, and the old value; no screen shows this history yet.
 - **Roasted weight.** Type the weight in `Roasted weight (kg)` and press `Save weight`. The loss and the day strip update at once. You can correct it later the same way.
-- **Email.** The box `Send to` is filled with the last address used; press `Send report`. The screen asks for the PIN once per connection (section 9). A wrong address
+- **Email.** The box `Send to` is filled with the last address used, and `Language` with the language of your screen; change either if you need to and press `Send report`. The screen asks for the PIN once per connection (section 9). A wrong address
   gives `Not a valid email address`. Only dropped batches can be emailed, and only when email is set up (otherwise a message says how).
 - **Reference.** `Use as reference` makes the batch the curve you roast against; the button then reads `Clear reference`.
   **The reference is shared by every screen:** the `Roast` chart of every browser shows it, and it stays until someone presses `Clear reference`
@@ -197,7 +197,7 @@ you open the tab in a connection, the screen asks for the PIN. If you cancel, th
 The form has the sections below and **one** `Save` button at the bottom. A wrong entry gets red text right under the field (for example `Weight must be 0.1 to 100 kg`) and `Save` stays
 disabled until you fix it. While changes are unsaved, `Unsaved changes` shows beside the button; switching to another tab and back keeps what you typed. Only the fields you changed are sent.
 
-- **`Language`**: two buttons, `Tiếng Việt` and `English`. It is the language of every screen and of the report emails.
+- **`Roastery language (default)`**: the buttons `English` and `Tiếng Việt`. A screen is in it until someone picks another language on that device (section 4), and it is the language of the reports sent to the manager by themselves.
 - **`Roastery`**: `Roastery name` (required), `Batch ID prefix (A-Z, 0-9, up to 8)`, `Address`, `Contact (phone or email)` and `Logo file (png/jpg, inside ~/.config/roastd)`.
   The prefix is suggested from the initials of the name and follows the name until you type your own. The last three can stay empty. The logo is a file path on the Pi, not an upload.
   While no roastery is saved (a new machine, or right after a reset), nothing can be saved until the name and prefix are valid: `Enter the roastery name`, `Prefix: 1 to 8 characters, A-Z or 0-9`.
@@ -221,7 +221,7 @@ Also:
 - `Default recipient` and the logo file, once saved, **cannot be cleared here**: `Cannot be cleared here. Use Reset to remove it.` Emptying the box keeps the old value.
 - **Test e-mail.** Type an address in `Send the test to` (empty uses the saved default recipient, shown faded in the box; with neither you get `Enter an address for the test e-mail`) and press `Send test e-mail`.
   While it sends the button reads `Sending, up to 45 seconds…`; when it works the screen says `Test email sent to ...`, and when it does not the reason appears under the box (in English, as the mail server gave it).
-  The test always uses the **saved** settings, so when you have just edited the e-mail fields the box says `The test uses the saved e-mail settings. Save changes first.`
+  The test email is written in the language of your screen. The test always uses the **saved** settings, so when you have just edited the e-mail fields the box says `The test uses the saved e-mail settings. Save changes first.`
 
 **Saving and restarting.** Press `Save`. While it saves every field is locked and the button reads `Saving…`; afterwards the form shows exactly the values `roastd` stored. There are two cases:
 
@@ -275,8 +275,8 @@ Step by step:
 3. Type `RESET` in the box `Type RESET to confirm` (capitals or not). The `Reset setup` button in the box works only when the word is right. To back out, press `Cancel` or Esc.
 4. Press `Reset setup`. The screen says `Setup reset. Enter the roastery name to set up again.` (followed by `roastd is restarting…` when the roaster or a batch threshold had to change back). The screens switch to Vietnamese, the batch defaults show their default values, and the roastery and e-mail fields are empty; the banner `Setup is not complete, so the roaster may not be logged.` shows on every tab, and you fill the roastery in again, starting with its name.
 
-Precisely, a reset puts back the defaults for: the language (Vietnamese), the roastery information (name, prefix, address, contact, logo; the logo file itself stays on the Pi), the roaster and its port (the simulator), the batch defaults (15 kg, Dry End 150 °C, RoR 30 seconds, turning point at a 1.0 °C rise held for 5 readings in a row) and the e-mail settings with the password.
-Every batch, sample, export, log, the reference curve, the operator names, the PIN and each device's look stay. There is no undo: the old values are not copied first. Emails still waiting to be sent will show as failed (email is no longer set up).
+Precisely, a reset puts back the defaults for: the roastery language (Vietnamese), the roastery information (name, prefix, address, contact, logo; the logo file itself stays on the Pi), the roaster and its port (the simulator), the batch defaults (15 kg, Dry End 150 °C, RoR 30 seconds, turning point at a 1.0 °C rise held for 5 readings in a row) and the e-mail settings with the password.
+Every batch, sample, export, log, the reference curve, the operator names, the PIN and each device's look and language stay. There is no undo: the old values are not copied first. Emails still waiting to be sent will show as failed (email is no longer set up).
 
 ### The app PIN (optional)
 
@@ -300,7 +300,7 @@ If writing the files fails, the batch is still saved and an email still carries 
 
 ### Emailing a report
 
-This works only once email is set up (section 8). The email is in the language chosen in `Settings`. It is a short report: the result, weight in, weight out and loss, a bean temperature chart inside the mail,
+This works only once email is set up (section 8). The email is in the language you pick when you send it; one sent to the manager by itself is in the roastery language. It is a short report: the result, weight in, weight out and loss, a bean temperature chart inside the mail,
 and `How the roast went` stage by stage (written from what was recorded: the marks, gas and air changes, notes). The full chart (PNG) and the data (CSV) of the batch are attached.
 
 **Sending to a manager automatically.** Fill in `Manager e-mail` in the `E-mail` section of the `Settings` tab and every finished batch is sent to that address by itself, once:
@@ -313,9 +313,9 @@ and `How the roast went` stage by stage (written from what was recorded: the mar
 Clear the box and save to turn automatic sending off.
 
 **Right after Drop.** Press `Email`, at the top (on a phone inside ☰; it is also on the summary page, and shows only once email is set up). The box `Send to` opens filled with the
-last address used; change it if you need to and press `OK`. The screen asks for the PIN once per connection (section 9).
+last address used, and `Language` with the language of your screen; change either if you need to and press `OK`. The screen asks for the PIN once per connection (section 9).
 
-**From a past batch.** In the `Batches` tab open the batch and press `Send report`. Only dropped batches can be emailed.
+**From a past batch.** In the `Batches` tab open the batch, choose the `Language` and press `Send report`. Only dropped batches can be emailed.
 
 **After sending,** a message says where the mail is:
 

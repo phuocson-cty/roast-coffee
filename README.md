@@ -152,6 +152,9 @@ Vietnamese green coffee beans to the world. Visit us at **[phuocson.net.vn](http
 New roaster profiles, fixes and ideas are welcome. [AGENTS.md](AGENTS.md) explains how the code is laid out; before a pull
 request, run `npx vitest run` and `npm run typecheck`.
 
+The screen and the report emails are in English and Vietnamese. To add your language, follow
+[docs/agents/add-a-language.md](docs/agents/add-a-language.md): one text file and two lines.
+
 Copyright (C) 2026 Phuoc Son Agricultural Products Company Limited. Licensed under the
 [GNU AGPL, version 3](LICENSE): you may use, change and share it, and if you share a changed version, or let others use one over
 a network, you must share its source under the same licence. It comes with no warranty.
