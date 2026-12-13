@@ -1,60 +1,69 @@
-# roast-coffee
+# roast-coffee: open-source coffee roast logger for Raspberry Pi
 
-An always-on coffee roast logger. A Raspberry Pi stays wired to the roaster and records every batch. You watch the curve and
-press the buttons on a phone, tablet or laptop on the same network. No laptop has to sit beside the roaster, and a closed
-browser or a lost Wi-Fi connection does not stop a batch.
+**See your roast curve live on your phone, keep every batch, and roast the next one the same way.** roast-coffee is free,
+open-source roast logging software: a Raspberry Pi stays connected to your coffee roaster, and from any phone, tablet or laptop
+on your Wi-Fi you follow the temperature and rate of rise (RoR) and mark first crack.
 
-**Tiếng Việt:** roast-coffee ghi lại từng mẻ rang trên một Raspberry Pi nối với máy rang; bạn xem và bấm trên điện thoại, máy
-tính bảng hoặc laptop. Phần mềm chỉ đọc nhiệt độ, không điều khiển máy rang. Xem
-[hướng dẫn sử dụng](docs/user-guide.vi.md).
+![roast-coffee web screen showing a live coffee roast curve with bean temperature, air temperature and rate of rise](docs/images/roast-screen.png)
 
-**It only reads the roaster.** No code path writes to a roaster's controller: gas, air and drum stay with the person at the
-machine. It is a logbook, not a safety system.
+*The roast screen, running the built-in demo roaster.*
 
-## What it does
+## Why roasters like it
 
-- Reads the roaster once a second and keeps every batch in SQLite on the Pi.
-- Shows bean temperature (BT), air temperature (ET), rate of rise and development time ratio, with a past batch as a reference curve.
-- Records the marks of a batch: turning point, dry end, first and second crack, notes and the roasted weight.
-- Exports each batch as CSV, JSON and a PNG chart, and can email the report.
-- Backs the database up every night.
-- Speaks Vietnamese and English.
+- **No laptop beside the roaster.** The Pi records. A closed browser or a dropped Wi-Fi connection does not stop a batch.
+- **No subscription, no cloud account.** Your batches stay on your own Pi, backed up every night.
+- **Every batch remembered.** Load a good roast as a reference curve and follow it.
+- **Reports you can share.** Each batch exports as a chart image, CSV or JSON, and can be emailed.
+- **Vietnamese and English.**
+- **Safe for your machine.** It only *reads* temperatures. It never controls gas, air or drum.
 
-## Supported roasters
+## Works with many coffee roasters
 
-| Profile | Roaster | Connection | Status |
-|---|---|---|---|
-| `bacco-bc30m1` | Bacco BC30M1 (Hanyoung Nux VX4 controllers) | Modbus RTU over a USB serial adapter | Temperature registers identified with the roaster cold |
-| `simulator` | None: a made-up roast curve | — | For trying the software and for development |
+Roasters differ mostly in how you read their temperatures. In roast-coffee that is a small configuration file, and an AI coding
+agent can help you write it.
 
-To add your roaster, follow [docs/agents/configure-a-roaster.md](docs/agents/configure-a-roaster.md). It is written so that you,
-or an AI coding agent working with you at the machine, can follow it step by step. A new profile or driver is very welcome as a
-pull request.
+- **Your controllers speak Modbus RTU** (common on PID temperature controllers, over USB or RS485): you need only a
+  configuration file. No programming.
+- **They speak something else:** it takes a small driver, which the same guide covers.
 
-## Try it on your own computer
+Open this project in an AI coding agent such as Claude Code, Codex or Cursor, and say:
 
-You need [Node.js](https://nodejs.org) 24 or newer. No roaster and no Raspberry Pi: it starts with the simulator.
+```text
+Follow docs/agents/configure-a-roaster.md and help me connect my roaster.
+Make and model: ...   Temperature controllers: ...
+```
+
+The agent works through it with you at the machine: it finds the port, reads the controllers, and checks the numbers against your
+roaster's panel. Run it on the Pi, or on a laptop that can reach the Pi over SSH.
+
+| Roaster | Status |
+|---|---|
+| Bacco BC30M1 (Hanyoung Nux VX4 controllers) | Ready-made profile. Registers identified with the roaster cold: check them against your panel |
+| Demo roaster | Built in, no hardware needed |
+| **Yours** | [Add it](docs/agents/configure-a-roaster.md) and send a pull request so other roasters can use it |
+
+## Get started
+
+### 1. Try it on your computer (no roaster needed)
+
+Install [Node.js](https://nodejs.org) 24 or newer and [Git](https://git-scm.com), then:
 
 ```bash
-npm ci
+git clone https://github.com/phuocson-cty/roast-coffee.git
+cd roast-coffee
+npm ci --ignore-scripts
 npm run build
 ```
 
-**If `npm ci` fails on `better-sqlite3`** (on Windows the error asks for Visual Studio and the "Desktop development with C++"
-workload), run this instead. The packages ship ready-made binaries, so nothing needs to be compiled:
+`--ignore-scripts` uses the ready-made binaries in the packages, so you do not need Visual Studio or other C++ build tools.
 
-```bash
-npm ci --ignore-scripts
-```
-
-On Linux or macOS, first run these in both terminals. The default paths there are the Pi's system folders, and these also keep
-the page to your own computer:
+**On Linux or macOS only,** run this first in both terminals:
 
 ```bash
 export ROASTD_SOCKET=/tmp/roastd.sock ROAST_WEB_PIN_FILE=/tmp/roast-web-pin.json ROAST_WEB_HOST=127.0.0.1
 ```
 
-Then start the recorder in one terminal and the web screen in another:
+Start the recorder in one terminal and the web screen in another:
 
 ```bash
 node apps/roastd/dist/cli.js run
@@ -64,49 +73,39 @@ node apps/roastd/dist/cli.js run
 node apps/roast-web/dist/cli.js
 ```
 
-Open <http://127.0.0.1:8080>. The recorder keeps its settings in `~/.config/roastd`, its database in `~/.local/share/roastd`,
-and writes exports and backups to `~/roast-logs` and `~/roast-backups`.
+Open <http://127.0.0.1:8080> and start a batch.
 
-## Run it at the roaster
+### 2. Put it on your roaster
 
-You need a Raspberry Pi with a 64-bit OS (developed on a Pi 4) and the USB serial adapter that reaches your roaster's
-controllers. [docs/deploy.md](docs/deploy.md) sets the Pi up and deploys with `git push`.
+You need a Raspberry Pi with a 64-bit OS (we use a Pi 4) and a USB adapter that reaches your roaster's temperature controllers.
+Follow the [setup guide](docs/deploy.md), then add your roaster as above.
 
-The web screen is plain HTTP and has no login until you set one. Keep the Pi on your own network, never forward its port to the
-internet, and read the part about PINs in the deploy guide.
+The web screen is plain HTTP with no login until you set a PIN. Keep it on your own network, not on the internet.
 
-Operator guides: [Tiếng Việt](docs/user-guide.vi.md) · [English](docs/user-guide.en.md).
+### 3. Roast
 
-## Development
+Read the operator guide: [Tiếng Việt](docs/user-guide.vi.md) · [English](docs/user-guide.en.md).
 
-`roastd` (the recorder) owns the roaster and the data. The web app and the `roastd` command line only send it commands and show
-what it reports.
+## Tiếng Việt: phần mềm ghi mẻ rang cà phê, mã nguồn mở
 
-| Folder | What is in it |
-|---|---|
-| `apps/roastd` | The recorder and its command line |
-| `apps/roast-web` | The web server between the browser and `roastd` |
-| `apps/roast-web-ui` | The browser app |
-| `packages/core` | Roast logic, with no input or output |
-| `packages/drivers` | Roaster drivers and machine profiles: all roaster-specific code |
-| `packages/protocol` | The messages between `roastd` and its clients |
-| `packages/client` | The view model and button rules |
-| `packages/export` | CSV, JSON and chart files |
-| `packages/i18n` | The Vietnamese and English texts |
+roast-coffee là phần mềm rang cà phê miễn phí: một chiếc Raspberry Pi nối với máy rang cà phê, ghi nhiệt độ từng mẻ rang và vẽ
+đường rang trực tiếp trên điện thoại, máy tính bảng hoặc laptop. Phần mềm chỉ đọc nhiệt độ, không điều khiển máy rang. Máy rang
+của bạn khác loại? Chỉ cần một file cấu hình, và trợ lý lập trình AI có thể hướng dẫn bạn làm.
+[Xem hướng dẫn sử dụng](docs/user-guide.vi.md).
 
-Before you open a pull request:
+Dự án mã nguồn mở của Công ty Phước Sơn. Chúng tôi cung cấp cà phê nhân Việt Nam ra thế giới:
+[phuocson.net.vn](https://phuocson.net.vn).
 
-```bash
-npx vitest run
-npm run typecheck
-```
+## About Phuoc Son
 
-[AGENTS.md](AGENTS.md) holds the rules for people and coding agents, [GLOSSARY.md](GLOSSARY.md) the words the project uses, and
-[docs/adr/](docs/adr/) the decisions behind it.
+roast-coffee is an open-source solution by **Phuoc Son Agricultural Products Company Limited**, from Lâm Đồng, Vietnam. We supply
+Vietnamese green coffee beans to the world. Visit us at **[phuocson.net.vn](https://phuocson.net.vn)**.
 
-## Licence
+## Contributing and licence
 
-Copyright (C) 2026 Phuoc Son Agricultural Products Company Limited.
+New roaster profiles, fixes and ideas are welcome. [AGENTS.md](AGENTS.md) explains how the code is laid out; before a pull
+request, run `npx vitest run` and `npm run typecheck`.
 
-[GNU Affero General Public License, version 3](LICENSE). You may use, change and share this software. If you share a changed
-version, or let others use one over a network, you must offer them its source under the same licence. It comes with no warranty.
+Copyright (C) 2026 Phuoc Son Agricultural Products Company Limited. Licensed under the
+[GNU AGPL, version 3](LICENSE): you may use, change and share it, and if you share a changed version, or let others use one over
+a network, you must share its source under the same licence. It comes with no warranty.
