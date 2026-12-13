@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Deploy hook. Each push of main is built in its own release directory; the `current`
+# symlink switches only after a successful build, so a failed deploy (network, compile
+# error) leaves the running version and its files untouched. Nothing is switched while a
+# batch is roasting (see pre-receive). roastd restarts, or waits for the batch to end when
+# its state cannot be read. roast-web
+# (the web screen) always restarts: it keeps no batch data (only the e-mail PIN file, which survives), and the restart
+# drops only the per-connection PIN unlocks and the in-memory PIN lock-out.
+set -euo pipefail
+BASE="${ROASTD_BASE:-/opt/roastd}"   # a test sets its own
+REPO="$HOME/roaster_tools.git"
+KEEP=3
+
+while read -r _old new ref; do
+  [ "$ref" = "refs/heads/main" ] || continue
+  rel="$BASE/releases/$(date +%Y%m%d-%H%M%S)-${new:0:7}"
+  echo "== building $rel"
+  mkdir -p "$rel"
+  git --git-dir="$REPO" archive "$new" | tar -x -C "$rel"
+  unset GIT_DIR GIT_WORK_TREE
+  cd "$rel"
+  # The smoke check opens an in-memory database: a better-sqlite3 binary that does not load on this Pi (wrong
+  # architecture, no prebuilt for this Node) fails the deploy here instead of crash-looping roastd after the switch.
+  # It runs from apps/roastd, so the module resolves whether npm hoisted it to the root or not. The same check loads the
+  # PNG renderer (@resvg/resvg-js, a native binary) and the mail library, so a Pi that cannot load them fails the deploy too.
+  # `npm run build` also builds the web screen (Vite); a missing apps/roast-web-ui/dist/index.html fails the deploy the same way.
+  # serialport (a native binary, for the roaster's USB port) is loaded from packages/drivers, the package that depends on it.
+  if ! { npm ci --no-audit --no-fund && npm run build && chmod +x apps/roastd/dist/cli.js apps/roast-web/dist/cli.js \
+      && test -f apps/roast-web-ui/dist/index.html \
+      && (cd apps/roastd && node -e "new (require('better-sqlite3'))(':memory:')" \
+        && node -e "require('nodemailer')") \
+      && (cd packages/export && node -e "require('@resvg/resvg-js')") \
+      && (cd packages/drivers && node -e "require('serialport')"); }; then
+    echo "== BUILD FAILED: keeping the running version ($(readlink "$BASE/current" 2>/dev/null || echo none))"
+    rm -rf "$rel"
+    exit 1
+  fi
+
+  # A batch may have started while this was building (pre-receive only saw the start). Switching now could leave no
+  # screen able to press Drop, so keep the running version and put the branch back, so that a later push builds again.
+  case "$(bash "$rel/deploy/roaster-state")" in
+    ROASTING|DEVELOPMENT)
+      echo "== a batch started during the build: keeping the running version, push again after Drop"
+      git --git-dir="$REPO" update-ref "$ref" "$_old" "$new"
+      rm -rf "$rel"
+      exit 1
+      ;;
+  esac
+
+  ln -sfn "$rel" "$BASE/current.next"
+  mv -T "$BASE/current.next" "$BASE/current"
+  sudo ln -sfn "$BASE/current/apps/roastd/dist/cli.js" /usr/local/bin/roastd
+  echo "== current -> $rel"
+  # the next push uses this release's hooks
+  install -m 755 deploy/roaster-state "$REPO/hooks/roaster-state"
+  install -m 755 deploy/pre-receive "$REPO/hooks/pre-receive"
+  install -m 755 deploy/post-receive "$REPO/hooks/post-receive"
+
+  # The units run as whoever owns this deploy repo. Filled in before the compare, so an unchanged unit is left alone.
+  sed -i "s/^User=.*/User=$(id -un)/" deploy/roastd.service deploy/roast-web.service
+
+  if ! cmp -s deploy/roastd.service /etc/systemd/system/roastd.service; then
+    echo "== updating systemd unit"
+    sudo install -m 644 deploy/roastd.service /etc/systemd/system/roastd.service
+    sudo systemctl daemon-reload
+    sudo systemctl enable roastd   # a fresh Pi has no unit until this first /opt deploy (bootstrap-pi.sh waits for it)
+  fi
+
+  if ! cmp -s deploy/roast-web.service /etc/systemd/system/roast-web.service; then
+    echo "== updating roast-web systemd unit"
+    sudo install -m 644 deploy/roast-web.service /etc/systemd/system/roast-web.service
+    sudo systemctl daemon-reload
+    sudo systemctl enable roast-web
+  fi
+
+  # prune old releases, never the current one
+  cur="$(readlink -f "$BASE/current")"
+  ls -1dt "$BASE"/releases/* | tail -n +$((KEEP + 1)) | while read -r old; do
+    [ "$(readlink -f "$old")" = "$cur" ] || rm -rf "$old"
+  done
+
+  # Unknown state (status failed or did not parse, e.g. the new CLI speaks another protocol version
+  # than the running daemon) is not "down": a running service may be mid-roast, so defer.
+  state="$(bash "$rel/deploy/roaster-state")"
+  DATA="$(bash "$rel/deploy/roaster-data-dir")"   # where roastd looks for restart-pending
+  case "$state" in
+    IDLE|SUMMARY)
+      sudo systemctl restart roastd
+      echo "== roastd restarted (was $state)"
+      ;;
+    ROASTING|DEVELOPMENT)
+      mkdir -p "$DATA"
+      touch "$DATA/restart-pending"
+      echo "== roastd: batch in progress, restart deferred until the batch ends"
+      ;;
+    *)
+      if systemctl is-active --quiet roastd; then
+        mkdir -p "$DATA"
+        touch "$DATA/restart-pending"
+        echo "== roastd: state unknown (running, maybe a different protocol version): restart deferred until the batch ends"
+      else
+        sudo systemctl restart roastd
+        echo "== roastd restarted (service was not active)"
+      fi
+      ;;
+  esac
+
+  # roast-web keeps no batch data: it owns only /var/lib/roast-web/pin.json, which survives a restart (a restart drops the
+  # per-connection PIN unlocks and the in-memory lock-out). roastd keeps recording through the restart and each browser tab
+  # reconnects by itself, so it restarts on every deploy, even mid-roast.
+  sudo systemctl restart roast-web
+  echo "== roast-web restarted"
+done

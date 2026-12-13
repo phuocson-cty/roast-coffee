@@ -1,0 +1,18 @@
+[Unit]
+Description=roast-web screen for roastd
+After=roastd.service
+
+[Service]
+# The deploy scripts replace this with the user who runs them on the Pi.
+User=pi
+Group=roastd
+EnvironmentFile=-/etc/roast-web.env
+ExecStart=/usr/bin/node /opt/roastd/current/apps/roast-web/dist/cli.js
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+StateDirectory=roast-web
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

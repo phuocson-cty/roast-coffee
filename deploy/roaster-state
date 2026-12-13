@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Prints the state of the running roastd (IDLE, ROASTING, ...), or UNKNOWN when it cannot be asked.
+# The status JSON carries the sample history (300+ KB), past Linux's 128 KB cap on one environment
+# variable or argument: it goes to node on stdin.
+json="$(roastd status --json 2>/dev/null || true)"
+printf '%s' "$json" | node -e 'let d = ""; process.stdin.on("data", (c) => (d += c)).on("end", () => { try { const s = JSON.parse(d).state; console.log(typeof s === "string" && s ? s : "UNKNOWN") } catch { console.log("UNKNOWN") } })' || echo UNKNOWN

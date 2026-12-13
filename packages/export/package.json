@@ -1,0 +1,22 @@
+{
+  "name": "@roast/export",
+  "version": "0.1.0",
+  "description": "The files of a batch: CSV, JSON and the chart",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@roast/core": "0.1.0",
+    "@roast/protocol": "0.1.0"
+  }
+}

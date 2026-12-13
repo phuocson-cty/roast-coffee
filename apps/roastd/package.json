@@ -1,0 +1,27 @@
+{
+  "name": "@roast/roastd",
+  "version": "0.1.0",
+  "description": "Always-on roast logger daemon",
+  "type": "module",
+  "bin": {
+    "roastd": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@roast/core": "0.1.0",
+    "@roast/drivers": "0.1.0",
+    "@roast/export": "0.1.0",
+    "@roast/i18n": "0.1.0",
+    "@roast/protocol": "0.1.0",
+    "better-sqlite3": "^13.2.0",
+    "nodemailer": "^10.6.4",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/nodemailer": "^8.0.2"
+  }
+}

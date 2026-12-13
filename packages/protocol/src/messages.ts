@@ -1,0 +1,301 @@
+import { z } from 'zod';
+import { BATCH_KG, LOT_MAX, NOTE_MAX, OPERATOR_MAX } from './commandRules.js';
+import type {
+  BatchMeta,
+  BatchSummary,
+  ErrorCode,
+  FailureReason,
+  MarkType,
+  Phase,
+  RoastEvent,
+  Sample,
+  SessionState,
+  Species,
+} from '@roast/core';
+
+export const PROTOCOL_VERSION = 5;
+
+export type RoasteryInfo = { name: string; prefix: string; address?: string; contact?: string; logo?: string };
+export type BatchSettings = {
+  defaultWeightKg: number;
+  dryEndC: number;
+  rorWindowSec: number;
+  tpRiseC: number;
+  tpConsecutive: number;
+};
+export type SmtpSettings = { host: string; port: number; secure: boolean; user: string; from: string; defaultTo?: string; managerTo?: string };
+
+/** Settings as clients see them: never includes the SMTP password. */
+export type PublicSettings = {
+  locale: 'vi' | 'en';
+  roastery: RoasteryInfo | null;
+  machine: { profile: string; port: string };
+  batch: BatchSettings;
+  smtp: SmtpSettings | null;
+  smtpPasswordSet: boolean;
+};
+
+/** A partial update: only the fields present change. `smtp: null` removes the SMTP block. */
+export type SettingsPatch = {
+  locale?: 'vi' | 'en';
+  roastery?: Partial<RoasteryInfo>;
+  machine?: Partial<{ profile: string; port: string }>;
+  batch?: Partial<BatchSettings>;
+  smtp?: Partial<SmtpSettings> | null;
+  smtpPassword?: string;
+};
+
+export type DeviceStatus = {
+  status: 'ok' | 'no_signal' | 'disconnected';
+  driver: string;
+  profile: string;
+  port: string;
+  lastReadingAt: number | null;
+};
+
+/** One temperature channel of the machine profile. `chart: false`: shown as a number only, not drawn. */
+export type ChannelInfo = { name: string; label: string; chart: boolean };
+
+/** A live reading as broadcast each second. `t` is null when no batch is running. `extra`: other channels the driver reads. */
+export type LiveSample = {
+  at: number;
+  t: number | null;
+  bt: number | null;
+  et: number | null;
+  ror: number | null;
+  extra?: Record<string, number | null>;
+};
+
+/** A serial port roastd found. `path` is what `machine.port` takes. */
+export type PortInfo = { path: string; vid?: string; pid?: string; label: string };
+
+/** The `list_machines` result: the machine profiles roastd knows and the serial ports it sees. */
+export type MachinesResult = {
+  profiles: Array<{ id: string; name: string; manufacturer: string }>;
+  ports: PortInfo[];
+};
+
+export type Command =
+  | { cmd: 'start_batch'; lot: string; weightKg: number; species?: Species }
+  | { cmd: 'mark'; event: MarkType }
+  | { cmd: 'gas_air'; gas?: number; air?: number; text: string }
+  | { cmd: 'note'; text: string }
+  | { cmd: 'drop' }
+  | { cmd: 'abort' }
+  | { cmd: 'dismiss_summary' }
+  | { cmd: 'set_roasted_weight'; batchId: string; kg: number }
+  /** Edits what the operator named a batch, whatever its state. `weightKg` is the GREEN (input) weight; the roasted one is `set_roasted_weight`. At least one field. */
+  | { cmd: 'update_batch'; batchId: string; lot?: string; species?: Species | null; weightKg?: number }
+  | { cmd: 'set_overlay'; batchId: string | null }
+  | { cmd: 'list_batches'; limit?: number }
+  | { cmd: 'get_batch'; batchId: string }
+  | { cmd: 'get_settings' }
+  | { cmd: 'list_machines' }
+  | { cmd: 'update_settings'; patch: SettingsPatch }
+  | { cmd: 'reset_settings' }
+  | { cmd: 'email'; batchId: string; to: string }
+  | { cmd: 'test_email'; to: string };
+
+/**
+ * The commands that read or change the settings or send mail from the roastery's address. The web bridge refuses them until
+ * the connection has entered the PIN, and the browser app asks for the PIN before it sends them. Browser-safe.
+ */
+export const PIN_GATED_COMMANDS: ReadonlySet<Command['cmd']> = new Set<Command['cmd']>([
+  'email',
+  'test_email',
+  'get_settings',
+  'list_machines',
+  'update_settings',
+  'reset_settings',
+]);
+
+/** The `update_settings` and `reset_settings` result. `restartRequired`: roastd restarts at the next idle moment to apply the change. */
+export type UpdateSettingsResult = { settings: PublicSettings; restartRequired: boolean };
+
+export type ClientMessage =
+  | { type: 'hello'; protocolVersion: number; client: string; user: string; operator?: string }
+  | { type: 'cmd'; id: string; body: Command };
+
+export interface Snapshot {
+  state: SessionState;
+  phase: Phase;
+  device: DeviceStatus;
+  batch: BatchMeta | null;
+  samples: Sample[];
+  events: RoastEvent[];
+  preview: LiveSample[];
+  overlay: { batchId: string; samples: Sample[] } | null;
+  /** What the next Charge starts with: the last named lot, its species and weight (`species` null: none said). */
+  defaults: { lot: string; weightKg: number; species: Species | null };
+  clockSynced: boolean;
+  locale: 'vi' | 'en';
+  setupComplete: boolean;
+  summary: BatchSummary | null;
+  /** `ready`: smtp is configured and a password is saved. `queued`: mails still waiting to go. */
+  email: { ready: boolean; defaultTo: string | null; queued: number };
+  /** The channels the machine profile reads, BT and ET among them, so a client can show one that has no value. */
+  channels: ChannelInfo[];
+  /** What went wrong while roastd started, in English. */
+  warnings: string[];
+}
+
+/** One row of the `list_batches` result. */
+export type BatchListItem = BatchMeta & { summary: BatchSummary | null };
+
+/** The `get_batch` result. */
+export type BatchData = { meta: BatchMeta; samples: Sample[]; events: RoastEvent[]; summary: BatchSummary | null };
+
+/** The progress of one queued mail, pushed as `{ type: 'email_status' } & EmailStatus`. */
+export type EmailStatus = {
+  outboxId: number;
+  batchId: string;
+  to: string;
+  status: 'sending' | 'sent' | 'retrying' | 'failed';
+  error?: string;
+  nextAt?: number;
+};
+
+export type ServerMessage =
+  | { type: 'welcome'; protocolVersion: number; server: 'roastd'; version: string }
+  | { type: 'snapshot'; snapshot: Snapshot }
+  | { type: 'tick'; sample: LiveSample; state: SessionState; phase: Phase; dtr: number | null; device: DeviceStatus }
+  | { type: 'event'; event: RoastEvent; replaced: RoastEvent | null }
+  | { type: 'state'; state: SessionState; phase: Phase; batch: BatchMeta | null; summary: BatchSummary | null }
+  | ({ type: 'email_status' } & EmailStatus)
+  | { type: 'result'; id: string; ok: true; data?: unknown }
+  | { type: 'result'; id: string; ok: false; code: ErrorCode; message: string; reason?: FailureReason }
+  | { type: 'error'; code: 'BAD_REQUEST' | 'HELLO_TIMEOUT' | 'PROTOCOL_VERSION' | 'LINE_TOO_LONG'; message: string };
+
+const EMAIL_ADDRESS = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+
+/** One address, at most 254 characters: no list, no display name, no spaces. */
+export const isEmailAddress = (s: string): boolean => s.length <= 254 && EMAIL_ADDRESS.test(s);
+
+const emailTo = z.string().refine(isEmailAddress, 'not a valid email address');
+const batchId = z.string().min(1).max(64);
+const kg = z.number().min(BATCH_KG.min).max(BATCH_KG.max);
+const text = z.string().max(NOTE_MAX);
+const speciesField = z.enum(['robusta', 'arabica', 'liberica']);
+
+const short = z.string().max(500);
+const smtpFields = {
+  host: z.string().min(1).max(253),
+  port: z.number().int().min(1).max(65535),
+  secure: z.boolean(),
+  user: z.string().max(200),
+  from: z.string().min(1).max(200),
+  defaultTo: z.string().min(1).max(200),
+  // Empty is a value here: it turns the automatic report off.
+  managerTo: z.string().max(200),
+};
+
+/** Strict at every level: an unknown field is rejected, and the error names its path. Value ranges are checked by roastd's config schema. */
+const settingsPatchSchema = z
+  .object({
+    locale: z.enum(['vi', 'en']).optional(),
+    roastery: z
+      .object({
+        name: short.min(1).optional(),
+        prefix: short.optional(),
+        address: short.optional(),
+        contact: short.optional(),
+        logo: short.min(1).optional(),
+      })
+      .strict()
+      .optional(),
+    machine: z.object({ profile: short.min(1).optional(), port: short.min(1).optional() }).strict().optional(),
+    batch: z
+      .object({
+        defaultWeightKg: z.number().optional(),
+        dryEndC: z.number().optional(),
+        rorWindowSec: z.number().optional(),
+        tpRiseC: z.number().optional(),
+        tpConsecutive: z.number().optional(),
+      })
+      .strict()
+      .optional(),
+    smtp: z
+      .object({
+        host: smtpFields.host.optional(),
+        port: smtpFields.port.optional(),
+        secure: smtpFields.secure.optional(),
+        user: smtpFields.user.optional(),
+        from: smtpFields.from.optional(),
+        defaultTo: smtpFields.defaultTo.optional(),
+        managerTo: smtpFields.managerTo.optional(),
+      })
+      .strict()
+      .nullable()
+      .optional(),
+    smtpPassword: z.string().max(500).optional(),
+  })
+  .strict();
+
+const commandSchema = z.discriminatedUnion('cmd', [
+  z.object({
+    cmd: z.literal('start_batch'),
+    lot: z.string().trim().min(1).max(LOT_MAX),
+    weightKg: kg,
+    species: speciesField.optional(),
+  }),
+  z.object({ cmd: z.literal('mark'), event: z.enum(['TP', 'DRY_END', 'FC', 'SC']) }),
+  z.object({
+    cmd: z.literal('gas_air'),
+    gas: z.number().min(0).max(1000).optional(),
+    air: z.number().min(0).max(1000).optional(),
+    text,
+  }),
+  z.object({ cmd: z.literal('note'), text: text.min(1) }),
+  z.object({ cmd: z.literal('drop') }),
+  z.object({ cmd: z.literal('abort') }),
+  z.object({ cmd: z.literal('dismiss_summary') }),
+  z.object({ cmd: z.literal('set_roasted_weight'), batchId, kg }),
+  z
+    .object({
+      cmd: z.literal('update_batch'),
+      batchId,
+      lot: z.string().trim().min(1).max(LOT_MAX).optional(),
+      species: speciesField.nullable().optional(),
+      weightKg: kg.optional(),
+    })
+    .refine((c) => c.lot !== undefined || c.species !== undefined || c.weightKg !== undefined, 'nothing to change: give lot, species or weightKg'),
+  z.object({ cmd: z.literal('set_overlay'), batchId: batchId.nullable() }),
+  z.object({ cmd: z.literal('list_batches'), limit: z.number().int().min(1).max(500).optional() }),
+  z.object({ cmd: z.literal('get_batch'), batchId }),
+  z.object({ cmd: z.literal('get_settings') }),
+  z.object({ cmd: z.literal('list_machines') }),
+  z.object({ cmd: z.literal('update_settings'), patch: settingsPatchSchema }),
+  z.object({ cmd: z.literal('reset_settings') }).strict(),
+  z.object({ cmd: z.literal('email'), batchId, to: emailTo }),
+  z.object({ cmd: z.literal('test_email'), to: emailTo }),
+]);
+
+export const clientMessageSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('hello'),
+    protocolVersion: z.number().int(),
+    client: z.string().min(1).max(64),
+    user: z.string().max(64),
+    operator: z.string().min(1).max(OPERATOR_MAX).optional(),
+  }),
+  z.object({ type: z.literal('cmd'), id: z.string().min(1).max(64), body: commandSchema }),
+]);
+
+export function parseClientMessage(
+  line: string,
+): { ok: true; msg: ClientMessage } | { ok: false; id?: string; message: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(line);
+  } catch {
+    return { ok: false, message: 'invalid JSON' };
+  }
+  const parsed = clientMessageSchema.safeParse(raw);
+  if (parsed.success) return { ok: true, msg: parsed.data as ClientMessage };
+  const id =
+    typeof raw === 'object' && raw !== null && typeof (raw as { id?: unknown }).id === 'string'
+      ? (raw as { id: string }).id
+      : undefined;
+  const message = parsed.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');
+  return id === undefined ? { ok: false, message } : { ok: false, id, message };
+}

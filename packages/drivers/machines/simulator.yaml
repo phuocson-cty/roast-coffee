@@ -1,0 +1,8 @@
+# Demo roaster: produces a realistic ~12 minute roast curve. No hardware needed.
+id: simulator
+name: Simulator (demo)
+manufacturer: roast-coffee
+driver: simulator
+channels: []
+simulator:
+  seed: 42

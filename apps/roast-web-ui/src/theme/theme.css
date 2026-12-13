@@ -1,0 +1,2095 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+/* Spacing is 4, 8, 12 or 16; two radii: controls and cards. Nothing is written below 13 px. */
+:root {
+  --r-ctl: 10px;
+  --r-card: 12px;
+  --gap: 8px;
+  /* The phase bar and the last-batch strip take the same place, so nothing moves when the batch is dropped. */
+  --phase-h: 52px;
+  /* One height per layout, whatever the dock shows, so the chart does not jump when a question appears. */
+  --dock-h: 110px;
+  --mark-h: 80px;
+  --chart-min: 120px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation; /* a second tap is a press, not a zoom */
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.num {
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lbl {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 8px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Grid children may shrink below their content width. */
+.grid > *,
+.app > *,
+.tab > *,
+.tab-body > * {
+  min-width: 0;
+}
+
+/* ---- shell ---- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  height: 100dvh;
+  padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
+    calc(8px + env(safe-area-inset-left));
+  overflow: hidden;
+}
+/* The roast screen scrolls inside .tab-body; the page itself only if even the bars and the marks did not fit. */
+.app.on-roast {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ---- top bar ---- */
+
+.top {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* As tall as a button, so nothing moves when the recording mark comes and goes. A row of warnings too long for it takes
+   another line (the chart gives the height) rather than being cut. */
+.top-info {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 0 8px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.top-item {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.top-item.batch-line {
+  flex: 1 1 140px;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.link-text {
+  margin-left: 4px;
+}
+.dot.ok {
+  background: #2fb36b;
+}
+.dot.wait {
+  background: #e0a526;
+}
+.dot.bad {
+  background: var(--et);
+}
+
+.rec {
+  color: var(--et);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.warn {
+  color: var(--et);
+}
+
+/* Abort: quiet, red text; the same size armed or not, so the second press lands on it. */
+.btn.top-abort {
+  flex: none;
+  width: 136px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 4px;
+}
+
+.btn.menu-btn {
+  display: none;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+/* Upright: a second row of its own, always there. */
+.top-menu {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap; /* a narrow tablet with the e-mail button does not hold one row */
+  align-items: center;
+  gap: 8px;
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.top-menu .btn,
+.btn.menu-btn {
+  color: var(--text);
+}
+.top-menu .btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.tabs {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab-btn,
+.theme-pick select {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  color: var(--text);
+  white-space: nowrap;
+}
+.tab-btn.on {
+  border: 2px solid var(--text);
+  font-weight: 700;
+}
+
+/* ---- banners: above the content. On the roast screen the chart gives them their height, and when it is at its minimum what
+   is above the mark bar scrolls; on a short screen each banner is one compact row (at the end of this file). ---- */
+
+.banners {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 32px; /* one line always shows; the rest scrolls */
+  overflow-y: auto;
+}
+.banners:empty {
+  display: none;
+}
+.banner {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--et);
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--et) 14%, var(--panel));
+  color: var(--text);
+}
+.banner strong {
+  color: var(--et);
+}
+.banner .btn {
+  height: 44px;
+  min-height: 44px;
+}
+.banner.setup-banner {
+  flex-wrap: nowrap;
+}
+.banner.setup-banner strong {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.banner.setup-banner .btn {
+  flex: none;
+}
+/* roastd can send many warnings (one per unknown config key): they scroll, so the roast buttons stay on the screen. */
+.banner.config {
+  min-height: 32px;
+  max-height: 76px;
+  overflow-y: auto;
+}
+.banner.config span {
+  min-width: 0;
+  overflow-wrap: anywhere; /* a file path has no spaces to break at */
+}
+
+/* ---- roast screen: upright (the other two layouts are at the end) ---- */
+
+/* The mark bar at the bottom, never shrunk and never scrolled away; everything else in .tab-body above it. */
+.tab {
+  flex: 1 1 0;
+  min-height: min-content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+/* The readings, the phase bar or strip, the chart (which takes the free height) and the dock. Too short for them (a small
+   phone, a long banner), it scrolls. A size container, so what opens over it can be bounded by its height. */
+.tab-body {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  container-type: size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: min-content var(--phase-h) minmax(var(--chart-min), 1fr) var(--dock-h); /* auto would squeeze the cards */
+  grid-template-areas:
+    'cards'
+    'slot'
+    'chart'
+    'dock';
+  gap: var(--gap);
+}
+.tab-body > .cards {
+  grid-area: cards;
+}
+.tab-body > .chartwrap {
+  grid-area: chart;
+}
+.tab-body > .dock {
+  grid-area: dock;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+/* Fixed rows and columns: a number changing width moves nothing. */
+.cards-big {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: clamp(56px, 11dvh, 120px);
+  gap: var(--gap);
+}
+.card.stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 8px;
+  container-type: size;
+}
+.stat .lbl u {
+  text-decoration: none;
+}
+/* As large as the card allows; 27cqw is what the widest figure, `-188,8`, fits in. */
+.cards-big .stat .num {
+  font-size: min(calc(100cqh - 16px), 27cqw);
+  line-height: 1;
+}
+.cards-small {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-height: 20px;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.small-reading {
+  white-space: nowrap;
+}
+.small-reading .lbl {
+  display: inline;
+}
+.small-reading + .small-reading::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--dim);
+}
+.stat[data-tone='bt'] .num {
+  color: var(--bt);
+}
+.stat[data-tone='ror'] .num {
+  color: var(--ror);
+}
+.small-reading[data-tone='et'] .num {
+  color: var(--et);
+}
+.cards.stale .num {
+  opacity: 0.35;
+}
+
+/* No box: the strip (or phase bar) and the strip's edit panel are the grid's own children, so the panel can be held
+   between the strip and the mark bar. */
+.slot {
+  display: contents;
+}
+.slot > .phase,
+.slot > .laststrip {
+  grid-area: slot;
+  min-width: 0;
+}
+
+/* The chart box has its size from the grid; the legend and the toast lie over it. */
+.chartwrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.chart-legend {
+  position: absolute;
+  top: 4px;
+  left: 40px;
+  right: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 16px;
+  pointer-events: none;
+}
+.chart-legend span {
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
+
+/* ---- the dock: the next batch before Charge; one question and the note button while a batch runs ---- */
+
+.dock {
+  position: relative; /* what opens upward from it is placed against it */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+}
+
+.nextcard {
+  flex: 1;
+  min-width: 0;
+}
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 140px);
+  grid-template-areas:
+    'kinds kinds kinds'
+    'detail weight who';
+  gap: 4px 8px;
+}
+.next-group {
+  min-width: 0;
+}
+.next-kinds {
+  grid-area: kinds;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.next-detail {
+  grid-area: detail;
+}
+.next-weight {
+  grid-area: weight;
+  position: relative;
+}
+.next-who {
+  grid-area: who;
+}
+/* The dock has no room for labels: the fields say what they hold, the labels stay for screen readers. */
+.next .lbl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.next-species,
+.next-operator,
+.next input {
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px; /* no zoom on iOS focus */
+  font-weight: 700;
+}
+.next input {
+  width: 100%;
+  padding: 0 8px;
+  font-weight: 400;
+}
+.next-weight input {
+  padding-right: 28px;
+}
+.next-unit {
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  color: var(--dim);
+  font-size: 13px;
+  pointer-events: none;
+}
+.next input[aria-invalid='true'] {
+  border-color: var(--et);
+}
+.next-species.on {
+  border: 2px solid var(--text);
+}
+.next-species.on::before {
+  content: '✓ ';
+}
+.next-operator {
+  width: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.next-warn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 3;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--et);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.chip {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'q btns'
+    'a btns';
+  align-content: center;
+  column-gap: 8px;
+}
+.chip-q,
+.chip-a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-q {
+  grid-area: q;
+  color: var(--dim);
+  font-size: 13px;
+}
+.chip-a {
+  grid-area: a;
+  font-size: 16px;
+  font-weight: 700;
+}
+.chip-btns {
+  grid-area: btns;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(64px, auto));
+  gap: 8px;
+}
+.chip-btns .btn {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 8px;
+}
+/* What the dock opens: upward, over the chart, never over the mark bar. */
+.chip-pop,
+.notebox {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: calc(100% + 4px);
+  z-index: 8;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: 0 6px 18px #0000004d;
+}
+.chip-pop {
+  max-height: min(420px, calc(100cqh - var(--dock-h) - 8px)); /* never above the top of .tab-body */
+  overflow: auto;
+}
+.chip-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chip-edit input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+.chip-edit input[aria-invalid='true'] {
+  border-color: var(--et);
+}
+
+.note-slot {
+  flex: none;
+  margin-left: auto;
+}
+.btn.note-open {
+  position: relative;
+  flex-direction: row;
+  gap: 4px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+}
+.note-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--et);
+}
+.notebox {
+  z-index: 9;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+}
+.notebox .lbl {
+  grid-column: 1 / -1;
+}
+.notebox input {
+  min-width: 0;
+  height: 48px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  font-size: 16px;
+}
+.notebox .btn.log {
+  height: 48px;
+  min-width: 72px;
+}
+.notebox .btn.log:disabled {
+  opacity: 0.4;
+}
+
+/* ---- the phase bar and, in its place after Drop, the last-batch strip ---- */
+
+.phase {
+  display: flex;
+  height: var(--phase-h);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  color: #231a14;
+}
+.phase.empty {
+  background: none;
+}
+/* A band too narrow for its line (a phone) breaks it in two rather than cutting it. */
+.phase div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  overflow: hidden;
+}
+:root:not([data-theme='light']) .phase {
+  color: var(--text);
+}
+
+/* A fixed height; the error text hangs below it. */
+.laststrip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  height: var(--phase-h);
+  padding: 0 4px 0 8px;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 14px;
+  container: laststrip / inline-size;
+}
+.laststrip-id {
+  font-weight: 700;
+  flex: none;
+}
+.laststrip-figs {
+  display: flex;
+  gap: 4px 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.laststrip-fig small {
+  color: var(--dim);
+  font-size: 13px;
+}
+/* The short id and the short save label are for the narrow strip only. */
+.laststrip-id-short,
+.wb-short {
+  display: none;
+}
+.laststrip .bform {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.laststrip .bform .lbl {
+  margin: 0;
+}
+.laststrip .inrow {
+  grid-template-columns: 72px auto;
+  gap: 4px;
+}
+.laststrip .inrow input,
+.laststrip .inrow .btn,
+.laststrip .laststrip-details {
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.laststrip .inrow input {
+  font-size: 16px;
+}
+.laststrip .ferr {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--panel);
+}
+
+/* The edit form of the batch just dropped lies under the strip, over the chart: out of the layout, so nothing moves. Its
+   containing block is the grid area from the chart to the dock, so it ends above the mark bar and scrolls inside. */
+.slot > .laststrip-edit {
+  position: absolute;
+  grid-row: chart-start / dock-end;
+  grid-column: chart-start / chart-end;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  max-height: 100%;
+  overflow: auto;
+  white-space: normal;
+  box-shadow: 0 6px 18px #0000004d;
+}
+
+/* The strip gives things up as ITS OWN width shrinks (a container query on the strip, not on the window), least important
+   first, so no text is ever clipped or overlapped: the temperatures of FC and Drop, the weight label, the loss, the long Save
+   label, the long id, then Drop and FC, at last the word before the total. The total, the weight field, Edit and Details stay.
+   The widths are what all the parts need at that step, measured with Vietnamese text, plus a margin. */
+@container laststrip (max-width: 1075px) {
+  .laststrip-temp {
+    display: none;
+  }
+}
+@container laststrip (max-width: 961px) {
+  .laststrip .bform .lbl {
+    display: none;
+  }
+}
+@container laststrip (max-width: 795px) {
+  .laststrip-fig-loss {
+    display: none;
+  }
+}
+@container laststrip (max-width: 705px) {
+  .laststrip .wb-long {
+    display: none;
+  }
+  .laststrip .wb-short {
+    display: inline;
+  }
+}
+@container laststrip (max-width: 618px) {
+  .laststrip-id-long {
+    display: none;
+  }
+  .laststrip-id-short {
+    display: inline;
+  }
+}
+@container laststrip (max-width: 542px) {
+  .laststrip-fig-drop {
+    display: none;
+  }
+}
+@container laststrip (max-width: 439px) {
+  .laststrip-fig-fc {
+    display: none;
+  }
+}
+@container laststrip (max-width: 390px) {
+  .laststrip-fig small {
+    display: none;
+  }
+}
+
+@container laststrip (max-width: 339px) {
+  .laststrip-id,
+  .laststrip-figs,
+  .laststrip .bform,
+  .laststrip .laststrip-details {
+    margin-right: -4px; /* of the strip's 8 px gap */
+  }
+  .laststrip .inrow {
+    grid-template-columns: 56px auto;
+  }
+  .laststrip .inrow .btn,
+  .laststrip .laststrip-details {
+    padding: 0 4px;
+  }
+}
+
+/* Species, material and green weight of a batch (the strip's edit panel and the Batches tab). */
+.bfields {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.bfields-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.bfields-species {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.bfields .next-species {
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bfields-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 6px;
+}
+.bfields .next-species {
+  font-size: 14px;
+}
+/* In a panel over the chart there is room for the longest choice, "✓ Chưa chọn", and the whole weight label. */
+.chip-pop .bfields-species,
+.laststrip-edit .bfields-species {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+}
+.chip-pop .bfields-row,
+.laststrip-edit .bfields-row {
+  grid-template-columns: minmax(0, 1fr) 180px;
+}
+/* The Batches tab's detail column is narrow: two and two. */
+.bd-edit .bfields-species {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bd-edit .bfields-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bfields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+.bfields input[aria-invalid='true'] {
+  border-color: var(--et);
+}
+.bfields-err {
+  margin: 0;
+  color: var(--et);
+  font-size: 13px;
+  line-height: 14px;
+  overflow-wrap: anywhere;
+}
+.bfields-actions {
+  display: flex;
+  gap: 6px;
+}
+.bd-edit {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: visible;
+}
+.bfields-actions .btn {
+  flex: 1 1 0;
+  height: 44px;
+  min-height: 44px;
+}
+
+/* The chart box has a size from the grid; the canvas inside is absolute, so it can never resize its own box. */
+.chartbox {
+  position: relative;
+  padding: 0;
+  min-height: 0;
+}
+
+/* ---- the mark bar: six fixed columns (Charge, TP, Dry, FC, SC, Drop). Only flags change per state, so nothing moves. ---- */
+
+.marks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: var(--mark-h);
+  gap: var(--gap);
+}
+.marks .btn {
+  height: 100%;
+  min-height: 0;
+  padding: 0 4px;
+  font-size: 20px;
+  line-height: 1.25; /* room for Vietnamese marks above and below the letters */
+  overflow: hidden;
+}
+/* The Details screen's own buttons (e-mail, reference, past). */
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.actions .secondary .btn {
+  flex: 1 1 0;
+}
+
+.btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2; /* 1.1 cuts Vietnamese marks */
+  text-align: center;
+}
+.btn small {
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.1;
+  color: var(--dim);
+}
+/* The one filled accent on the screen: the next expected mark (dialogs, over a dimmed screen, use it too). */
+.btn.main {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--bg);
+}
+[data-theme='light'] .btn.main {
+  color: #fff;
+}
+.btn.main small {
+  color: inherit;
+}
+/* The answer a form or a question expects: an ink border, no fill. */
+.btn.primary {
+  border: 2px solid var(--text);
+}
+.btn.stop {
+  border-color: var(--et);
+  color: var(--et);
+}
+/* Drop is the default action once First Crack is marked: it keeps the accent fill. */
+.btn.main.stop {
+  border-color: var(--acc);
+  color: var(--bg);
+}
+[data-theme='light'] .btn.main.stop {
+  color: #fff;
+}
+/* A mark that cannot be pressed yet: quiet, still readable, in its place. */
+.btn.dim {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--dim);
+}
+/* A mark made: a soft green tint, its name and time in full ink. */
+.btn.done {
+  background: color-mix(in srgb, #2fb36b 18%, var(--panel));
+  border-color: color-mix(in srgb, #2fb36b 55%, var(--panel));
+  color: var(--text);
+}
+.btn.done small {
+  color: var(--text);
+}
+.btn.armed,
+.btn.main.stop.armed {
+  background: var(--et);
+  border-color: var(--et);
+  color: #fff;
+}
+[data-theme='dark'] .btn.armed,
+[data-theme='dark'] .btn.main.stop.armed {
+  color: var(--bg);
+}
+.btn.armed small {
+  color: inherit;
+}
+.btn.off {
+  opacity: 0.55;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+/* ---- chart legend lines (also the Details screen's legend) ---- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--dim);
+  font-size: 13px;
+  padding: 0 4px;
+}
+.legend span::before,
+.chart-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  border-top: 2px solid;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+span.l-bt::before {
+  border-color: var(--bt);
+}
+span.l-et::before,
+span.l-g::before {
+  border-color: var(--et);
+}
+span.l-ror::before {
+  border-color: var(--ror);
+}
+span.l-ref::before {
+  border-color: var(--ref);
+  border-top-style: dashed;
+}
+span.l-a::before {
+  border-color: var(--bt);
+}
+
+/* ---- summary screen: wide ---- */
+
+.sum {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr); /* the Back button is 44 px high */
+  gap: 8px;
+  flex: 1;
+  min-height: 360px;
+}
+.sum > * {
+  min-width: 0;
+  min-height: 0;
+}
+.sum-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.sum-head h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.sum-head .num {
+  font-size: 13px;
+}
+.sum-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sum-date {
+  margin-left: auto;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+/* The table is fixed rows from the top; the timeline takes what is left and scrolls inside its card. */
+.sum-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sum-table {
+  flex: none;
+  padding: 2px 10px;
+}
+.sum-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.sum-row:last-child {
+  border-bottom: 0;
+}
+.sum-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.sum-row .num {
+  font-size: 13px;
+  text-align: right;
+}
+
+/* As tall as its lines (not stretched): it shrinks, and the list scrolls, only when the column is too short. */
+.sum-time {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 70px;
+  gap: 4px;
+  padding: 6px 10px;
+}
+.sum-time ul {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.sum-time li {
+  padding: 2px 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sum-time li .num {
+  color: var(--dim);
+  margin-right: 4px;
+}
+.sum-none {
+  margin: 0;
+  color: var(--dim);
+}
+
+.sum-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  gap: 8px;
+}
+.sum .btn,
+.exports .btn {
+  height: 44px;
+}
+.exports {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dl-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.btn.dl {
+  color: var(--text);
+  text-decoration: none;
+}
+.sum-hint {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* ---- dialogs and toast ---- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(0 0 0 / 0.45);
+}
+.dialog {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.dialog .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dim);
+}
+.dialog input {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px; /* no zoom on iOS focus */
+}
+.dialog .error {
+  margin: 0;
+  color: var(--et);
+}
+.dialog p.warn {
+  margin: 0;
+}
+.dialog p.why {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* The app lock: a whole page with the sign-in card in the middle (nothing behind it). */
+.lockpage {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+}
+.dialog.lock h1 {
+  margin: 0;
+  font-size: 16px;
+}
+/* The PIN dialog is used by touch as much as by mouse: 44 px targets. */
+.dialog.pin input,
+.dialog.pin .dialog-actions .btn {
+  height: 44px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dialog-actions .btn {
+  min-width: 96px;
+  height: 44px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 30;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 24px));
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--r-ctl);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+}
+/* On the roast screen: over the top of the chart, never over the top bar or the mark bar, and under what the operator
+   opened (editors, the note field, the edit panel, the menu). */
+.chartwrap > .toast {
+  z-index: 7;
+  position: absolute;
+  top: 8px;
+  bottom: auto;
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+/* The roast screen's toast while a dialog is open (App moves it out of the chart, above the dialog). */
+.app.on-roast > .toast {
+  top: calc(8px + env(safe-area-inset-top));
+  bottom: auto;
+}
+.toast.error {
+  background: var(--et);
+  color: #fff;
+}
+
+/* ---- summary screen: narrow ---- */
+
+@media (max-width: 899px) {
+  .sum {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 6px;
+  }
+  .sum-head {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    white-space: normal;
+  }
+  .sum-date {
+    margin-left: 0;
+  }
+  .sum-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sum-time ul {
+    max-height: 132px;
+  }
+  .sum-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sum .chartbox {
+    order: 0;
+    height: 150px;
+    flex: none;
+  }
+  .sum .actions {
+    order: 0;
+  }
+  .sum .btn,
+  .exports .btn {
+    height: auto;
+    min-height: 46px;
+  }
+}
+
+/* ---- batches screen: wide ---- */
+
+.bt {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 8px;
+  flex: 1;
+  min-height: 360px;
+}
+.bt > * {
+  min-width: 0;
+  min-height: 0;
+}
+.bt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bt-title {
+  margin: 0;
+  height: 22px;
+  line-height: 22px;
+  font-size: 14px;
+}
+/* An intentional scroll area: the list can hold 200 batches; the rows and strips in it are fixed-height cells. */
+.bt-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+.bt-scroll > * {
+  flex: none;
+}
+.bt-empty {
+  margin: 0;
+  color: var(--dim);
+}
+.bt-err,
+.bd-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.bt-err span,
+.bd-note span {
+  flex: 1;
+  min-width: 0;
+  color: var(--et);
+  overflow-wrap: anywhere;
+}
+.bt-err .btn,
+.bd-note .btn {
+  height: 44px;
+  min-width: 80px;
+}
+
+.dgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dstrip {
+  display: grid;
+  grid-template-rows: 20px minmax(0, 1fr);
+  height: 106px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--acc);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  overflow: hidden;
+}
+.dstrip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dstrip-head .num {
+  font-size: 13px;
+}
+.dstrip-note {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dstrip-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.dcell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.dcell .num {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.brow {
+  display: grid;
+  grid-template-rows: 20px 17px 20px;
+  align-content: center;
+  height: 70px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  text-align: left;
+  font-size: 13px;
+  overflow: hidden;
+}
+.brow.on {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, var(--panel));
+}
+.brow .num {
+  font-size: 13px;
+}
+.brow-l1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.brow-l3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.8fr) minmax(0, 1.15fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.brow-l3 .num {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brow-id {
+  font-size: 13px;
+}
+.brow-date {
+  margin-left: auto;
+  color: var(--dim);
+}
+.brow-lot {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brow-status,
+.brow-ref {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.brow-ref {
+  border-color: var(--ref);
+}
+.brow-status.s-dropped {
+  color: var(--bt);
+  border-color: var(--bt);
+}
+.brow-status.s-aborted {
+  color: var(--et);
+  border-color: var(--et);
+}
+.brow-status.s-roasting {
+  color: var(--acc);
+  border-color: var(--acc);
+}
+
+.bt-detail {
+  overflow-y: auto; /* only when the window is too short for the detail; the cells are fixed, nothing stretches */
+}
+.bt-pick {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--dim);
+}
+
+.bd {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+  min-height: 520px;
+}
+.bd > * {
+  min-width: 0;
+  min-height: 0;
+}
+.bd-head {
+  position: relative;
+}
+.bd-back {
+  display: none;
+}
+.bd-note {
+  grid-column: 1 / -1;
+  align-self: start;
+}
+.bd-nosum {
+  padding: 10px;
+  color: var(--dim);
+}
+.bd-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.bd-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bact {
+  height: 92px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bact-ref {
+  grid-column: 1 / -1;
+  height: 60px;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.bact-exp {
+  grid-column: 1 / -1;
+  height: 74px;
+}
+.bact-hint {
+  grid-column: 1 / -1;
+  height: 44px;
+  margin: 0;
+  justify-content: center;
+  color: var(--dim);
+}
+.bd .btn,
+.bd .exports .btn {
+  height: 44px;
+}
+.bact-ref .sum-hint {
+  overflow: hidden;
+}
+.bform {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.inrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.inrow input {
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--dim);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  font-size: 14px;
+}
+.inrow input[aria-invalid='true'] {
+  border-color: var(--et);
+}
+.inrow .btn {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.ferr {
+  margin: 0;
+  color: var(--et);
+  font-size: 13px;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- batches screen: narrow (list, then detail with Back) ---- */
+
+@media (max-width: 899px) {
+  .bt {
+    display: block;
+    min-height: 0;
+  }
+  .bt.has-detail .bt-list {
+    display: none;
+  }
+  .bt:not(.has-detail) .bt-detail {
+    display: none;
+  }
+  .bt-scroll {
+    overflow: visible;
+  }
+  .bt-detail {
+    overflow: visible;
+  }
+  .bd {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    gap: 6px;
+  }
+  .bd-main {
+    display: contents;
+  }
+  .bd .chartbox {
+    order: 1;
+    height: 190px;
+    flex: none;
+  }
+  .bd-side {
+    order: 2;
+  }
+  .bd-actions {
+    order: 3;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .bd-back {
+    display: flex;
+    flex-direction: row;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .bact,
+  .bact-exp {
+    height: auto;
+    min-height: 0;
+  }
+  .bact-ref {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .bd .btn,
+  .bd .exports .btn {
+    height: 44px;
+    min-height: 44px;
+  }
+  .inrow input {
+    font-size: 16px;
+  }
+  .ferr {
+    white-space: normal;
+  }
+}
+
+/* ---- the three layouts of the roast screen: one DOM, the CSS alone chooses ---- */
+
+/* Side by side: a landscape screen of 900 px or more. */
+@media (orientation: landscape) and (min-width: 900px) {
+  :root {
+    --dock-h: 256px; /* species stacked, detail, weight and operator */
+  }
+  .top-menu {
+    flex: none;
+  }
+  .tab-body {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    grid-template-rows: var(--phase-h) minmax(var(--chart-min), 1fr) var(--dock-h);
+    grid-template-areas:
+      'slot cards'
+      'chart cards'
+      'chart dock';
+  }
+  .tab-body > .cards {
+    overflow: hidden;
+  }
+  /* The dock is beside the chart, not under it. */
+  .slot > .laststrip-edit {
+    grid-row: chart-start / chart-end;
+  }
+  .cards-big {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 128px));
+  }
+  .dock {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .nextcard {
+    flex: none;
+  }
+  .next {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas:
+      'kinds kinds'
+      'detail detail'
+      'weight who';
+  }
+  .next-kinds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .chips {
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .chip {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'q'
+      'a'
+      'btns';
+    gap: 4px;
+  }
+  .chip-btns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .note-slot {
+    margin-left: 0;
+  }
+  .btn.note-open {
+    width: 100%;
+  }
+  /* The dock is in the right column: what it opens sits beside it, over the chart. */
+  .chip-pop,
+  .notebox {
+    left: auto;
+    right: calc(100% + 8px);
+    bottom: -1px;
+    width: 440px;
+  }
+  .chip-pop {
+    max-height: min(420px, calc(100cqh - 8px));
+  }
+}
+
+/* A phone (upright): the mark bar is two rows of three, and the top bar's buttons, tabs and theme are behind ☰. */
+@media (max-width: 599.98px) {
+  :root {
+    --mark-h: 64px;
+  }
+  .top {
+    flex-wrap: nowrap;
+  }
+  /* A warning wider than the room beside Abort breaks into lines rather than running under the button. */
+  .top-item:not(.batch-line, .rec) {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
+  }
+  /* While a batch roasts its line goes under the recording mark. */
+  .rec ~ .top-item.batch-line {
+    flex: 0 1 100%;
+  }
+  .samples {
+    display: none;
+  }
+  .btn.top-abort {
+    width: 128px;
+  }
+  .btn.menu-btn {
+    display: flex;
+  }
+  .top-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 14;
+    width: 220px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--panel);
+    box-shadow: 0 6px 18px #0000004d;
+  }
+  .top-menu.open {
+    display: flex;
+  }
+  .top-actions,
+  .tabs {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .tabs {
+    margin-left: 0;
+  }
+  .theme-pick select {
+    width: 100%;
+  }
+  .cards-big {
+    grid-template-rows: clamp(56px, 10dvh, 96px);
+  }
+  .marks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .next {
+    grid-template-columns: minmax(0, 1fr) 80px minmax(0, 96px);
+  }
+  .note-word {
+    display: none;
+  }
+  /* "Ai đang rang?" takes two lines here. */
+  .next-operator {
+    font-size: 14px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
+/* Out of height, the gaps give way first (then the numbers, which follow the height, then the chart). */
+@media (max-height: 720px) {
+  :root {
+    --gap: 4px;
+  }
+}
+
+/* A short phone (an iPhone SE in Safari, or a small Android): the chart stays readable; the gaps, the bars, the numbers and
+   the dock shrink to give it room, and what still does not fit scrolls. Buttons stay 44 px, the marks 64 px. */
+@media (max-height: 640px) and (max-width: 599.98px) {
+  :root {
+    --phase-h: 46px; /* the strip's buttons and its border */
+    --dock-h: 102px;
+  }
+  .app.on-roast {
+    gap: 4px;
+    padding: calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom))
+      calc(8px + env(safe-area-inset-left));
+  }
+  .top-info {
+    min-height: 44px;
+  }
+  .btn.menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .btn.top-abort {
+    height: 44px;
+    min-height: 44px;
+  }
+  .cards-big {
+    grid-template-rows: 48px;
+  }
+  /* With no batch there is no phase bar: its row goes to the chart. */
+  .tab-body:has(> .slot > .phase.empty) {
+    grid-template-rows: min-content minmax(var(--chart-min), 1fr) var(--dock-h);
+    grid-template-areas:
+      'cards'
+      'chart'
+      'dock';
+  }
+  .slot > .phase.empty {
+    display: none;
+  }
+  .dock {
+    padding: 4px 8px;
+  }
+  /* While a batch roasts the dock is one row: a question and the note button. */
+  .tab.running {
+    --dock-h: 52px;
+  }
+  .tab.running .dock {
+    padding: 3px 8px;
+  }
+  .chip-btns .btn,
+  .btn.note-open {
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* A banner on a short screen (a small phone, or one held sideways): one compact row each, so several never hide one another
+   and each action stays whole. A longer text scrolls inside its own row. */
+@media (max-height: 640px) and (max-width: 599.98px), (max-height: 520px) {
+  .banners {
+    flex: none;
+    min-height: 0;
+    gap: 4px;
+    overflow: visible;
+  }
+  .banner,
+  .banner.config {
+    display: block;
+    min-height: 0;
+    max-height: 34px; /* two lines */
+    overflow-y: auto;
+    padding: 1px 8px;
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .banner > * {
+    margin-right: 8px;
+  }
+  .banner.setup-banner {
+    display: flex;
+    flex: none;
+    max-height: none;
+    overflow: visible;
+    gap: 8px;
+    padding: 0 0 0 8px;
+  }
+  .banner.setup-banner > * {
+    margin: 0;
+  }
+  .banner.setup-banner strong {
+    max-height: 45px; /* three lines, on the narrowest */
+    overflow-y: auto;
+  }
+  .banner .btn {
+    padding: 0 8px;
+  }
+}
+
+/* The narrowest phones (320 px): the question keeps its words beside its two buttons. */
+@media (max-width: 359.98px) {
+  .chip-btns {
+    grid-template-columns: repeat(2, 56px);
+    gap: 4px;
+  }
+}
+
+/* A phone held sideways: not designed for, but usable. The marks stay at the bottom; what is above them scrolls. */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --mark-h: 64px;
+    --chart-min: 200px;
+  }
+  .top-info {
+    flex-basis: 220px;
+  }
+  .top-menu {
+    flex: 0 1 auto;
+    margin-left: auto;
+  }
+}
+
+/* The other tabs and the Details screen keep scrolling as a page when narrow. */
+@media (max-width: 899px) {
+  .app:not(.on-roast) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .app:not(.on-roast) .btn:not(.menu-btn):not(.top-abort) {
+    height: auto;
+    min-height: 46px;
+  }
+  .bfields-row,
+  .chip-pop .bfields-row,
+  .laststrip-edit .bfields-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .legend {
+    display: none;
+  }
+}

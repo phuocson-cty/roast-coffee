@@ -1,0 +1,27 @@
+{
+  "name": "roast-coffee",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "description": "Always-on coffee roast logger (roastd) with a web screen (roast-web) for Raspberry Pi",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -b && tsc -p apps/roast-web-ui && npm run build -w @roast/roast-web-ui",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/roast-web-ui",
+    "typecheck:tests": "tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

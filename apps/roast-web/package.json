@@ -1,0 +1,20 @@
+{
+  "name": "@roast/roast-web",
+  "version": "0.1.0",
+  "description": "Web server: static files and a WebSocket bridge to roastd",
+  "type": "module",
+  "bin": {
+    "roast-web": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@roast/export": "0.1.0",
+    "@roast/protocol": "0.1.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

@@ -1,0 +1,14 @@
+# Bacco BC30M1 — controllers: three Hanyoung Nux VX4
+# Identified 2026-12-11: 9600 8N1, matched cold by the target value (SV) on each panel screen:
+# slave 3 SV 230 BEAN TEMP (BT), slave 4 SV 0 AIR TEMP (ET), slave 5 SV 640 CHAMBER TEMP (CT).
+# Not yet checked hot.
+id: bacco-bc30m1
+name: Bacco BC30M1
+manufacturer: Bacco
+driver: modbus-rtu
+usb: { vid: "1a86", pid: "7523" }
+serial: { baudRate: 9600, parity: none, dataBits: 8, stopBits: 1 }
+channels:
+  - { name: BT, controller: hanyoung-nux-vx, slave: 3 }
+  - { name: ET, controller: hanyoung-nux-vx, slave: 4 }
+  - { name: CT, controller: hanyoung-nux-vx, slave: 5, chart: false }

@@ -1,0 +1,8 @@
+# Hanyoung Nux VX series. Register map: VX user manual p.104 (address = D-register).
+id: hanyoung-nux-vx
+name: Hanyoung Nux VX series
+functionCode: 3
+value: { register: 0 }
+target: { register: 1 }
+decimals: { register: 3 }
+status: { register: 11, faultMask: 0xFCE0 }   # bits 15-10 hardware errors, 7 broken sensor, 6/5 over/under range

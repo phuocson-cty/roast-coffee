@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Refuses a push of main while a batch is roasting. A new release may speak another protocol than the running roastd,
+# and then neither the web screen nor the roastd command line could press Drop.
+set -euo pipefail
+while read -r _old _new ref; do
+  [ "$ref" = "refs/heads/main" ] || continue
+  case "$(bash "$(dirname "$0")/roaster-state")" in
+    ROASTING|DEVELOPMENT)
+      echo "== a batch is roasting: nothing was changed, push again after Drop"
+      exit 1
+      ;;
+  esac
+done

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Prints the folder roastd keeps its data in, as its config file says; the usual folder when roastd cannot say.
+dir="$(roastd data-dir 2>/dev/null)" || dir=""
+printf '%s\n' "${dir:-$HOME/.local/share/roastd}"
