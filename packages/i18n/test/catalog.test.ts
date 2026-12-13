@@ -1,14 +1,27 @@
 import { expect, test } from 'vitest';
-import { en, vi, t, type MessageKey } from '@roast/i18n';
+import { CATALOGS, LOCALES, decimalSeparator, en, isLocale, languageName, t, translate, vi, type MessageKey } from '@roast/i18n';
 
-test('every key exists in both locales and is non-empty', () => {
-  const enKeys = Object.keys(en).sort();
-  expect(Object.keys(vi).sort()).toEqual(enKeys);
-  expect(enKeys.length).toBeGreaterThan(0);
-  for (const key of enKeys) {
-    expect(en[key as MessageKey].trim(), `en ${key}`).not.toBe('');
-    expect(vi[key as MessageKey].trim(), `vi ${key}`).not.toBe('');
+const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+
+test('en and vi have every key; every language has only known keys, no empty phrase and the same placeholders', () => {
+  expect(Object.keys(vi).sort()).toEqual(Object.keys(en).sort());
+  for (const locale of LOCALES) {
+    for (const [key, phrase] of Object.entries(CATALOGS[locale])) {
+      expect(Object.keys(en), `${locale} ${key}`).toContain(key);
+      expect(phrase.trim(), `${locale} ${key}`).not.toBe('');
+      expect(holes(phrase), `${locale} ${key}`).toEqual(holes(en[key as MessageKey]));
+    }
   }
+});
+
+test('a missing phrase shows the English one, with its values filled in', () => {
+  expect(translate({}, en, 'warn.longBatch', { n: 31 })).toBe('Batch running 31 min: forgot Drop?');
+});
+
+test('each language names itself and its decimal separator', () => {
+  expect([languageName('en'), languageName('vi')]).toEqual(['English', 'Tiếng Việt']);
+  expect([decimalSeparator('en'), decimalSeparator('vi')]).toEqual(['.', ',']);
+  expect([isLocale('vi'), isLocale('vn'), isLocale('toString')]).toEqual([true, false, false]);
 });
 
 test('t substitutes params and leaves unknown placeholders', () => {
