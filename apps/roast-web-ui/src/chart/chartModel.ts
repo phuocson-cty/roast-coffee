@@ -1,4 +1,4 @@
-import { readingRuns, type BatchMeta, type EventType, type RoastEvent, type Sample } from '@roast/core';
+import { readingRuns, type BatchMeta, type EventType, type MarkType, type RoastEvent, type Sample } from '@roast/core';
 import { t, type Locale } from '@roast/i18n';
 import { formatNumber } from '../numfmt';
 import { turnedAt } from './turned';
@@ -21,6 +21,8 @@ export interface ChartInput {
   frozen?: boolean;
   /** Width in CSS pixels of an event label as it will be painted. */
   measure?: (text: string) => number;
+  /** The mark being corrected: drawn larger. */
+  activeMark?: MarkType | null;
   /** Room to keep clear above the plot, for a legend laid over the top of the chart. */
   padTop?: number;
 }
@@ -47,7 +49,7 @@ export interface ChartModel {
   air: Segments;
   extras: Record<string, Segments>;
   /** `x`,`y` is the point on the curve; `lx`,`ly` the left end of the label's baseline, placed clear of the other labels. */
-  markers: Array<{ type: EventType; x: number; y: number; label: string; lx: number; ly: number; width: number }>;
+  markers: Array<{ type: EventType; x: number; y: number; label: string; lx: number; ly: number; width: number; active?: boolean }>;
   stepLabels: Array<{ key: 'gas' | 'air'; x: number; y: number; text: string }>;
   projection: { bt: [Pt, Pt] | null; et: [Pt, Pt] | null };
 }
@@ -133,7 +135,7 @@ type Marker = ChartModel['markers'][number];
 type Plot = ChartModel['plot'];
 
 /** Puts each label beside its point: left of it at the right edge, and above or below so that no two labels overlap. */
-function placeLabels(points: Array<Pick<Marker, 'type' | 'x' | 'y' | 'label'>>, plot: Plot, measure: (text: string) => number): Marker[] {
+function placeLabels(points: Array<Pick<Marker, 'type' | 'x' | 'y' | 'label' | 'active'>>, plot: Plot, measure: (text: string) => number): Marker[] {
   const right = plot.left + plot.width;
   const bottom = plot.top + plot.height;
   const taken: Marker[] = [];
@@ -217,7 +219,7 @@ export function buildChartModel(input: ChartInput): ChartModel {
 
   // An event with no BT (a lost bean sensor) keeps its marker: at ET, else on the bottom of the plot. Its label then has
   // no temperature, so an ET value is never read as BT.
-  const points: Array<Pick<Marker, 'type' | 'x' | 'y' | 'label'>> = [];
+  const points: Array<Pick<Marker, 'type' | 'x' | 'y' | 'label' | 'active'>> = [];
   for (const e of events) {
     if (!isMarker(e.type)) continue;
     const name = t(locale, `web.mark.${e.type}`);
@@ -226,6 +228,7 @@ export function buildChartModel(input: ChartInput): ChartModel {
       x: x(e.t),
       y: finite(e.bt) ? y(e.bt) : finite(e.et) ? y(e.et) : bottom,
       label: finite(e.bt) ? `${name} ${formatNumber(locale, e.bt, 1)}°` : name,
+      ...(e.type === input.activeMark && { active: true }),
     });
   }
 

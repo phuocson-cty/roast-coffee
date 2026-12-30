@@ -89,6 +89,7 @@ export type FailureReason =
   | 'port_required'
   | 'bad_prefix'
   | 'reset_while_roasting'
-  | 'settings_read_only';
+  | 'settings_read_only'
+  | 'mark_out_of_range';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode; message: string; reason?: FailureReason };

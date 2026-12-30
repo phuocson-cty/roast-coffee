@@ -23,6 +23,7 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
     summary: null,
     channels: [],
     firstCrackC: null,
+    dryEndC: 150,
     warnings: [],
     ...over,
   };

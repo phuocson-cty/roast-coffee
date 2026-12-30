@@ -37,7 +37,7 @@ const render = (over: Partial<ViewModel>, note = ''): string =>
         onNote={() => {}}
       send={async () => ({ ok: true, value: null })}
       onDetails={() => {}}
-      onDiscard={() => {}}
+      onDiscard={() => {}} onError={() => {}}
       draft={untouchedDraft}
       onDraft={() => {}}
       operator="A"
@@ -104,6 +104,7 @@ describe('RoastScreen after Drop', () => {
 });
 
 describe('where each control is on the roast screen', () => {
+  const chart = (html: string): string => html.slice(html.indexOf('class="chartwrap"'), html.indexOf('class="dock"'));
   const dock = (html: string): string => html.slice(html.indexOf('class="dock"'), html.indexOf('class="actions"'));
 
   test('one screen in the same order in every state: readings, strip slot, chart, dock, mark bar', () => {
@@ -137,23 +138,24 @@ describe('where each control is on the roast screen', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
-  test('the dock holds the next-batch card before Charge and after Drop, the question and the note button while roasting', () => {
+  test('the dock holds the next-batch card before Charge and after Drop, the question while roasting, the note button on the chart', () => {
     for (const state of ['IDLE', 'SUMMARY'] as const) {
       const html = dock(render({ state, summary: null }));
       expect(html, state).toContain('nextcard');
       expect(html, state).not.toContain('class="chips"');
     }
     for (const state of ['ROASTING', 'DEVELOPMENT'] as const) {
-      const html = dock(render({ state, batch }));
+      const page = render({ state, batch });
+      const html = dock(page);
       expect(html, state).toContain('class="chips"');
-      expect(html, state).toContain('class="note-slot">');
+      expect(chart(page), state).toContain('class="note-slot">');
       expect(html, state).not.toContain('nextcard');
     }
   });
 
   test('the note box is there in every state (never remounted), hidden while no batch runs and closed until asked for', () => {
     for (const state of ['IDLE', 'ROASTING', 'DEVELOPMENT', 'SUMMARY'] as const) {
-      const html = dock(render({ state, batch: state === 'IDLE' ? null : batch }));
+      const html = chart(render({ state, batch: state === 'IDLE' ? null : batch }));
       expect(html.match(/class="notebox"/g), state).toHaveLength(1);
       expect(html, state).toMatch(/class="notebox" hidden=""/);
       const running = state === 'ROASTING' || state === 'DEVELOPMENT';
@@ -175,7 +177,7 @@ describe('where each control is on the roast screen', () => {
 
   test('a note not yet sent is still in the box after Drop, and in the next batch', () => {
     for (const state of ['ROASTING', 'SUMMARY', 'IDLE'] as const) {
-      const html = dock(render({ state, batch: state === 'IDLE' ? null : batch, summary: state === 'SUMMARY' ? summary : null }, 'fs1q xanh'));
+      const html = chart(render({ state, batch: state === 'IDLE' ? null : batch, summary: state === 'SUMMARY' ? summary : null }, 'fs1q xanh'));
       expect(html, state).toContain('value="fs1q xanh"');
       expect(html.match(/class="notebox"/g), state).toHaveLength(1);
     }
@@ -194,7 +196,7 @@ describe('where each control is on the roast screen', () => {
         onNote={() => {}}
         send={async () => ({ ok: true, value: null })}
         onDetails={() => {}}
-        onDiscard={() => {}}
+        onDiscard={() => {}} onError={() => {}}
         draft={untouchedDraft}
         onDraft={() => {}}
         operator="A"

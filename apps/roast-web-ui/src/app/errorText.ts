@@ -11,6 +11,7 @@ const REASON_KEYS: Record<FailureReason, MessageKey> = {
   bad_prefix: 'onb.prefixInvalid',
   reset_while_roasting: 'web.set.resetRunning',
   settings_read_only: 'web.set.readOnly',
+  mark_out_of_range: 'web.err.markRange',
 };
 
 /**

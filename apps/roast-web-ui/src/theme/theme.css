@@ -18,7 +18,7 @@ body,
   --gap: 8px;
   /* The phase bar and the last-batch strip take the same place, so nothing moves when the batch is dropped. */
   --phase-h: 52px;
-  /* One height per layout, whatever the dock shows, so the chart does not jump when a question appears. */
+  /* One height per layout, whatever the dock shows; while a batch runs and it has nothing to show, it is not there. */
   --dock-h: 110px;
   --mark-h: 80px;
   --chart-min: 120px;
@@ -382,6 +382,17 @@ button:disabled {
     'dock';
   gap: var(--gap);
 }
+/* Nothing to ask and nothing to correct: the chart has the place of the dock. The mark bar does not move. */
+.tab.running > .tab-body:not(:has(> .mark-panel, .chip, .mark-notice)) {
+  grid-template-rows: min-content var(--phase-h) minmax(var(--chart-min), 1fr);
+  grid-template-areas:
+    'cards'
+    'slot'
+    'chart';
+}
+.tab.running > .tab-body:not(:has(> .mark-panel, .chip, .mark-notice)) > .dock {
+  display: none;
+}
 .tab-body > .cards {
   grid-area: cards;
 }
@@ -492,7 +503,7 @@ button:disabled {
   background: color-mix(in srgb, var(--panel) 80%, transparent);
 }
 
-/* ---- the dock: the next batch before Charge; one question and the note button while a batch runs ---- */
+/* ---- the dock: the next batch before Charge; one question, or what a correction did, while a batch runs ---- */
 
 .dock {
   position: relative; /* what opens upward from it is placed against it */
@@ -685,17 +696,14 @@ button:disabled {
   border-color: var(--et);
 }
 
-.note-slot {
-  flex: none;
-  margin-left: auto;
-}
+/* In the lower right corner of the plot: the curves run above it. */
 .btn.note-open {
-  position: relative;
-  flex-direction: row;
-  gap: 4px;
-  min-width: 48px;
-  height: 48px;
-  min-height: 48px;
+  position: absolute;
+  right: 40px;
+  bottom: 28px;
+  z-index: 1;
+  height: 44px;
+  min-height: 44px;
   padding: 0 12px;
 }
 .note-dot {
@@ -708,6 +716,9 @@ button:disabled {
   background: var(--et);
 }
 .notebox {
+  left: 8px;
+  right: 8px;
+  bottom: 78px; /* above its button */
   z-index: 9;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -999,6 +1010,182 @@ button:disabled {
   min-height: 44px;
 }
 
+
+/* ---- correcting a mark ---- */
+
+/* The question and the notice share one place; while the notice is there the question is only unseen. */
+.dock-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.dock-main > * {
+  grid-area: 1 / 1;
+}
+.dock-main.noticed > .chips {
+  visibility: hidden;
+}
+.dock-main.noticed .chip-pop {
+  visibility: visible;
+}
+.mark-notice {
+  min-width: 0;
+  align-self: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* In the place of the dock, so nothing moves; only where the dock is lower than its two rows does it rise over the chart. */
+.mark-panel {
+  grid-area: dock;
+  align-self: end;
+  z-index: 7;
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  grid-template-areas:
+    'now actions close'
+    'steps steps steps';
+  align-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+}
+/* What the frame covers cannot be reached by keyboard either, except an editor that is already open. */
+.tab-body:has(> .mark-panel) > .dock {
+  visibility: hidden;
+}
+.tab-body:has(> .mark-panel) > .dock .chip-pop {
+  visibility: visible;
+}
+.mark-now {
+  grid-area: now;
+  white-space: normal;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mark-now span {
+  white-space: nowrap;
+}
+.mark-bt {
+  color: var(--bt);
+  font-size: 15px;
+}
+.mark-panel > .mark-steps {
+  grid-area: steps;
+}
+.mark-panel > .mark-actions {
+  grid-area: actions;
+}
+.mark-panel .btn {
+  height: 46px;
+  min-height: 46px;
+}
+.mark-panel > .mark-actions .btn {
+  flex: none;
+  min-width: 56px;
+  padding: 0 10px;
+}
+.mark-close {
+  grid-area: close;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 20px;
+}
+.mark-steps,
+.mark-actions {
+  display: flex;
+  gap: 6px;
+}
+.mark-steps .btn,
+.mark-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+}
+.mark-steps .btn {
+  font-size: 16px;
+}
+.mark-hint {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mark-err {
+  color: var(--et);
+}
+.marks .btn.editing {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.mark-list {
+  flex: none;
+  padding: 8px;
+  overflow: visible;
+}
+.mark-row {
+  border-top: 1px solid var(--line);
+}
+.mark-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.mark-line strong {
+  width: 36px;
+}
+.mark-line .num {
+  flex: 1;
+  font-weight: 700;
+}
+.mark-line .btn {
+  min-width: 64px;
+}
+.mark-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.mark-edit input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.mark-figs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mark-figs > div {
+  display: flex;
+  flex-direction: column;
+}
+.mark-figs .num {
+  font-size: 20px;
+  font-weight: 700;
+}
+.mark-saved {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* The chart box has a size from the grid; the canvas inside is absolute, so it can never resize its own box. */
 .chartbox {
   position: relative;
@@ -1021,6 +1208,17 @@ button:disabled {
   font-size: 20px;
   line-height: 1.25; /* room for Vietnamese marks above and below the letters */
   overflow: hidden;
+}
+.marks .btn {
+  position: relative;
+}
+.mark-pen {
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
 }
 /* The Details screen's own buttons (e-mail, reference, past). */
 .secondary {
@@ -1195,6 +1393,9 @@ span.l-a::before {
   font-weight: 400;
 }
 
+.sum > .sum-side {
+  overflow-y: auto;
+}
 /* The table is fixed rows from the top; the timeline takes what is left and scrolls inside its card. */
 .sum-side {
   display: flex;
@@ -1848,6 +2049,12 @@ span.l-a::before {
       'chart cards'
       'chart dock';
   }
+  .tab.running > .tab-body:not(:has(> .mark-panel, .chip, .mark-notice)) {
+    grid-template-rows: var(--phase-h) minmax(var(--chart-min), 1fr);
+    grid-template-areas:
+      'slot cards'
+      'chart cards';
+  }
   .tab-body > .cards {
     overflow: hidden;
   }
@@ -1860,6 +2067,9 @@ span.l-a::before {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(3, minmax(0, 128px));
+  }
+  .tab.running > .tab-body:not(:has(> .mark-panel, .chip, .mark-notice)) .cards-big {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
   .dock {
     flex-direction: column;
@@ -1896,22 +2106,34 @@ span.l-a::before {
   .chip-btns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .note-slot {
-    margin-left: 0;
-  }
-  .btn.note-open {
-    width: 100%;
-  }
   /* The dock is in the right column: what it opens sits beside it, over the chart. */
-  .chip-pop,
-  .notebox {
+  .chip-pop {
     left: auto;
     right: calc(100% + 8px);
     bottom: -1px;
     width: 440px;
   }
+  .notebox {
+    left: auto;
+    width: 440px;
+  }
   .chip-pop {
     max-height: min(420px, calc(100cqh - 8px));
+  }
+  .mark-panel {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-areas:
+      'now close'
+      'steps steps'
+      'actions actions';
+    align-content: space-evenly;
+    gap: 8px;
+  }
+  .mark-now {
+    font-size: 24px;
+  }
+  .mark-panel > .mark-actions .btn {
+    flex: 1 1 0;
   }
 }
 
@@ -1989,9 +2211,6 @@ span.l-a::before {
   .next {
     grid-template-columns: minmax(0, 1fr) 80px minmax(0, 96px);
   }
-  .note-word {
-    display: none;
-  }
   /* "Ai đang rang?" takes two lines here. */
   .next-operator {
     font-size: 14px;
@@ -2049,15 +2268,14 @@ span.l-a::before {
   .dock {
     padding: 4px 8px;
   }
-  /* While a batch roasts the dock is one row: a question and the note button. */
+  /* While a batch roasts the dock is one row. */
   .tab.running {
     --dock-h: 52px;
   }
   .tab.running .dock {
     padding: 3px 8px;
   }
-  .chip-btns .btn,
-  .btn.note-open {
+  .chip-btns .btn {
     height: 44px;
     min-height: 44px;
     min-width: 44px;
@@ -2067,6 +2285,13 @@ span.l-a::before {
 /* A banner on a short screen (a small phone, or one held sideways): one compact row each, so several never hide one another
    and each action stays whole. A longer text scrolls inside its own row. */
 @media (max-height: 640px) and (max-width: 599.98px), (max-height: 520px) {
+  /* The dock may be scrolled out of sight here: the frame stays right above the marks. */
+  .tab-body > .mark-panel {
+    grid-row: 1 / -1;
+    position: sticky;
+    bottom: 0;
+    min-height: 0;
+  }
   .banners {
     flex: none;
     min-height: 0;

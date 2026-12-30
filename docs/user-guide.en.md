@@ -36,7 +36,8 @@ phone, everything is stacked from top to bottom. Turning the device in the middl
   reference batch; the colour key is along the top of the chart. Before a batch starts it shows the roaster's last minutes, so you can see it is alive. Messages appear over the top of the chart; tap one to close it.
 - **The area above the mark buttons** changes with the stage:
   - Before a batch (and after Drop): the **next batch**, with the three buttons `Robusta`, `Arabica`, `Liberica`, the material field, the weight field (kg) and the button with the roaster's name. See section 3.
-  - While roasting: the question that waits (section 3) and the `Note` button (just ✎ on a phone).
+  - While roasting: the question that waits, or the frame that corrects a mark (section 3). With nothing to ask or correct it is not there, and the chart takes its place.
+- **The `Note` button** (only while roasting) is in the lower right corner of the chart.
 - **The mark buttons** along the bottom (section 4): six buttons that always stay in the same place (on a phone, two rows of three); the one filled in colour is the usual next step.
 
 During a batch the RoR curve, the `RoR BT` card and the forecast line appear only after TP, because the temperature is still falling before it.
@@ -55,9 +56,9 @@ If the Pi's clock is not synced, this area warns you: the date in the batch ID m
 **2. Charge.** Press `Charge` when the beans go in. One press is enough: no box opens, and the batch uses the values shown in the next-batch area. An empty material never stops a Charge. Only a weight that is not a number, or is outside 0.1 to 100 kg, stops it, and the screen says why (`Enter a number (e.g. 12.5)`). Any `Charge` press within 2 seconds after the screen has just gone to idle or to the after-Drop state is ignored, the first one too, so a stray tap cannot start a new batch; the screen says `Wait 2 seconds and press Charge again`.
 
 **3. While roasting.** **TP** (the turning point) is marked by itself once the bean temperature has dropped and started to rise, and **Dry**
-(dry end) when it reaches the temperature set in `Settings`. You can still press `TP` or `Dry` yourself while it is not marked; each button marks once, and then shows the time it was marked.
+(dry end) when it reaches the temperature set in `Settings`. You can still press `TP` or `Dry` yourself while it is not marked; each button marks once, and then shows the time it was marked. For a wrong press, see the end of step 6.
 
-**4. Notes.** Press `Note` (✎ on a phone): the note field opens upward, over the chart. Type and press `Add`, or press Enter. Once recorded, the field closes. Press outside it, or the button again, to close it and keep the text; a red dot on the button reminds you.
+**4. Notes.** Press `Note` in the lower right corner of the chart: the note field opens above the button, over the chart. Type and press `Add`, or press Enter. Once recorded, the field closes. Press outside it, or the button again, to close it and keep the text; a red dot on the button reminds you.
 A note that could not be sent, or was not sent before Drop, stays in the field: press `Note` in the next batch to find it.
 Gas and air cannot be recorded on this screen for now.
 
@@ -67,6 +68,17 @@ They never take the cursor, never make a sound, and record nothing until you tap
 Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 
 **6. First and Second Crack.** When you hear the first crack, press `FC`; the development time starts. For the second crack press `SC`.
+
+**Pressed a mark by mistake?** Right after you press `TP`, `Dry`, `FC` or `SC`, the area above the mark buttons turns into a frame that corrects the mark. It stays for 30 seconds and then goes away. It shows the mark, its time and temperature:
+
+- `Undo`: one press takes back the mark you just made.
+- `−10`, `−1`, `+1`, `+10`: move the mark by seconds; the chart, the phase bar and DTR follow as a preview. Press `Save` to record it. Each touch of these buttons starts the 30 seconds over; if the time runs out before you save, the mark stays as it was and the screen says `Not saved`.
+- ✕ closes the frame early.
+
+To correct a mark later in the roast, tap a mark button with the pencil ✎: the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
+
+The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
+A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
 (under 0.4 seconds) is ignored. `Abort batch` (at the top) works the same way; it marks the batch as aborted.
@@ -89,7 +101,7 @@ With the screen locked or another app in front, the sound may stop: use a tablet
 Along the bottom of the screen is **one row of six mark buttons, always in this order and in this place** (on a phone, two rows: `Charge` `TP` `Dry` / `FC` `SC` `Drop`). They never move and are never swapped for other buttons; only their state changes:
 
 - a button that does not apply right now is **written in grey**;
-- a mark already made is **tinted green and shows its time**;
+- a mark already made is **tinted green and shows its time**; while roasting, tap it to correct the mark (section 3);
 - the button for the next step is **filled in colour** (the only filled button on the screen).
 
 | Slot | Button | Key |
@@ -118,7 +130,7 @@ The other buttons are **at the top** (on a phone inside ☰, except `Abort batch
 | Roasting | `Abort batch` |
 | After Drop | `Email` (only when email is set up, and then it comes first), `Set overlay`, `Past` |
 
-`Abort batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button above the mark bar (section 3).
+`Abort batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button on the chart (section 3).
 Enter presses only the mark button that is filled in colour, never `Email`.
 
 On a laptop, keys work on the `Roast` tab (not while you type in a box):
@@ -128,7 +140,7 @@ On a laptop, keys work on the `Roast` tab (not while you type in a box):
 | Enter | Presses the button filled in colour (the next step). Confirms an armed `Drop` or `Abort batch`. Ignored for 0.4 seconds after that button changes |
 | 1 to 6 | Presses the button in that slot (1 = `Charge` … 6 = `Drop`); a dimmed button does nothing |
 | `t` `d` `f` `s` | `TP`, `Dry`, `FC`, `SC` |
-| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. After Drop, closes the `Last batch` strip |
+| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. While the frame that corrects a mark shows, Esc closes it. After Drop, closes the `Last batch` strip |
 
 The keys `g`, `n` and `w` of the old version are gone. A button pressed twice in a row by accident runs once.
 
@@ -146,7 +158,7 @@ When you press `Drop` (twice), the `Roast` tab **stays as it is**: no box opens 
 - If something typed and not saved is in the roasted-weight field or in an edit form when it closes (for example you press `Charge`), the screen says `Unsaved changes to batch #NN. Edit it in the Batches tab.` (#NN is the last number of the batch ID).
 - `Details` opens the summary page, titled `Summary`; the button `Back to roast screen` takes you back to the `Roast` tab.
 
-The summary page shows the figures of the batch (times, phases, DTR, and `Weight out` and `Weight loss` once the roasted weight is known), the list `Gas/Air and notes` (or `No gas/air changes or notes`) and the finished chart, with the reference curve if one is set.
+The summary page shows the `Marks` panel to correct marks (as in section 6), the figures of the batch (times, phases, DTR, and `Weight out` and `Weight loss` once the roasted weight is known), the list `Gas/Air and notes` (or `No gas/air changes or notes`) and the finished chart, with the reference curve if one is set.
 It has no row of mark buttons. Under the chart are the small buttons:
 
 | Button | What it does |
@@ -172,6 +184,8 @@ how many have one, for example `weighed 2/3` (2 of the 3 dropped batches have a 
 
 **Opening a batch** shows its chart, its figures, `Gas/Air and notes` and these actions:
 
+- **Edit marks.** The `Marks` panel is there for a finished batch: `TP`, `Dry`, `FC`, `SC`, each with `Edit`, or `Add` when it is missing. Drag the slider or press `−10`, `−1`, `+1`, `+10` (seconds); the chart follows, and the development time and DTR show the new figure beside the `saved` one. Press `Save`, `Cancel`, or `Remove` (twice).
+  When `FC` moves later and the batch has no `Dry`, that mark says `filled in on save`. After saving, the panel says who edited, the old value and the new one; these changes are also kept in the batch's history. Downloads and reports sent afterwards use the new figures; mails already sent do not change.
 - **Edit batch.** The `Edit batch` panel is there for every batch, a roasting one too: choose `Species` (press the selected one again, or `Not set`, to clear it), change `Material` (it must not be empty) and `Green weight (kg)`
   (the weight that went into the roaster, not the roasted weight), then press `Save`. Every change is kept with who made it, when, and the old value; no screen shows this history yet.
 - **Roasted weight.** Type the weight in `Roasted weight (kg)` and press `Save weight`. The loss and the day strip update at once. You can correct it later the same way.

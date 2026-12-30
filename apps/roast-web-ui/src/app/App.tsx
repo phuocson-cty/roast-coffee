@@ -292,6 +292,8 @@ export function App() {
     [notify],
   );
 
+  const onError = useCallback((text: string): void => notify(text, 'error'), [notify]);
+
   const { locale } = view;
   const submitPrompt = (value: string, mailLanguage: Locale): void => {
     // Nothing can be sent now, and a submit would close the prompt: say so and keep the text. `x` still cancels.
@@ -361,9 +363,9 @@ export function App() {
         )}
       </div>
       {tab === 'roast' && summaryOpen && view.state === 'SUMMARY' && view.summary !== null ? (
-        <SummaryScreen view={view} summary={view.summary} tokens={THEMES[theme]} offline={offline} onRun={run} onBack={closeSummary} />
+        <SummaryScreen view={view} summary={view.summary} tokens={THEMES[theme]} offline={offline} onRun={run} send={gatedSend} onBack={closeSummary} />
       ) : tab === 'roast' ? (
-        <RoastScreen view={view} flow={flow} tokens={THEMES[theme]} offline={offline} onRun={run} onAddNote={addNote} note={note} onNote={setNote} send={gatedSend} onDetails={showSummary} onDiscard={onDiscard} draft={draft} onDraft={setDraft} operator={operator} onAskOperator={openPicker} toast={toastOnChart ? toast : null} />
+        <RoastScreen view={view} flow={flow} tokens={THEMES[theme]} offline={offline} onRun={run} onAddNote={addNote} note={note} onNote={setNote} send={gatedSend} onDetails={showSummary} onDiscard={onDiscard} onError={onError} onCorrected={dismissToast} draft={draft} onDraft={setDraft} operator={operator} onAskOperator={openPicker} toast={toastOnChart ? toast : null} />
       ) : tab === 'batches' ? (
         <BatchesScreen view={view} send={gatedSend} notify={notify} tokens={THEMES[theme]} />
       ) : null}
