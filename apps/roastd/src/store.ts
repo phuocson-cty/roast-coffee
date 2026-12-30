@@ -76,7 +76,12 @@ export const SCHEMA_V4 = `
 ALTER TABLE outbox ADD COLUMN locale TEXT;
 `;
 
-const SCHEMA_VERSION = 4;
+/** The batches (JSON) of a day report; null: the mail is about `batch_id` alone. */
+export const SCHEMA_V5 = `
+ALTER TABLE outbox ADD COLUMN day_batches TEXT;
+`;
+
+const SCHEMA_VERSION = 5;
 
 export type OutboxStatus = 'queued' | 'sending' | 'sent' | 'failed';
 
@@ -92,6 +97,8 @@ export interface OutboxRow {
   createdAt: number;
   sentAt: number | null;
   locale: string | null;
+  /** The batches of a day report; null: a mail about one batch. */
+  dayBatches: string[] | null;
 }
 
 interface OutboxDbRow {
@@ -105,6 +112,7 @@ interface OutboxDbRow {
   created_at: number;
   sent_at: number | null;
   locale: string | null;
+  day_batches: string | null;
 }
 
 const toOutbox = (r: OutboxDbRow): OutboxRow => ({
@@ -118,6 +126,7 @@ const toOutbox = (r: OutboxDbRow): OutboxRow => ({
   createdAt: r.created_at,
   sentAt: r.sent_at,
   locale: r.locale,
+  dayBatches: r.day_batches === null ? null : (JSON.parse(r.day_batches) as string[]),
 });
 
 interface BatchRow {
@@ -191,6 +200,7 @@ export class Store {
         if (version < 2) db.exec(SCHEMA_V2);
         if (version < 3) db.exec(SCHEMA_V3);
         if (version < 4) db.exec(SCHEMA_V4);
+        if (version < 5) db.exec(SCHEMA_V5);
         db.pragma(`user_version = ${SCHEMA_VERSION}`);
       })();
     }
@@ -347,6 +357,12 @@ export class Store {
     return rows.map((r) => ({ ...toMeta(r), summary: parseSummary(r.summary) }));
   }
 
+  /** One batch without its curve and marks. */
+  getBatchMeta(id: string): (BatchMeta & { summary: BatchSummary | null }) | null {
+    const r = this.db.prepare('SELECT * FROM batches WHERE id = ?').get(id) as BatchRow | undefined;
+    return r ? { ...toMeta(r), summary: parseSummary(r.summary) } : null;
+  }
+
   /** The summary of the newest dropped batch of this lot that was charged before `chargeAt`. */
   previousDropped(lot: string, chargeAt: number): BatchSummary | null {
     const r = this.db
@@ -381,10 +397,10 @@ export class Store {
   }
 
   /** Queues a mail for `to`, due at once. Returns the outbox row id. */
-  enqueueEmail(batchId: string, to: string, now: number, locale: Locale | null = null): number {
+  enqueueEmail(batchId: string, to: string, now: number, locale: Locale | null = null, dayBatches: string[] | null = null): number {
     const r = this.db
-      .prepare("INSERT INTO outbox (batch_id, to_addr, status, next_at, created_at, locale) VALUES (?, ?, 'queued', ?, ?, ?)")
-      .run(batchId, to, now, now, locale);
+      .prepare("INSERT INTO outbox (batch_id, to_addr, status, next_at, created_at, locale, day_batches) VALUES (?, ?, 'queued', ?, ?, ?, ?)")
+      .run(batchId, to, now, now, locale, dayBatches && JSON.stringify(dayBatches));
     return Number(r.lastInsertRowid);
   }
 

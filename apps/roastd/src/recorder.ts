@@ -1,22 +1,32 @@
 import {
+  addToPlan,
   beansStillIn,
+  changePlanItem,
   computeRor,
   curveAt,
+  dropLimits,
   detectBeansIn,
   detectBeansOut,
   editMark,
   elapsedSeconds,
   formatBatchId,
   isRoasting,
+  nextOfPlan,
+  planFor,
+  removeFromPlan,
+  returnToPlan,
   SessionEngine,
   summarize,
+  takeFromPlan,
   type BatchMeta,
   type BatchSummary,
+  type Coffee,
   type EngineCheckpoint,
   type EngineOptions,
   type ErrorCode,
   type MarkChange,
   type Phase,
+  type Plan,
   type Reading,
   type Result,
   type RoastEvent,
@@ -34,12 +44,27 @@ const MAX_RESUME_GAP_SEC = 30 * 60;
 const SUMMARY_RESTORE_MS = 12 * 3600_000;
 /** The next beans start their batch by themselves this long after a Drop; later, Charge is pressed. */
 const NEXT_BEANS_MS = 10 * 60_000;
+/** After an Abort the beans may stay in the drum to the end of their roast: the next ones start their batch this long after it. */
+const NEXT_AFTER_ABORT_MS = 45 * 60_000;
+/** A roast day that nobody ended is over this long after its last batch (or its start). */
+const DAY_IDLE_MS = 3 * 3600_000;
+/** Readings looked at while beans may still be in the drum: too few to hold a rise of the roast itself. */
+const IN_ALONE = 7;
+/** Beans cannot leave and others go in within this time. */
+const ONE_FALL_SEC = 8;
 /** Drop and Abort are refused this long after the Charge of a batch that roastd started: the press was meant for the one before. */
 const LATE_PRESS_MS = 120_000;
+/** No roast is over this soon after its Charge (seconds), whatever a probe says. */
+const MIN_ROAST_SEC = 240;
 /** After "not so", BT must climb this far (°C) again before the beans can be seen to leave once more. */
 const REARM_RISE_C = 3;
 /** Settings key: the batches `Changeover` is about, so that a restart does not forget them. */
 const CHANGEOVER = 'changeover';
+const PLAN = 'plan';
+const DAY = 'day';
+
+/** A roast day under way: who started it, and when. */
+export type RoastDay = { at: number; operator: string };
 
 /** The batch before was ended (`rejoin`) and this one started from the curve; nobody has said yet whether that is right. */
 type Swap = { prevId: string; nextId: string; rejoin: boolean };
@@ -49,6 +74,11 @@ export { isPlaceholderLot };
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: ErrorCode, message: string): Result<never> => ({ ok: false, code, message });
+/** The local day of `at`, as the plan names it. */
+const dayOf = (at: number): string => {
+  const d = new Date(at);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+};
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
 /** A reading of the idle trace as a sample of the batch charged at `chargeAt`. */
@@ -57,7 +87,7 @@ const fromRing = (s: LiveSample, chargeAt: number): Sample => ({ t: elapsedSecon
 /** The commands that change what is recorded. */
 export type RecordCommand = Extract<
   Command,
-  { cmd: 'start_batch' | 'mark' | 'set_mark' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' | 'changeover' }
+  { cmd: 'start_batch' | 'mark' | 'set_mark' | 'set_drop' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' | 'changeover' | 'plan' | 'day' }
 >;
 
 /** What a recorded command changed. Everything is already in the store; the caller tells the outside world. */
@@ -98,6 +128,8 @@ export interface RecorderDeps {
   noteDrop?: (batchId: string) => void;
   /** Runs inside the transaction that takes a Drop back. */
   noteUndrop?: (batchId: string) => void;
+  /** The weight of a batch that roastd starts when none was ever given. */
+  defaultWeightKg: () => number;
   /** End and start batches from the curve. Default true. */
   autoChangeover?: boolean;
 }
@@ -117,9 +149,15 @@ export class Recorder {
   private swap: Swap | null = null;
   /** The running batch that roastd started, whether or not someone confirmed it. */
   private autoStarted: string | null = null;
+  private started: RoastDay | null;
+  /** When the last batch before this start of roastd ended. */
+  private endedBefore = 0;
+  /** With no batch open: the beans of an aborted batch, or the heat of an empty drum, seem to have left. */
+  private idleOut: { since: number; t: number; bt: number } | null = null;
 
   constructor(private readonly deps: RecorderDeps) {
     this.engine = new SessionEngine(deps.engine);
+    this.started = deps.store.getSetting<RoastDay | null>(DAY) ?? null;
   }
 
   /** No batch is roasting. */
@@ -184,6 +222,69 @@ export class Recorder {
     return { sample: live, events: autoEvents, dtr: this.engine.liveDtr(at), ...seen };
   }
 
+  // ---- the roast day and its plan ----------------------------------------------------
+
+  /** The roast day under way at `now`, or null. */
+  day(now: number): RoastDay | null {
+    if (!this.started) return null;
+    const last = Math.max(this.started.at, this.endedBefore, this.engine.batch?.endedAt ?? 0);
+    return this.roasting || now - last < DAY_IDLE_MS ? this.started : null;
+  }
+
+  plan(now: number): Plan {
+    return planFor(this.deps.store.getSetting<Plan | null>(PLAN), dayOf(now));
+  }
+
+  /** What the next batch is unless someone says otherwise: the plan, then the coffee and weight of the last one. */
+  nextCoffee(now: number): Coffee {
+    const { store, defaultWeightKg } = this.deps;
+    const planned = nextOfPlan(this.plan(now));
+    if (planned) return { lot: planned.lot, species: planned.species, weightKg: planned.weightKg };
+    return {
+      lot: store.getSetting<string>('nextLot') ?? `Batch-${store.countBatches() + 1}`,
+      species: store.getSetting<Species | null>('nextSpecies') ?? null,
+      weightKg: store.getSetting<number>('lastWeightKg') ?? defaultWeightKg(),
+    };
+  }
+
+  private changePlan(cmd: Extract<RecordCommand, { cmd: 'plan' }>, now: number): Result<Applied> {
+    let plan = this.plan(now);
+    if (cmd.action === 'add') {
+      const { lot, species, weightKg, count, next } = cmd;
+      const id = `c${Math.max(0, ...plan.items.map((i) => Number(i.id.slice(1)))) + 1}`;
+      plan = addToPlan(plan, { lot, species, weightKg }, count, next, id);
+    } else {
+      const item = plan.items.find((i) => i.id === cmd.id);
+      if (!item || (cmd.action === 'next' && item.left === 0)) {
+        return { ok: false, code: 'NOT_FOUND', message: `${cmd.id} is not on the plan`, reason: 'plan_item_gone' };
+      }
+      if (cmd.action === 'remove') plan = removeFromPlan(plan, cmd.id);
+      else if (cmd.action === 'next') plan = { ...plan, nextId: cmd.id };
+      else if (cmd.action === 'set') plan = changePlanItem(plan, cmd.id, { ...(cmd.left !== undefined && { left: cmd.left }), ...(cmd.weightKg !== undefined && { weightKg: cmd.weightKg }) });
+    }
+    this.deps.store.setSetting(PLAN, plan);
+    return ok({ reply: null, pushState: false, pushSnapshot: true });
+  }
+
+  /** When someone ended the roast day. */
+  private closedAt = 0;
+
+  private changeDay(action: 'start' | 'end', source: string, now: number): Result<Applied> {
+    let done: Applied = { reply: null, pushState: false, pushSnapshot: true };
+    if (action === 'end' && this.roasting) {
+      if (!this.out) return { ok: false, code: 'INVALID_STATE', message: 'the beans are still in the drum: Drop first', reason: 'day_still_roasting' };
+      const dropped = this.apply({ cmd: 'drop' }, source, now);
+      if (!dropped.ok) return dropped;
+      done = dropped.value;
+    }
+    const day = action === 'start' ? (this.day(now) ?? { at: now, operator: source }) : null;
+    this.deps.store.setSetting(DAY, day);
+    this.started = day;
+    this.closedAt = action === 'end' ? now : 0;
+    this.idleOut = null;
+    return ok(done);
+  }
+
   // ---- from one batch to the next, by the curve --------------------------------------
 
   /** What screens show of it. */
@@ -211,7 +312,7 @@ export class Recorder {
   private watchRoast(now: number): Pick<ReadingResult, 'applied' | 'changeoverChanged'> {
     const nothing = { applied: [], changeoverChanged: false };
     const { samples, events } = this.engine;
-    if (this.deps.autoChangeover === false || !events.some((e) => e.type === 'DRY_END')) return nothing;
+    if (this.deps.autoChangeover === false || (samples.at(-1)?.t ?? 0) < MIN_ROAST_SEC || !events.some((e) => e.type === 'DRY_END')) return nothing;
     const bt = samples.at(-1)?.bt ?? null;
     if (this.rearm !== null) {
       if (bt !== null) this.rearm = Math.min(this.rearm, bt);
@@ -236,19 +337,39 @@ export class Recorder {
     return { applied, changeoverChanged: true };
   }
 
-  /** After a Drop: the next beans go in and nobody has pressed Charge. */
+  /** With no batch open: the next beans go in and nobody has pressed Charge. */
   private watchIdle(now: number): Pick<ReadingResult, 'applied' | 'changeoverChanged'> {
     const nothing = { applied: [], changeoverChanged: false };
-    const last = this.engine.batch;
-    if (this.deps.autoChangeover === false || last?.status !== 'dropped' || last.endedAt === null || now - last.endedAt > NEXT_BEANS_MS) return nothing;
-    if (this.rearm !== null) return nothing;
-    const { endedAt } = last;
-    const recent = this.ring.filter((s) => s.at > endedAt).map((s) => ({ t: (s.at - endedAt) / 1000, bt: s.bt, et: s.et }));
-    const into = detectBeansIn(recent, 0);
+    if (this.deps.autoChangeover === false || this.rearm !== null) return nothing;
+    const since = this.waitingSince(now);
+    if (since === null) return nothing;
+    const recent = this.ring.filter((s) => s.at > since).map((s) => ({ t: (s.at - since) / 1000, bt: s.bt, et: s.et }));
+    let into: { t: number } | null;
+    if (this.engine.batch?.status === 'dropped' && this.engine.batch.endedAt === since) {
+      into = detectBeansIn(recent, 0);
+    } else {
+      // Beans may still be in the drum: until something has left it, only the steep fall of cold beans counts.
+      if (this.idleOut?.since !== since || beansStillIn(recent, this.idleOut)) this.idleOut = null;
+      into = detectBeansIn(recent.slice(-IN_ALONE), 0) ?? (this.idleOut && detectBeansIn(recent, this.idleOut.t));
+      const out = this.idleOut ?? detectBeansOut(recent);
+      // No time for beans to leave and others to go in: it is one fall, of the beans that go in, from its very top.
+      if (into && out && recent.at(-1)!.t - out.t <= ONE_FALL_SEC) into = out;
+      else if (!into && out) this.idleOut = { since, t: out.t, bt: out.bt };
+    }
     if (!into) return nothing;
-    const applied = this.startNext(endedAt + into.t * 1000, null, now);
+    const applied = this.startNext(since + into.t * 1000, null, now);
     if (applied.length === 0) this.rearm = 0;
     return { applied, changeoverChanged: applied.length > 0 };
+  }
+
+  /** From when on beans that go in start a batch, or null: Charge is pressed. */
+  private waitingSince(now: number): number | null {
+    const day = this.day(now);
+    const last = this.engine.batch;
+    if (!last || last.endedAt === null) return day && Math.max(day.at, this.endedBefore);
+    if (day) return Math.max(day.at, last.endedAt);
+    if (last.endedAt <= this.closedAt) return null; // the day was ended after it: nobody is roasting
+    return now - last.endedAt <= (last.status === 'dropped' ? NEXT_BEANS_MS : NEXT_AFTER_ABORT_MS) ? last.endedAt : null;
   }
 
   /** `t`, or just after the last mark when one was pressed later than that. */
@@ -258,17 +379,20 @@ export class Recorder {
   }
 
   /**
-   * Starts the batch whose beans went in at `chargeAt`, a few seconds ago, with the names of the one before; first ends that
-   * one at `dropT`, unless it was dropped by hand (null). All of it is written, or nothing.
+   * Starts the batch whose beans went in at `chargeAt`, a few seconds ago: the next of the plan, or the same coffee again. First
+   * ends the one before at `dropT`, unless it has ended already or there is none (null). All of it is written, or nothing.
    */
   private startNext(chargeAt: number, dropT: number | null, now: number): Applied[] {
     const { store } = this.deps;
     const cp = this.engine.checkpoint();
-    const prev = this.engine.batch!;
+    const prev = this.engine.batch;
     const applied: Applied[] = [];
-    const swap: Swap = { prevId: prev.id, nextId: this.newBatchId(chargeAt), rejoin: dropT !== null };
+    const id = this.newBatchId(chargeAt);
+    // After an Abort, or as the first of the day, there is no Drop to show or correct beside its Charge.
+    const swap: Swap | null = prev && (dropT !== null || prev.status === 'dropped') ? { prevId: prev.id, nextId: id, rejoin: dropT !== null } : null;
+    const day = this.day(now);
     const failed = this.persist('changeover', cp, () => {
-      if (dropT !== null) {
+      if (dropT !== null && prev) {
         this.flush();
         const intoT = (chargeAt - prev.chargeAt) / 1000;
         const drop = this.engine.drop('auto', now, Math.min(dropT, intoT));
@@ -288,16 +412,16 @@ export class Recorder {
           after: { kind: 'dropped', batchId: prev.id },
         });
       }
-      const lot = store.getSetting<string>('nextLot') ?? `Batch-${store.countBatches() + 1}`;
-      const species = store.getSetting<Species | null>('nextSpecies') ?? null;
-      const weightKg = store.getSetting<number>('lastWeightKg') ?? prev.weightKg;
-      const { operator, profileId } = prev;
-      const meta: BatchMeta = { id: swap.nextId, lot, ...(species && { species }), weightKg, roastedKg: null, operator, profileId, chargeAt, endedAt: null, status: 'roasting' };
+      const { lot, species, weightKg } = this.nextCoffee(now);
+      const operator = day?.operator ?? prev?.operator ?? '';
+      const meta: BatchMeta = { id, lot, ...(species && { species }), weightKg, roastedKg: null, operator, profileId: prev?.profileId ?? this.deps.profileId, chargeAt, endedAt: null, status: 'roasting' };
       const samples = this.ring.filter((s) => s.at > chargeAt - PRE_CHARGE_MS).map((s) => fromRing(s, chargeAt));
       const event: RoastEvent = { type: 'CHARGE', t: 0, ...curveAt(samples, 0), source: 'auto' };
       store.createBatch(meta);
       store.replaceCurve(meta.id, samples, [event]);
-      store.setSetting('summaryDismissed', prev.id);
+      this.remember({ lot, species, weightKg });
+      store.setSetting(PLAN, takeFromPlan(this.plan(now), id, { lot, species }));
+      if (prev) store.setSetting('summaryDismissed', prev.id);
       store.setSetting(CHANGEOVER, swap);
       this.engine.restore(meta, samples, [event]);
       applied.push({
@@ -311,8 +435,9 @@ export class Recorder {
     });
     if (failed) return [];
     this.swap = swap;
-    this.autoStarted = swap.nextId;
-    this.deps.log(`batch ${swap.nextId} started from the curve${dropT === null ? '' : `, ${prev.id} ended`}`);
+    this.autoStarted = swap && id;
+    this.idleOut = null;
+    this.deps.log(`batch ${id} started from the curve${dropT === null || !prev ? '' : `, ${prev.id} ended`}`);
     return applied;
   }
 
@@ -348,6 +473,7 @@ export class Recorder {
       const meta: BatchMeta = { ...prev.meta, status: 'roasting', endedAt: null };
       const failed = this.persist(cmd.cmd, cp, () => {
         store.deleteBatch(next.id);
+        store.setSetting(PLAN, returnToPlan(this.plan(now), next.id));
         store.replaceCurve(meta.id, curve, kept);
         store.updateBatch(meta.id, { status: 'roasting', endedAt: null, summary: null });
         store.setSetting(CHANGEOVER, null);
@@ -411,6 +537,7 @@ export class Recorder {
   recover(now: number, { timeUnknown = false } = {}): { resumedChargeAt: number } | null {
     const { store, log } = this.deps;
     const open = store.getOpenBatch();
+    this.endedBefore = store.listBatches(1)[0]?.endedAt ?? 0;
     if (!open) {
       this.restoreSummary(now);
       return null;
@@ -477,6 +604,12 @@ export class Recorder {
       case 'changeover':
         return this.answerChangeover(cmd, source, now);
 
+      case 'plan':
+        return this.changePlan(cmd, now);
+
+      case 'day':
+        return this.changeDay(cmd.action, source, now);
+
       case 'start_batch':
         return this.startBatch(cmd, source, now);
 
@@ -499,6 +632,9 @@ export class Recorder {
 
       case 'set_mark':
         return this.setMark(cmd, source, now);
+
+      case 'set_drop':
+        return this.setDrop(cmd, source, now);
 
       case 'gas_air':
       case 'note': {
@@ -556,6 +692,7 @@ export class Recorder {
           this.flush();
           store.insertEvent(b.id, r.value.event);
           store.updateBatch(b.id, { status: 'aborted', endedAt: now });
+          store.setSetting(PLAN, returnToPlan(this.plan(now), b.id));
         });
         if (failed) return failed;
         this.forgetChangeover();
@@ -650,6 +787,31 @@ export class Recorder {
     });
   }
 
+  /** Moves the Drop of a finished batch: it was pressed late, or roastd saw the wrong moment. */
+  private setDrop(cmd: Extract<RecordCommand, { cmd: 'set_drop' }>, source: string, now: number): Result<Applied> {
+    const { store } = this.deps;
+    const b = store.getBatch(cmd.batchId);
+    if (!b) return fail('NOT_FOUND', `no batch ${cmd.batchId}`);
+    const old = b.events.find((e) => e.type === 'DROP');
+    if (b.meta.status !== 'dropped' || !old) return fail('INVALID_STATE', 'only a dropped batch has a Drop to move');
+    if (cmd.t === old.t) return ok({ reply: null, pushState: false, pushSnapshot: false });
+    const { lo, hi } = dropLimits(b);
+    if (cmd.t < lo || cmd.t > hi) return { ok: false, code: 'BAD_REQUEST', message: `the Drop must lie from ${lo} to ${hi} s`, reason: 'mark_out_of_range' };
+    const drop: RoastEvent = { type: 'DROP', t: cmd.t, ...curveAt(b.samples, cmd.t), source };
+    const events = b.events.map((e) => (e === old ? drop : e));
+    const inEngine = this.engine.batch?.id === cmd.batchId;
+    const cp = this.engine.checkpoint();
+    const failed = this.persist(cmd.cmd, cp, () => {
+      store.replaceEvent(cmd.batchId, drop);
+      store.updateBatch(cmd.batchId, { endedAt: b.meta.chargeAt + cmd.t * 1000, summary: summarize(b.meta, events) });
+      store.insertEdit({ batchId: cmd.batchId, field: 'DROP', oldValue: String(old.t), newValue: String(cmd.t), editedBy: source, at: now });
+      // The wait for the next beans counts from the end the engine knows; a corrected time must not make old readings new again.
+      if (inEngine) this.engine.restore({ ...b.meta, endedAt: this.engine.batch!.endedAt }, b.samples, events);
+    });
+    if (failed) return failed;
+    return ok({ reply: null, pushState: inEngine, pushSnapshot: true, after: { kind: 'remarked', batchId: cmd.batchId } });
+  }
+
   /**
    * Edits a batch's material, species or green weight. The batch the engine holds changes in the engine and the store together
    * (one checkpoint, one transaction); any other batch changes in the store only. Every field that really changes leaves one row
@@ -699,6 +861,12 @@ export class Recorder {
         store.setSetting('nextLot', isPlaceholderLot(lot) ? null : lot);
         store.setSetting('nextSpecies', patch.species !== undefined ? patch.species : (b.meta.species ?? null));
       }
+      const plan = this.plan(now);
+      if (plan.taken[cmd.batchId] !== undefined && (patch.lot !== undefined || patch.species !== undefined)) {
+        // It was another coffee: the one it was taken for is still to roast.
+        const coffee = { lot: patch.lot ?? b.meta.lot, species: patch.species !== undefined ? patch.species : (b.meta.species ?? null) };
+        store.setSetting(PLAN, takeFromPlan(returnToPlan(plan, cmd.batchId), cmd.batchId, coffee));
+      }
     });
     if (failed) return failed;
     return ok({
@@ -726,11 +894,8 @@ export class Recorder {
       store.createBatch(this.engine.batch!);
       store.appendSamples(id, preCharge);
       store.insertEvent(id, r.value.event);
-      store.setSetting('lastWeightKg', cmd.weightKg);
-      // What the next Charge starts with. A placeholder lot forgets the remembered name (the snapshot goes back to Batch-N), so
-      // the next card never pairs an old detail with this batch's species; no species is remembered as none.
-      store.setSetting('nextLot', isPlaceholderLot(cmd.lot) ? null : cmd.lot);
-      store.setSetting('nextSpecies', cmd.species ?? null);
+      this.remember({ lot: cmd.lot, species: cmd.species ?? null, weightKg: cmd.weightKg });
+      store.setSetting(PLAN, takeFromPlan(this.plan(now), id, { lot: cmd.lot, species: cmd.species ?? null }));
       if (leaving !== null) store.setSetting('summaryDismissed', leaving);
     });
     if (failed) return failed;
@@ -743,6 +908,17 @@ export class Recorder {
       pushSnapshot: true,
       after: { kind: 'started' },
     });
+  }
+
+  /**
+   * What the next Charge starts with when the plan has nothing. A placeholder lot forgets the remembered name (the snapshot goes
+   * back to Batch-N), so the next card never pairs an old detail with this batch's species; no species is remembered as none.
+   */
+  private remember({ lot, species, weightKg }: Coffee): void {
+    const { store } = this.deps;
+    store.setSetting('lastWeightKg', weightKg);
+    store.setSetting('nextLot', isPlaceholderLot(lot) ? null : lot);
+    store.setSetting('nextSpecies', species);
   }
 
   /** The refusal of a Drop or Abort pressed so soon after roastd changed the batch that it was meant for the one before. */

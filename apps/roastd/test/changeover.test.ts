@@ -36,6 +36,7 @@ function make(options: { autoChangeover?: boolean } = {}) {
       store,
       engine: DEFAULT_ENGINE_OPTIONS,
       profileId: 'test',
+      defaultWeightKg: () => 15,
       prefix: () => 'PS',
       log: () => {},
       noteDrop: (id) => drops.push(id),

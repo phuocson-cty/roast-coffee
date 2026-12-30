@@ -58,6 +58,12 @@ export function markLimits(c: Pick<MarkedCurve, 'events' | 'endT'>, type: MarkTy
   return { lo: Math.floor(after) + 1, hi: Math.min(Math.floor(endT), before === null ? Infinity : Math.ceil(before) - 1) };
 }
 
+/** Where the Drop of a finished batch can lie: after its last mark, up to its last reading. */
+export function dropLimits(c: { events: readonly RoastEvent[]; samples: readonly Sample[] }): { lo: number; hi: number } {
+  const lastMark = c.events.reduce((m, e) => (e.type === 'DROP' ? m : Math.max(m, e.t)), 0);
+  return { lo: Math.floor(lastMark) + 1, hi: Math.floor(c.samples.at(-1)?.t ?? 0) };
+}
+
 /** When the beans first reached `dryEndC` after the turning point, from the curve. */
 export function dryEndCrossing(events: readonly RoastEvent[], samples: readonly Sample[], dryEndC: number): number | null {
   const tp = find(events, 'TP');

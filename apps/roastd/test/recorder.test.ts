@@ -16,7 +16,7 @@ afterEach(() => {
 function make(store = Store.open(join(tempDir('roastd-recorder-'), 'roast.db'))) {
   if (!stores.includes(store)) stores.push(store);
   const logs: string[] = [];
-  const recorder = new Recorder({ store, engine: DEFAULT_ENGINE_OPTIONS, profileId: 'test', prefix: () => 'PS', log: (m) => logs.push(m) });
+  const recorder = new Recorder({ store, engine: DEFAULT_ENGINE_OPTIONS, profileId: 'test', defaultWeightKg: () => 15, prefix: () => 'PS', log: (m) => logs.push(m) });
   /** One reading a second, from `from` to `to` seconds after T0. */
   const feed = (from: number, to: number, bt = 100): void => {
     for (let s = from; s <= to; s++) recorder.read({ bt, et: bt + 30, extra: { CT: 90 } }, T0 + s * 1000);

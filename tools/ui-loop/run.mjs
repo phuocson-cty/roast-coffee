@@ -74,6 +74,9 @@ try {
     page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`));
     page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
     await page.goto(url);
+    await page.waitForSelector('.daystart', { timeout: 10_000 });
+    if (name === 'tablet') await page.screenshot({ path: join(out, '0-day-start-tablet.png') });
+    await page.locator('.daystart-go .btn').first().click(); // every batch by hand, as below
     await page.waitForSelector('[data-slot=start]', { timeout: 10_000 });
     return page;
   };

@@ -72,10 +72,10 @@ describe('TopBar buttons', () => {
     expect(bar({ state: 'SUMMARY', ...email })).toContain('>Gửi email<');
   });
 
-  test('while a batch runs there is Abort alone, labelled Hủy mẻ, outside the menu', () => {
+  test('while a batch runs there is Abort alone, labelled Mẻ này hỏng, outside the menu', () => {
     const html = bar(roasting);
     expect(secondary(html)).toEqual(['abort']);
-    expect(html).toMatch(/class="btn stop top-abort"[^>]*aria-pressed="false"[^>]*><span>Hủy mẻ<\/span><\/button>/);
+    expect(html).toMatch(/class="btn stop top-abort"[^>]*aria-pressed="false"[^>]*><span>Mẻ này hỏng<\/span><\/button>/);
     expect(html.indexOf('data-secondary="abort"')).toBeLessThan(html.indexOf('class="top-menu'));
   });
 

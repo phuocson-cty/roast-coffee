@@ -28,7 +28,7 @@ Three tabs sit at the top: `Roast`, `Batches` and `Settings`. Beside them you ch
 The `Roast` tab fits on one screen. On a small phone, a phone held sideways, or with a warning showing, the part above the mark buttons may scroll; the mark buttons always stay whole at the bottom. On a tablet held sideways (and on a laptop) the numbers and the entry fields are in a column on the right; held upright, or on a
 phone, everything is stacked from top to bottom. Turning the device in the middle of a batch loses nothing, not even what you are typing.
 
-- **The top line:** a green dot means connected (words appear only when something is wrong, for example `Reconnecting…` or `No signal from roaster`). While roasting there is a red `Recording` dot, then the batch number, material, weight and roaster's name (for example `#05 · Cau Dat · 15.0 kg · Lan`), and the `Abort batch` button. Otherwise it says `Ready · next batch`.
+- **The top line:** a green dot means connected (words appear only when something is wrong, for example `Reconnecting…` or `No signal from roaster`). While roasting there is a red `Recording` dot, then the batch number, material, weight and roaster's name (for example `#05 · Cau Dat · 15.0 kg · Lan`), and the `Bad batch` button. Otherwise it says `Ready · next batch`.
   The buttons `Load overlay` and `Past` (after Drop: `Email`, `Set overlay`, `Past`) are at the top too; on a phone they are inside ☰.
 - **The numbers:** `BT`, `Time` and `RoR BT` large, then one small line with `ET`, each extra channel the roaster reports (for example `CT`) and `DTR` (development time ratio). A missing reading shows `—`, never 0.
 - **The phase bar:** each phase of the batch with its time and share. With no batch this place is empty. After Drop it holds the `Last batch` strip (section 5).
@@ -41,6 +41,32 @@ phone, everything is stacked from top to bottom. Turning the device in the middl
 - **The mark buttons** along the bottom (section 4): six buttons that always stay in the same place (on a phone, two rows of three); the one filled in colour is the usual next step.
 
 During a batch the RoR curve, the `RoR BT` card and the forecast line appear only after TP, because the temperature is still falling before it.
+
+### The roast day
+
+With nothing roasting, the `Roast` tab opens on the start of the day. You fill it in once a day, not for every batch:
+
+- **`What will you roast today?`** Tap a coffee under `Roasted lately`, or `+ New coffee` to type one. − and + set the kg of a batch and the number of batches; × takes the coffee off the list.
+- **`Start day`:** from now on a batch starts by itself when the beans go in, the first one too; nobody presses `Charge`. An empty list is fine: correct the names later in the `Batches` tab.
+- **`Press Charge each time`:** skips this page and works as in section 3.
+
+While roasting, the row **`What is next?`** is above the mark buttons. The coffee in colour is the next batch; tap another one to change it. The batch in the drum is not touched.
+
+- **A sudden order:** press `+ Add batch`, choose the coffee, change the kg if needed, then `Roast it next` or `Add at the end`.
+- **A bad batch:** press `Bad batch` twice. Its coffee goes back on the list, and the next batch still starts by itself when the beans go in.
+- **The list is done:** the next batch is recorded like the last one.
+
+When you finish, press `End day` at the top twice. It shows when no batch is roasting, or when the beans of the last batch are out; that batch is then dropped at the moment they left. If you forget, the day ends by itself after 3 hours without a roast.
+
+Then the **`Roast day`** page shows every batch of the day, to check once:
+
+- The top line has the good batches, the kg and what is missing (`To check:`).
+- Tap `FC` or `Beans out` of a batch to move that moment along its chart, then `Save`. If you did not hear the crack, leave it `Not known`: that batch stays out of the average first crack temperature. So does the first batch of the day, because the drum is still heating.
+- Type the `Kg out` of each batch. Leave it empty if it is not weighed yet, and fill it in later.
+- `Save, do not send` closes the page; every correction was saved when you made it. `Save and send the day report` sends one email about the whole day to the address beside it (email must be set up, and it asks for the PIN).
+- `Back to roasting` opens the day again.
+
+To see an earlier day, press `Whole day` on the line of that day in the `Batches` tab.
 
 ## 3. One batch from start to finish
 
@@ -78,19 +104,19 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 To correct a mark later in the roast, tap a mark button with the pencil ✎: the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
 
 The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
-A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed, except between two batches in a row (step 7). After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
+A mark the software made by itself can be moved but not removed while roasting. The time of `Charge` cannot be changed, except between two batches in a row (step 7). The time of `Drop` can be changed after the roast, in the `Beans out` column of the `Roast day` page (section 2). After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
-(under 0.4 seconds) is ignored. `Abort batch` (at the top) works the same way; it marks the batch as aborted.
+(under 0.4 seconds) is ignored. `Bad batch` (at the top) works the same way; it marks the batch as aborted.
 
 **Batch after batch, with no time to press.** The software sees the beans leave and the next ones go in from the temperature curve:
 
 - When BT stops rising and falls after `Dry`, the screen says `Beans out at` with the time, and `Drop` shows that time too: pressed late, `Drop` still records it. If the beans are still in the drum, press `Not out yet`.
-- When the next beans go in, the batch ends and the next one starts by itself, with the same names and weight. Both times are taken from the curve.
+- When the next beans go in, the batch ends and the next one starts by itself, with the name and weight of the next coffee on the list (section 2), or of the batch before without a list. Both times are taken from the curve.
 - When a hand is free, press `Right`, or `Edit` to move either time by seconds. `Not dropped, still batch 1` (press it twice) puts the two batches back together. With no answer the times stand.
-- In the first 2 minutes of a batch started this way `Drop` and `Abort batch` do nothing, because that press is usually meant for the batch before.
+- In the first 2 minutes of a batch started this way `Drop` and `Bad batch` do nothing, because that press is usually meant for the batch before.
 
-Charge is still pressed for the first batch, and after a pause of more than 10 minutes. `autoChangeover: false` in `config.yaml` turns all this off.
+Without `Start day`, Charge is still pressed for the first batch, and after a pause of more than 10 minutes. `autoChangeover: false` in `config.yaml` turns all this off.
 
 **8. Weigh.** After Drop, type the roasted weight in the field of the `Last batch` strip (section 5), or enter it later in the `Batches` tab (section 6). No box opens by itself at Drop.
 
@@ -132,25 +158,25 @@ Which button works when:
 | TP or Dry marked, no First Crack | `FC`, `Drop`, and `TP` or `Dry` if not yet marked | `FC` |
 | After First Crack | `SC` (if not yet marked), `Drop` | `Drop` |
 
-The other buttons are **at the top** (on a phone inside ☰, except `Abort batch`) and depend on the state:
+The other buttons are **at the top** (on a phone inside ☰, except `Bad batch`) and depend on the state:
 
 | When | Buttons at the top |
 |---|---|
-| No batch | `Load overlay`, `Past` |
-| Roasting | `Abort batch` |
+| No batch | `Load overlay`, `Past`, and `End day` while a roast day runs |
+| Roasting | `Bad batch` |
 | After Drop | `Email` (only when email is set up, and then it comes first), `Set overlay`, `Past` |
 
-`Abort batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button on the chart (section 3).
+`Bad batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button on the chart (section 3).
 Enter presses only the mark button that is filled in colour, never `Email`.
 
 On a laptop, keys work on the `Roast` tab (not while you type in a box):
 
 | Key | What it does |
 |---|---|
-| Enter | Presses the button filled in colour (the next step). Confirms an armed `Drop` or `Abort batch`. Ignored for 0.4 seconds after that button changes |
+| Enter | Presses the button filled in colour (the next step). Confirms an armed `Drop` or `Bad batch`. Ignored for 0.4 seconds after that button changes |
 | 1 to 6 | Presses the button in that slot (1 = `Charge` … 6 = `Drop`); a dimmed button does nothing |
 | `t` `d` `f` `s` | `TP`, `Dry`, `FC`, `SC` |
-| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. While the frame that corrects a mark shows, Esc closes it. After Drop, closes the `Last batch` strip |
+| `x` or Esc | Cancels an armed `Drop` or `Bad batch`. While the frame that corrects a mark shows, Esc closes it. After Drop, closes the `Last batch` strip |
 
 The keys `g`, `n` and `w` of the old version are gone. A button pressed twice in a row by accident runs once.
 
@@ -217,7 +243,7 @@ A batch that is still roasting only shows `This batch is roasting: follow it on 
 | `Reconnecting…` or `Cannot reach roastd`, with `No live data` | This page lost contact with the Pi. The buttons are dimmed. | Wait a few seconds; it reconnects by itself. The batch is still being recorded. If it lasts, tell the owner |
 | `Emails waiting: …` | That many report e-mails are not sent yet. They are held while a batch roasts, and tried again when the network is back. | Nothing to do. If it stays long after the roast, tell the owner |
 | `Clock not synced` | The Pi's clock is not right yet, usually because it has no Internet. The date in the batch ID may be wrong. | Tell the owner to check the Pi's network |
-| `Batch running 31 min: forgot Drop?` | The batch has run for 30 minutes or more without a Drop. | If the beans are out, press `Drop`. To scrap the batch, press `Abort batch` |
+| `Batch running 31 min: forgot Drop?` | The batch has run for 30 minutes or more without a Drop. | If the beans are out, press `Drop`. To scrap the batch, press `Bad batch` |
 | `Configuration warning` | Something is wrong in the Pi's settings, for example a roaster profile that cannot be loaded. | Tell the owner; the text says what is wrong |
 
 When the Pi refuses a press (for example `SC` before First Crack), a message says why and nothing changes.
@@ -263,7 +289,7 @@ Also:
 
 - Only the language, the roastery, the default weight or e-mail changed: it applies at once, and you see `Settings saved`.
 - The `Roaster`, the `Port`, `Dry End temperature (°C)`, `RoR window (seconds)` or one of the two turning-point numbers changed: these apply only when `roastd` restarts. The screen says `roastd is restarting…`, `roastd` restarts by itself, and the page shows that it lost the connection and then reconnects.
-  **If a roast is running**, `roastd` does not restart in the middle of the batch; it waits until the batch ends (Drop or Abort batch), and the screen says `Saved. roastd will restart after this roast ends.` The roast in progress is not affected.
+  **If a roast is running**, `roastd` does not restart in the middle of the batch; it waits until the batch ends (Drop or Bad batch), and the screen says `Saved. roastd will restart after this roast ends.` The roast in progress is not affected.
   While it waits, a line sits under the save button: `Saved. The form shows the saved values, but the running engine still uses the old ones. It switches to the new ones when roastd restarts, which waits until the roast ends if one is running.`
   After `roastd` restarts the connection is locked again: the next save or the next opening of the tab (when the form has no unsaved changes) asks for the PIN again.
 
@@ -370,7 +396,7 @@ The recording program runs on the Pi and stores the roast there. The page is onl
 
 - A lost connection, a locked phone, a closed browser: the batch keeps running and keeps being recorded.
 - Open the page again: it shows the **full curve** from the start, and the time is right.
-- Only `Drop` or `Abort batch` ends a batch, except after a power cut, below.
+- Only `Drop` or `Bad batch` ends a batch, except after a power cut, below.
 - **Power cut during a roast.** When the Pi starts again, `roastd` waits up to 1 minute to get the time from the network.
   With the time and a gap under 30 minutes the batch is recorded on; after a longer gap it is aborted. Without the time
   (no network) it is aborted too. What was recorded stays in the `Batches` tab. While it waits, the screen shows

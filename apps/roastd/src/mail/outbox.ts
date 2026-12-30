@@ -31,6 +31,10 @@ export function isPermanent(err: unknown): boolean {
   return typeof responseCode === 'number' && responseCode >= 500 && responseCode <= 599;
 }
 
+/** What a screen calls the mail: the batch, or the first and last of a day (`PS-20261230-01…08`). */
+const rowName = ({ batchId, dayBatches }: OutboxRow): string =>
+  dayBatches && dayBatches.length > 1 ? `${dayBatches[0]}…${dayBatches.at(-1)!.split('-').at(-1)}` : batchId;
+
 export interface OutboxDeps {
   store: Store;
   send: (m: MailMessage) => Promise<void>;
@@ -55,11 +59,11 @@ export class Outbox {
   constructor(private readonly deps: OutboxDeps) {}
 
   /** Queues a mail for a batch. The caller ticks afterwards. */
-  enqueue(batchId: string, to: string, locale?: Locale): number {
+  enqueue(batchId: string, to: string, locale?: Locale, dayBatches?: string[]): number {
     const { store, now } = this.deps;
     const at = now();
     if (store.countEmailsSince(at - HOUR_MS) >= MAX_EMAILS_PER_HOUR) throw new RateLimitError();
-    return store.enqueueEmail(batchId, to, at, locale ?? null);
+    return store.enqueueEmail(batchId, to, at, locale ?? null, dayBatches ?? null);
   }
 
   /**
@@ -156,7 +160,7 @@ export class Outbox {
   /** A listener that throws must not stop the queue. */
   private push(row: OutboxRow, rest: Pick<EmailStatus, 'status' | 'error' | 'nextAt'>): void {
     try {
-      this.deps.onStatus({ outboxId: row.id, batchId: row.batchId, to: row.to, ...rest });
+      this.deps.onStatus({ outboxId: row.id, batchId: rowName(row), to: row.to, ...rest });
     } catch (err) {
       this.deps.log(`outbox ${row.id}: status listener failed: ${this.clean(err)}`);
     }
