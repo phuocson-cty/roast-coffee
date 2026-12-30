@@ -4,6 +4,8 @@ export * from './analysis.js';
 export * from './summary.js';
 export * from './marks.js';
 export * from './changeover.js';
+export * from './plan.js';
+export * from './daySummary.js';
 export * from './engine.js';
 export * from './gasair.js';
 export * from './series.js';

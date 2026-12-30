@@ -13,6 +13,8 @@ export interface BatchListProps {
   /** The id of the shared reference batch, marked in its row. */
   referenceId: string | null;
   onSelect(id: string): void;
+  /** Opens the whole day, from its first Charge to its last. */
+  onDay(from: number, to: number): void;
 }
 
 function Row({ item, locale, timeZone, selected, reference, onSelect }: { item: BatchListItem; locale: Locale; timeZone: string; selected: boolean; reference: boolean; onSelect(id: string): void }) {
@@ -39,13 +41,13 @@ function Row({ item, locale, timeZone, selected, reference, onSelect }: { item: 
 }
 
 /** The batches grouped by day (newest first), each day under its totals strip. The day groups are plain blocks of fixed-height rows. */
-export function BatchList({ items, locale, timeZone, selectedId, referenceId, onSelect }: BatchListProps) {
+export function BatchList({ items, locale, timeZone, selectedId, referenceId, onSelect, onDay }: BatchListProps) {
   const groups = useMemo(() => dailyTotals(items, timeZone), [items, timeZone]);
   return (
     <>
       {groups.map((group) => (
         <section key={group.day} className="dgroup">
-          <DayTotalsStrip group={group} locale={locale} />
+          <DayTotalsStrip group={group} locale={locale} onOpen={() => onDay(Math.min(...group.items.map((i) => i.chargeAt)), Math.max(...group.items.map((i) => i.chargeAt)))} />
           {group.items.map((item) => (
             <Row key={item.id} item={item} locale={locale} timeZone={timeZone} selected={item.id === selectedId} reference={item.id === referenceId} onSelect={onSelect} />
           ))}

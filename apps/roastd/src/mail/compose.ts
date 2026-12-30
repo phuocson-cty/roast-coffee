@@ -14,33 +14,33 @@ export interface MailMessage {
   attachments: Array<{ filename: string; content: Buffer | string; contentType: string; cid?: string }>;
 }
 
-const MISSING = '—';
+export const MISSING = '—';
 
 /** One line of text: control characters (CR and LF among them) become spaces, so a value cannot add a header. */
-const oneLine = (s: string): string => s.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim();
+export const oneLine = (s: string): string => s.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim();
 
 /** `"Name" <address>`, or just the address without a roastery name. */
-function fromHeader(roastery: RoasteryInfo | undefined, from: string): string {
+export function fromHeader(roastery: RoasteryInfo | undefined, from: string): string {
   const name = roastery ? oneLine(roastery.name) : '';
   const address = oneLine(from);
   return name ? `"${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}" <${address}>` : address;
 }
 
 /** The subject: `<roastery> · <title>`, or the title alone without a roastery. */
-function subjectLine(roastery: RoasteryInfo | undefined, title: string): string {
+export function subjectLine(roastery: RoasteryInfo | undefined, title: string): string {
   const name = roastery ? oneLine(roastery.name) : '';
   return name ? `${name} · ${title}` : title;
 }
 
 /** m:ss, seconds rounded half up. */
-function clock(seconds: number): string {
+export function clock(seconds: number): string {
   const total = Math.floor(seconds + 0.5);
   const m = Math.floor(total / 60);
   return `${m}:${String(total - m * 60).padStart(2, '0')}`;
 }
 
 /** The numbers, in the reader's language: vi shows `16,0%`, en shows `16.0%`. Temperatures are whole degrees. */
-function numberFormats(locale: Locale) {
+export function numberFormats(locale: Locale) {
   const one = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -169,23 +169,23 @@ function comparison(summary: BatchSummary, previous: BatchSummary | null, locale
 
 const collapse = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-const INK = '#2b211c';
-const MUTED = '#7a6a60';
-const RULE = '#e8ddd2';
+export const INK = '#2b211c';
+export const MUTED = '#7a6a60';
+export const RULE = '#e8ddd2';
 const PAGE = '#f3ede6';
-const BAND = '#3a241a';
+export const BAND = '#3a241a';
 
-const htmlPage = (lang: Locale, body: string): string =>
+export const htmlPage = (lang: Locale, body: string): string =>
   `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
   `<body style="margin:0;padding:14px 8px;background:${PAGE};font-family:Arial,Helvetica,sans-serif;color:${INK};">` +
   `<div style="max-width:560px;margin:0 auto;">${body}</div></body></html>`;
 
-function footerLines(roastery: RoasteryInfo | undefined): string[] {
+export function footerLines(roastery: RoasteryInfo | undefined): string[] {
   if (!roastery) return [];
   return [roastery.name, roastery.address, roastery.contact].map((s) => oneLine(s ?? '')).filter((s) => s !== '');
 }
 
-const htmlFooter = (lines: string[]): string =>
+export const htmlFooter = (lines: string[]): string =>
   lines.length === 0
     ? ''
     : `<div style="margin-top:24px;padding-top:8px;border-top:1px solid #dddddd;font-size:12px;color:#666666;line-height:1.5;">` +

@@ -85,3 +85,9 @@ test('BT above its old peak says the beans never left', () => {
   expect(beansStillIn([{ t: 31, bt: 221, et: 211}], out)).toBe(true);
   expect(beansStillIn([{ t: 32, bt: null, et: null}], out)).toBe(false);
 });
+
+test('a single wrong reading, down to 0, is not beans going in', () => {
+  const steady = Array.from({ length: 60 }, (_, t) => ({ t, bt: 219, et: 220, ror: null }) as Sample);
+  steady[40] = { ...steady[40]!, bt: 0, et: 0 };
+  expect(first(steady, (s) => detectBeansIn(s, 0))).toBeNull();
+});

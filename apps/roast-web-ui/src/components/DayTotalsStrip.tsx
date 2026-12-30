@@ -9,7 +9,7 @@ import type { DayGroup } from '../review/dailyTotals';
  * The totals of one day, above its rows: the date, then six fixed cells (batches, kg in, kg out, average loss, average
  * DTR, average time). Only dropped batches count; a value that has no data is a dash.
  */
-export function DayTotalsStrip({ group, locale }: { group: DayGroup; locale: Locale }) {
+export function DayTotalsStrip({ group, locale, onOpen }: { group: DayGroup; locale: Locale; onOpen(): void }) {
   const { totals } = group;
   const any = totals.batches > 0;
   const label = dayLabel(group.day);
@@ -28,6 +28,9 @@ export function DayTotalsStrip({ group, locale }: { group: DayGroup; locale: Loc
       <div className="dstrip-head">
         <span className="num">{label}</span>
         {partial && <span className="dstrip-note">{t(locale, 'web.batches.weighed', { n: totals.weighed, total: totals.batches })}</span>}
+        <button type="button" className="btn dstrip-open" onClick={onOpen}>
+          {t(locale, 'web.review.open')}
+        </button>
       </div>
       <div className="dstrip-cells">
         {cells.map((c) => (

@@ -5,7 +5,9 @@ import { t } from '@roast/i18n';
 import type { Command } from '@roast/protocol/browser';
 import { BatchDetail } from '../components/BatchDetail';
 import { BatchList } from '../components/BatchList';
+import { batchesOf } from '../review/dayReview';
 import { useBatches } from '../review/useBatches';
+import { DayReviewScreen } from './DayReviewScreen';
 import type { ThemeTokens } from '../theme/tokens';
 
 export interface BatchesScreenProps {
@@ -36,7 +38,14 @@ export function BatchesScreen({ view, send, notify, tokens }: BatchesScreenProps
     reload();
   }, [view.state, reload]);
 
+  /** The day opened as a whole: from its first Charge to its last. */
+  const [day, setDay] = useState<{ from: number; to: number } | null>(null);
   const referenceId = view.snapshot?.overlay?.batchId ?? null;
+
+  if (day !== null) {
+    const close = (): void => setDay(null);
+    return <DayReviewScreen view={view} batches={items && batchesOf(items, day.from, day.to)} tokens={tokens} send={send} notify={notify} onChanged={reload} backLabel={t(locale, 'web.batches.back')} onBack={close} onDone={close} />;
+  }
 
   return (
     <div className={selected === null ? 'bt' : 'bt has-detail'}>
@@ -54,7 +63,7 @@ export function BatchesScreen({ view, send, notify, tokens }: BatchesScreenProps
           {items === null && error === null && <p className="bt-empty">{t(locale, 'list.loading')}</p>}
           {items !== null && items.length === 0 && error === null && <p className="bt-empty">{t(locale, 'list.empty')}</p>}
           {items !== null && items.length > 0 && (
-            <BatchList items={items} locale={locale} timeZone={timeZone} selectedId={selected} referenceId={referenceId} onSelect={setSelected} />
+            <BatchList items={items} locale={locale} timeZone={timeZone} selectedId={selected} referenceId={referenceId} onSelect={setSelected} onDay={(from, to) => setDay({ from, to })} />
           )}
         </div>
       </section>

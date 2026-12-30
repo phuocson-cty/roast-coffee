@@ -13,6 +13,7 @@ import { legendEntries } from '../components/legend';
 import { MarkPanel } from '../components/MarkDock';
 import { NextBatchCard } from '../components/NextBatchCard';
 import { NoteBox } from '../components/NoteBox';
+import { PlanRow } from '../components/PlanRow';
 import { PhaseBar } from '../components/PhaseBar';
 import { StatCards } from '../components/StatCards';
 import type { StartDraft } from '../app/startDraft';
@@ -135,6 +136,10 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
     return { ...shown, events: [...shown.events, { type: 'DROP', t: at, bt, et: null, source: 'auto' }] };
   }, [shown, change]);
 
+  // A roast day, or a plan: the next batch is picked from it. It takes the place of the card, and of the questions about this one.
+  const { plan, day, recentCoffees } = view.snapshot ?? {};
+  const planned = plan !== undefined && (!!day || plan.items.some((i) => i.left > 0));
+
   // After Drop the screen stays as it is: the strip takes the place of the phase bar, and the chart goes back to the live idle trace.
   const afterDrop = view.state === 'SUMMARY' && view.summary !== null;
   // The legend lies over the top of the chart and may wrap: the plot starts below it, whatever its height is.
@@ -171,19 +176,24 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
           {running ? (
             // The question stays mounted under the notice: an editor opened from it keeps what was typed.
             <div className={saidNow !== null ? 'dock-main noticed' : 'dock-main'}>
-              <ChipArea locale={locale} state={view.state} batch={view.batch} events={view.events} bt={view.live?.bt ?? null} send={send} onDiscard={onDiscard} />
+              {!planned && <ChipArea locale={locale} state={view.state} batch={view.batch} events={view.events} bt={view.live?.bt ?? null} send={send} onDiscard={onDiscard} />}
               {saidNow !== null && (
                 <div className="mark-notice" role="status">
                   {saidNow}
                 </div>
               )}
             </div>
-          ) : (
+          ) : planned ? null : (
             <NextBatchCard locale={locale} server={view.defaults} draft={draft} onDraft={onDraft} operator={operator} onAskOperator={onAskOperator} clockSynced={view.clockSynced} />
           )}
         </div>
-        {change !== null && batchId !== null && !edited && (
-          <ChangeoverPanel key={`${batchId}-${change.kind}`} locale={locale} seen={change} batchId={batchId} samples={view.samples} enabled={!offline} send={send} onError={onError} />
+        {!edited && (change !== null || planned) && (
+          <div className="under">
+            {change !== null && batchId !== null && (
+              <ChangeoverPanel key={`${batchId}-${change.kind}`} locale={locale} seen={change} batchId={batchId} samples={view.samples} enabled={!offline} send={send} onError={onError} />
+            )}
+            {planned && <PlanRow locale={locale} items={plan.items} nextId={plan.nextId} recent={recentCoffees ?? []} fallback={view.defaults} enabled={!offline} send={send} onError={onError} />}
+          </div>
         )}
         {/* Over the dock, which it hides while it is there. */}
         {edited && batchId !== null && (

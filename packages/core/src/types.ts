@@ -93,6 +93,8 @@ export type FailureReason =
   | 'mark_out_of_range'
   | 'just_changed_over'
   | 'changeover_out_of_range'
-  | 'changeover_gone';
+  | 'changeover_gone'
+  | 'plan_item_gone'
+  | 'day_still_roasting';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode; message: string; reason?: FailureReason };

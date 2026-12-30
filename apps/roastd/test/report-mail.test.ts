@@ -26,7 +26,7 @@ function make({ manager = true, fails }: { manager?: boolean; fails?: string } =
   config.smtp = { ...SMTP, ...(manager && { managerTo: MANAGER }) };
   const store = Store.open(join(dir, 'roast.db'));
   stores.push(store);
-  const recorder = new Recorder({ store, engine: DEFAULT_ENGINE_OPTIONS, profileId: 'test', prefix: () => 'PS', log: () => {} });
+  const recorder = new Recorder({ store, engine: DEFAULT_ENGINE_OPTIONS, profileId: 'test', defaultWeightKg: () => 15, prefix: () => 'PS', log: () => {} });
   const clock = new FakeClock(T0);
   const sent: MailMessage[] = [];
   const logs: string[] = [];

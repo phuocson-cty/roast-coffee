@@ -163,7 +163,7 @@ const tableNames = (s: Store) =>
 
 test('a fresh database is created at schema v3', () => {
   const s = open();
-  expect(rawDb(s).pragma('user_version', { simple: true })).toBe(4);
+  expect(rawDb(s).pragma('user_version', { simple: true })).toBe(5);
   expect(tableNames(s)).toContain('outbox');
   expect(tableNames(s)).toContain('batch_edits');
 });
@@ -186,7 +186,7 @@ test('a v1 database migrates to v3 keeping its rows', () => {
   const file = dbFile();
   oldDb(file, 1);
   const b = open(file);
-  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(4);
+  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(5);
   expect(tableNames(b)).toContain('outbox');
   expect(tableNames(b)).toContain('batch_edits');
   expect(b.countBatches()).toBe(1);
@@ -198,7 +198,7 @@ test('opens a version 2 database and migrates it to 3 keeping its rows', () => {
   const file = dbFile();
   oldDb(file, 2);
   const b = open(file);
-  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(4);
+  expect(rawDb(b).pragma('user_version', { simple: true })).toBe(5);
   expect(tableNames(b)).toContain('batch_edits');
   const old = b.getBatch('OLD-1')!;
   expect(old.meta).toMatchObject({ id: 'OLD-1', lot: 'Cau Dat', weightKg: 15, operator: 'Lan', status: 'roasting' });
@@ -229,7 +229,7 @@ test('due emails are queued and due', () => {
   expect(s.dueEmails(1999).map((r) => r.id)).toEqual([first]);
   expect(s.dueEmails(5000).map((r) => r.id)).toEqual([first, second, third]);
   expect(s.dueEmails(5000)[0]).toEqual({
-    id: first, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 1000, lastError: null, createdAt: 1000, sentAt: null, locale: null,
+    id: first, batchId: 'A', to: 'a@b.co', status: 'queued', attempts: 0, nextAt: 1000, lastError: null, createdAt: 1000, sentAt: null, locale: null, dayBatches: null,
   });
   s.updateEmail(first, { status: 'sent', sentAt: 1500 });
   s.updateEmail(second, { status: 'failed', lastError: 'EAUTH', attempts: 1 });
