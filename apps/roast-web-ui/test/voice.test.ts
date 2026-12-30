@@ -65,10 +65,73 @@ test('pauses: none inside a phrase, a comma before a number, a full stop between
   expect(gapBefore('maillard', 'degrees:145')).toBe(0.25);
 });
 
+/** Enough of the browser's sound to see what is started. */
+class FakeContext {
+  static last: FakeContext;
+  state = 'suspended';
+  currentTime = 0;
+  destination = {};
+  started = 0;
+  onstatechange = (): void => {};
+  constructor() {
+    FakeContext.last = this;
+  }
+  resume = async (): Promise<void> => {};
+  private node = () => {
+    const param = { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} };
+    return { gain: param, frequency: param, threshold: param, knee: param, ratio: param, attack: param, release: param, connect: (to: unknown) => to, start: () => this.started++, stop() {}, onended: null };
+  };
+  createGain = this.node;
+  createOscillator = this.node;
+  createDynamicsCompressor = this.node;
+  become(state: string): void {
+    this.state = state;
+    this.onstatechange();
+  }
+}
+
+describe('a sentence that comes before the sound has started (the first tap is Charge)', () => {
+  const settled = () => new Promise((r) => setTimeout(r, 0));
+  const waiting = (): VoicePlayer => {
+    vi.stubGlobal('navigator', {});
+    vi.stubGlobal('AudioContext', FakeContext);
+    const player = new VoicePlayer(() => {});
+    player.unlock();
+    player.say({ key: 'charge', value: 195 });
+    return player;
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test('is said once it starts', async () => {
+    waiting();
+    expect(FakeContext.last.started).toBe(0);
+    FakeContext.last.become('running');
+    await settled();
+    expect(FakeContext.last.started).toBeGreaterThan(0);
+  });
+
+  test('is dropped when that takes too long, or the voice was turned off', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    waiting();
+    now.mockReturnValue(10_000);
+    FakeContext.last.become('running');
+    await settled();
+    expect(FakeContext.last.started).toBe(0);
+
+    waiting().stop();
+    FakeContext.last.become('running');
+    await settled();
+    expect(FakeContext.last.started).toBe(0);
+  });
+});
+
 describe('beside another app that plays (iPhone, iPad)', () => {
   const unlockWith = (navigator: object): void => {
     vi.stubGlobal('navigator', navigator);
-    vi.stubGlobal('AudioContext', class { state = 'suspended'; resume = async () => {}; });
+    vi.stubGlobal('AudioContext', FakeContext);
     new VoicePlayer(() => {}).unlock();
   };
   afterEach(() => vi.unstubAllGlobals());
