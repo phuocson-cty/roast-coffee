@@ -78,10 +78,19 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 To correct a mark later in the roast, tap a mark button with the pencil ✎: the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
 
 The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
-A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
+A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed, except between two batches in a row (step 7). After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
 (under 0.4 seconds) is ignored. `Abort batch` (at the top) works the same way; it marks the batch as aborted.
+
+**Batch after batch, with no time to press.** The software sees the beans leave and the next ones go in from the temperature curve:
+
+- When BT stops rising and falls after `Dry`, the screen says `Beans out at` with the time, and `Drop` shows that time too: pressed late, `Drop` still records it. If the beans are still in the drum, press `Not out yet`.
+- When the next beans go in, the batch ends and the next one starts by itself, with the same names and weight. Both times are taken from the curve.
+- When a hand is free, press `Right`, or `Edit` to move either time by seconds. `Not dropped, still batch 1` (press it twice) puts the two batches back together. With no answer the times stand.
+- In the first 2 minutes of a batch started this way `Drop` does nothing, because that press is usually meant for the batch before.
+
+Charge is still pressed for the first batch, and after a pause of more than 10 minutes. `autoChangeover: false` in `config.yaml` turns all this off.
 
 **8. Weigh.** After Drop, type the roasted weight in the field of the `Last batch` strip (section 5), or enter it later in the `Batches` tab (section 6). No box opens by itself at Drop.
 

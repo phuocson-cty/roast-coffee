@@ -79,10 +79,19 @@ Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút mốc có hình cây bút ✎ để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
 
 Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
-Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
+Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được, trừ khi hai mẻ rang liên tục (bước 7). Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
 
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
 qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
+
+**Rang liên tục, không kịp bấm.** Phần mềm nhận ra lúc hạt ra và lúc hạt mẻ sau vào nhờ đường cong nhiệt độ:
+
+- Khi BT ngừng tăng rồi giảm (sau mốc `Khô`), màn hình báo `Hạt đã ra lúc` kèm thời điểm, và nút `Xả` cũng hiện thời điểm đó: bấm `Xả` trễ thì vẫn ghi đúng. Nếu hạt còn trong trống, bấm `Chưa ra`.
+- Khi hạt mẻ sau vào, mẻ trước tự kết thúc và mẻ sau tự bắt đầu, giữ nguyên tên và số kg. Cả hai thời điểm lấy từ đường cong.
+- Khi rảnh tay, bấm `Đúng`, hoặc `Sửa` để chỉnh từng thời điểm theo giây. `Chưa xả, vẫn là mẻ 1` (bấm hai lần) ghép hai mẻ lại thành một. Không bấm gì thì các thời điểm được giữ nguyên.
+- Trong 2 phút đầu của mẻ tự bắt đầu, nút `Xả` không có tác dụng, vì lần bấm đó thường là dành cho mẻ trước.
+
+Mẻ đầu tiên, và mẻ sau khi nghỉ hơn 10 phút, vẫn phải bấm `Nạp`. Ghi `autoChangeover: false` trong `config.yaml` để tắt.
 
 **8. Cân.** Sau khi Xả, gõ khối lượng sau rang vào ô trong dải `Mẻ vừa xong` (mục 5), hoặc nhập sau ở thẻ `Mẻ rang` (mục 6). Không có ô nào tự mở ra khi Xả.
 

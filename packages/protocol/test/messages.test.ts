@@ -178,3 +178,11 @@ test('set_mark takes a mark and a time after Charge, or null to take it away', (
   expect([set({}), set({ t: 0 }), set({ t: -3 }), set({ t: '480' }), set({ t: 480, event: 'DROP' }), set({ t: 480, event: 'CHARGE' })]).toEqual([false, false, false, false, false, false]);
   expect(PIN_GATED_COMMANDS.has('set_mark')).toBe(false);
 });
+
+test('changeover is confirmed, rejected or given both times', () => {
+  const parse = (body: object) => parseClientMessage(cmdLine({ cmd: 'changeover', ...body })).ok;
+  expect(parse({ action: 'confirm' })).toBe(true);
+  expect(parse({ action: 'reject' })).toBe(true);
+  expect(parse({ action: 'adjust', dropT: 1388, chargeT: 1414.1 })).toBe(true);
+  for (const bad of [{}, { action: 'adjust', dropT: 1388 }, { action: 'adjust', dropT: -1, chargeT: 5 }, { action: 'undo' }]) expect(parse(bad), JSON.stringify(bad)).toBe(false);
+});
