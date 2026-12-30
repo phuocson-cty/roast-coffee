@@ -254,10 +254,11 @@ export class Store {
 
   updateBatch(
     id: string,
-    patch: Partial<Pick<BatchMeta, 'status' | 'endedAt' | 'roastedKg' | 'lot' | 'weightKg'>> & {
+    patch: Partial<Pick<BatchMeta, 'status' | 'endedAt' | 'roastedKg' | 'lot' | 'weightKg' | 'chargeAt'>> & {
       /** null clears it. */
       species?: Species | null;
-      summary?: BatchSummary;
+      /** null clears it. */
+      summary?: BatchSummary | null;
     },
   ): void {
     const sets: string[] = [];
@@ -268,16 +269,45 @@ export class Store {
     if (patch.lot !== undefined) (sets.push('lot = ?'), vals.push(patch.lot));
     if (patch.weightKg !== undefined) (sets.push('weight_kg = ?'), vals.push(patch.weightKg));
     if (patch.species !== undefined) (sets.push('species = ?'), vals.push(patch.species));
-    if (patch.summary !== undefined) (sets.push('summary = ?'), vals.push(JSON.stringify(patch.summary)));
+    if (patch.summary !== undefined) (sets.push('summary = ?'), vals.push(patch.summary && JSON.stringify(patch.summary)));
+    if (patch.chargeAt !== undefined) (sets.push('charge_at = ?'), vals.push(patch.chargeAt));
     if (sets.length === 0) return;
     this.db.prepare(`UPDATE batches SET ${sets.join(', ')} WHERE id = ?`).run(...vals, id);
   }
 
   /** Notes one change to a batch's name, green weight or a mark (its seconds since Charge): what it was, what it became, who and when. */
-  insertEdit(e: { batchId: string; field: 'lot' | 'species' | 'weightKg' | MarkType; oldValue: string | null; newValue: string | null; editedBy: string; at: number }): void {
+  insertEdit(e: { batchId: string; field: 'lot' | 'species' | 'weightKg' | MarkType | 'CHARGE' | 'DROP'; oldValue: string | null; newValue: string | null; editedBy: string; at: number }): void {
     this.db
       .prepare('INSERT INTO batch_edits (batch_id, field, old_value, new_value, edited_by, at) VALUES (?, ?, ?, ?, ?, ?)')
       .run(e.batchId, e.field, e.oldValue, e.newValue, e.editedBy, e.at);
+  }
+
+  /** Takes the samples later than `t` away from a batch. */
+  deleteSamplesAfter(batchId: string, t: number): void {
+    this.db.prepare('DELETE FROM samples WHERE batch_id = ? AND t > ?').run(batchId, t);
+  }
+
+  /** Writes a batch's whole curve and events anew. */
+  replaceCurve(batchId: string, samples: readonly Sample[], events: readonly RoastEvent[]): void {
+    this.transaction(() => {
+      this.db.prepare('DELETE FROM samples WHERE batch_id = ?').run(batchId);
+      this.db.prepare('DELETE FROM events WHERE batch_id = ?').run(batchId);
+      this.appendSamples(batchId, samples);
+      for (const e of events) this.insertEvent(batchId, e);
+    });
+  }
+
+  /** Removes a batch that never was: roastd started it by itself and was wrong. */
+  deleteBatch(batchId: string): void {
+    this.transaction(() => {
+      for (const table of ['samples', 'events', 'batch_edits', 'outbox']) this.db.prepare(`DELETE FROM ${table} WHERE batch_id = ?`).run(batchId);
+      this.db.prepare('DELETE FROM batches WHERE id = ?').run(batchId);
+    });
+  }
+
+  /** Takes a batch's mails that have not gone yet out of the queue. */
+  cancelQueuedEmails(batchId: string): void {
+    this.db.prepare("DELETE FROM outbox WHERE batch_id = ? AND status = 'queued'").run(batchId);
   }
 
   /** The history of a batch's edits, oldest first. */

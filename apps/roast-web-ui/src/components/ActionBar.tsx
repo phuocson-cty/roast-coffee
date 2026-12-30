@@ -16,6 +16,8 @@ export interface ActionBarProps {
   /** While a batch roasts: a mark already made opens its correction. */
   onEdit?(type: MarkType): void;
   editing?: MarkType | null;
+  /** When the beans were seen to leave: the time Drop will take. */
+  leftAt?: number | null;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface ActionBarProps {
  * only one on the screen); a mark that cannot be pressed now is quiet; a mark already made is tinted and shows its time,
  * and while the batch roasts it has a small pencil: a tap on it opens its correction.
  */
-export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, onEdit, editing = null }: ActionBarProps) {
+export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, onEdit, editing = null, leftAt = null }: ActionBarProps) {
   const armedPill = flow.mode === 'confirm' ? flow.armed?.pill : undefined;
   return (
     <div className="actions">
@@ -66,7 +68,7 @@ export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, 
                   ✎
                 </span>
               )}
-              {armed ? <small>{t(locale, 'web.confirm.again')}</small> : p.done && p.at !== null ? <small className="num">{fmt.elapsed(p.at)}</small> : null}
+              {armed ? <small>{t(locale, 'web.confirm.again')}</small> : p.done && p.at !== null ? <small className="num">{fmt.elapsed(p.at)}</small> : p.id === 'drop' && p.enabled && leftAt !== null ? <small className="num">{fmt.elapsed(leftAt)}</small> : null}
             </button>
           );
         })}

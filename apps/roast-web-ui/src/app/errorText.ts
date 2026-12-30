@@ -12,6 +12,9 @@ const REASON_KEYS: Record<FailureReason, MessageKey> = {
   reset_while_roasting: 'web.set.resetRunning',
   settings_read_only: 'web.set.readOnly',
   mark_out_of_range: 'web.err.markRange',
+  just_changed_over: 'web.err.justChangedOver',
+  changeover_out_of_range: 'web.err.swapRange',
+  changeover_gone: 'web.err.swapGone',
 };
 
 /**

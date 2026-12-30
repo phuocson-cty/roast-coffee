@@ -1,6 +1,6 @@
 import { computeRor, detectTurningPoint, shouldAutoDryEnd } from './analysis.js';
 import { elapsedSeconds } from './format.js';
-import { editMark, type MarkChange } from './marks.js';
+import { curveAt, editMark, type MarkChange } from './marks.js';
 import { isRoasting, phaseOf, summarize, type BatchSummary } from './summary.js';
 import type {
   BatchMeta,
@@ -214,11 +214,12 @@ export class SessionEngine {
     return ok({ event });
   }
 
-  drop(source: string, atMs: number): Result<{ event: RoastEvent; summary: BatchSummary }> {
+  /** `leftAt`: when the beans were seen to leave (seconds since Charge), if that was before the press. */
+  drop(source: string, atMs: number, leftAt: number | null = null): Result<{ event: RoastEvent; summary: BatchSummary }> {
     if (!this.active) return fail('INVALID_STATE', `cannot drop while ${this._state}`);
-    const event = this.makeEvent('DROP', source, atMs);
+    const event: RoastEvent = leftAt === null ? this.makeEvent('DROP', source, atMs) : { type: 'DROP', t: leftAt, ...curveAt(this._samples, leftAt), source };
     this._events.push(event);
-    this._batch = { ...this._batch!, status: 'dropped', endedAt: atMs };
+    this._batch = { ...this._batch!, status: 'dropped', endedAt: leftAt === null ? atMs : this._batch!.chargeAt + leftAt * 1000 };
     this._state = 'SUMMARY';
     return ok({ event, summary: summarize(this._batch, this._events) });
   }

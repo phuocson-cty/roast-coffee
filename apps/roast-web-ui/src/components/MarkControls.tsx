@@ -21,7 +21,7 @@ export function StepButtons({ locale, at, limits, onAt }: { locale: Locale; at: 
 }
 
 /** Takes a mark away on its second press. */
-export function RemoveButton({ locale, disabled, onRemove }: { locale: Locale; disabled: boolean; onRemove(): void }) {
+export function RemoveButton({ locale, disabled, onRemove, label }: { locale: Locale; disabled: boolean; onRemove(): void; label?: string }) {
   const [armed, setArmed] = useState(false);
   const armedAt = useRef(0);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function RemoveButton({ locale, disabled, onRemove }: { locale: Locale; d
   };
   return (
     <button type="button" className={armed ? 'btn stop armed' : 'btn stop'} aria-pressed={armed} disabled={disabled} onClick={press}>
-      {t(locale, armed ? 'web.marks.again' : 'web.marks.remove')}
+      {armed ? t(locale, 'web.marks.again') : (label ?? t(locale, 'web.marks.remove'))}
     </button>
   );
 }

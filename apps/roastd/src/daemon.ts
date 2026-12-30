@@ -123,6 +123,8 @@ export class Roastd extends EventEmitter {
       prefix: () => batchPrefix(deps.config),
       log: deps.log,
       noteDrop: (id) => this.mail.dropped(id),
+      noteUndrop: (id) => this.mail.undropped(id),
+      ...(deps.config.autoChangeover !== undefined && { autoChangeover: deps.config.autoChangeover }),
     });
     this.settings = new LiveSettings(deps.config, { ...(deps.configFile && { file: deps.configFile }), profiles: deps.profiles ?? [deps.profile] });
     this.mail = new ReportMail({
@@ -343,8 +345,10 @@ export class Roastd extends EventEmitter {
 
   private handleReading(r: Reading, at: number, device: DeviceStatus): void {
     this.device = device;
-    const { sample, events, dtr } = this.recorder.read(r, at);
+    const { sample, events, dtr, applied, changeoverChanged } = this.recorder.read(r, at);
     for (const event of events) this.emitEvent(event, null);
+    for (const a of applied) this.publish(a);
+    if (changeoverChanged && applied.length === 0) this.emitSnapshot();
     const { state, phase } = this.recorder.current();
     this.emit('tick', { type: 'tick', sample, state, phase, dtr, device } satisfies TickMsg);
     this.checkRestartPending();
@@ -380,12 +384,12 @@ export class Roastd extends EventEmitter {
     if (pushState) this.emitState();
     if (pushSnapshot) this.emitSnapshot();
     if (after?.kind === 'started') this.mail.charged();
-    if (after?.kind === 'dropped') this.exportBatch(after.batchId, 'all');
     if (after?.kind === 'weighed') {
       this.exportBatch(after.batchId, 'json');
       this.mail.weighed(after.batchId);
     }
-    if (after?.kind === 'remarked') {
+    // Ended by the curve, the next batch is already roasting: its chart waits, like that of a batch corrected meanwhile.
+    if (after?.kind === 'remarked' || after?.kind === 'dropped') {
       if (this.idle()) this.exportBatch(after.batchId, 'all');
       else {
         this.exportBatch(after.batchId, 'data');
@@ -413,6 +417,7 @@ export class Roastd extends EventEmitter {
       case 'start_batch':
       case 'mark':
       case 'set_mark':
+      case 'changeover':
       case 'gas_air':
       case 'note':
       case 'drop':
@@ -554,6 +559,7 @@ export class Roastd extends EventEmitter {
       channels: this.deps.profile.channels.map(({ name, label, chart }) => ({ name, label: label ?? name, chart })),
       firstCrackC: config.batch.firstCrackC ?? null,
       dryEndC: config.batch.dryEndC,
+      changeover: this.recorder.changeover(),
       warnings: [...(this.deps.warnings ?? [])],
     };
   }

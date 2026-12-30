@@ -99,6 +99,13 @@ export class ReportMail {
     }
   }
 
+  /** The batch goes on roasting after all: its report waits for the real Drop. Runs inside the transaction that says so. */
+  undropped(batchId: string): void {
+    const { store } = this.deps;
+    store.cancelQueuedEmails(batchId);
+    store.setSetting(MANAGER_PENDING, (store.getSetting<string[]>(MANAGER_PENDING) ?? []).filter((id) => id !== batchId));
+  }
+
   /** The roasted weight was saved: the report is complete. */
   weighed(batchId: string): void {
     this.queueForManager(batchId);
