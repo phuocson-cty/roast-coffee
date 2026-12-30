@@ -15,6 +15,8 @@ const bar = (over: Partial<ViewModel> = {}, props: Partial<TopBarProps> = {}): s
       theme: THEME_NAMES[0]!,
       onTheme: () => {},
       onLocale: () => {},
+      voice: 'off',
+      onVoice: () => {},
       flow: initialFlow(),
       onRun: () => {},
       ...props,
@@ -104,4 +106,12 @@ test('the menu offers every language by its own name, with the one in use chosen
   const html = bar({ locale: 'en' });
   expect(html).toContain('>Tiếng Việt<');
   expect(html).toContain('<option value="en" selected="">English</option>');
+});
+
+describe('TopBar sound button', () => {
+  test('it says what a press does, in each state', () => {
+    expect(bar()).toMatch(/class="btn voice-btn is-off" aria-label="Bật giọng đọc"[^>]*aria-pressed="false"/);
+    expect(bar({}, { voice: 'on' })).toMatch(/class="btn voice-btn is-on" aria-label="Tắt giọng đọc"[^>]*aria-pressed="true"/);
+    expect(bar({}, { voice: 'waiting' })).toMatch(/class="btn voice-btn is-waiting" aria-label="Chạm để bật lại tiếng"[^>]*aria-pressed="true"/);
+  });
 });

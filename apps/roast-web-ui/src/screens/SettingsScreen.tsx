@@ -28,7 +28,7 @@ export interface SettingsScreenProps {
   onAskReset(): void;
   /** True for a screen made right after a deliberate lock: its first run must not read (and so ask for the PIN) again. */
   afterLock?: boolean;
-  /** The "This device" card (operator and PIN). It is not part of the form, so it is shown even while the settings are not loaded. */
+  /** The "This device" card (operator and PIN) and the voices. They are not part of the form, so they are shown even while the settings are not loaded. */
   device: ReactNode;
 }
 

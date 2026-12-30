@@ -74,6 +74,17 @@ qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu m�
 
 **8. Cân.** Sau khi Xả, gõ khối lượng sau rang vào ô trong dải `Mẻ vừa xong` (mục 5), hoặc nhập sau ở thẻ `Mẻ rang` (mục 6). Không có ô nào tự mở ra khi Xả.
 
+### Giọng đọc
+
+Nút loa ở thanh trên cùng (trên điện thoại nằm cạnh ☰) đọc to các sự kiện chính của mẻ rang, bằng ngôn ngữ của màn hình. Nút chỉ có tác dụng trên thiết bị vừa bấm và mặc định là tắt; thiết bị nhớ lựa chọn của mình.
+
+- **Lần đầu bật**, nếu máy Pi chưa có giọng của ngôn ngữ đang dùng thì màn hình hỏi có tải không, kèm dung lượng. Chỉ tải một lần cho cả xưởng; máy Pi cần Internet lúc tải, còn khi rang thì không.
+- **Khi nào đọc:** Nạp, qua điểm quay đầu (TP), hạt đã khô, sắp nổ lần 1, FC và Xả (kèm tổng số phút). Mỗi câu có tiếng chuông báo trước, và mỗi câu chỉ đọc một lần trong mẻ. TP được đọc trễ, vì phần mềm phải chờ nhiệt tăng lại mới xác nhận.
+- **Sắp nổ lần 1** là ước tính theo nhiệt độ và tốc độ tăng, báo trước khoảng 1 phút. Câu này chỉ có khi đã điền `Nhiệt độ nổ lần 1 thường gặp (°C)` trong thẻ `Cài đặt`. Vẫn phải nghe tiếng nổ và tự bấm `FC`.
+- **Nút viền nét đứt** nghĩa là đang bật nhưng chưa phát được tiếng, thường là sau khi mở lại trang. Chạm vào màn hình một lần.
+
+Màn hình khoá hoặc chuyển sang ứng dụng khác thì có thể mất tiếng: nên dùng một máy tính bảng cắm sạc, tắt tự khoá và luôn mở trang rang. Sự kiện đã lỡ thì không đọc bù. Chỉ nên bật loa trên một thiết bị để khỏi vọng tiếng.
+
 ## 4. Các nút và phím
 
 Dưới cùng màn hình là **một hàng sáu nút đánh dấu, luôn đúng thứ tự này và đúng chỗ này** (trên điện thoại là hai hàng: `Nạp` `TP` `Khô` / `FC` `SC` `Xả`). Chúng không bao giờ dời chỗ hay bị thay bằng nút khác; chỉ có trạng thái đổi:
@@ -193,7 +204,7 @@ Khi máy Pi không nhận một lần bấm (ví dụ `SC` trước First Crack)
 **Lần đầu.** Trên máy mới, hoặc sau khi đặt lại, mọi thẻ hiện dòng `Chưa hoàn tất cài đặt, nên máy rang có thể chưa được ghi lại.` Bấm `Mở cài đặt`, điền ít nhất tên cơ sở rang và tiền tố mã mẻ, rồi chọn máy rang và cổng, rồi bấm `Lưu cài đặt`.
 
 Thẻ này cho bạn xem và đổi cài đặt ngay trên trình duyệt. Thẻ **cần mã PIN** (mục 9):
-lần đầu mở thẻ trong một kết nối, màn hình hỏi mã PIN. Nếu bạn hủy, thẻ chỉ ghi `Cài đặt được bảo vệ bằng mã PIN. Nhập mã PIN để xem và thay đổi.` kèm nút `Mở khoá`; khung `Thiết bị này` vẫn dùng được.
+lần đầu mở thẻ trong một kết nối, màn hình hỏi mã PIN. Nếu bạn hủy, thẻ chỉ ghi `Cài đặt được bảo vệ bằng mã PIN. Nhập mã PIN để xem và thay đổi.` kèm nút `Mở khoá`; khung `Thiết bị này` và `Giọng đọc` vẫn dùng được.
 
 Biểu mẫu gồm các khung dưới đây và **một** nút `Lưu cài đặt` ở cuối. Ô nhập sai thì có chữ đỏ ngay dưới ô (ví dụ `Khối lượng từ 0,1 đến 100 kg`) và nút chưa bấm được
 cho đến khi bạn sửa xong. Khi còn thay đổi chưa lưu, cạnh nút hiện `Có thay đổi chưa lưu`; chuyển sang thẻ khác rồi quay lại không làm mất chữ bạn đã gõ. Chỉ những ô bạn đã sửa mới được gửi đi.
@@ -204,8 +215,9 @@ cho đến khi bạn sửa xong. Khi còn thay đổi chưa lưu, cạnh nút hi
   Khi chưa có thông tin cơ sở rang (máy mới, hoặc ngay sau khi đặt lại), chưa lưu được gì cho đến khi tên và tiền tố hợp lệ: `Nhập tên cơ sở rang`, `Tiền tố gồm 1 đến 8 ký tự A-Z hoặc 0-9`.
 - **`Máy rang`**: ô `Máy rang` chọn loại máy trong danh sách. Không thấy máy của bạn thì chọn `Không thấy máy của tôi` rồi gõ mã loại máy (xem dòng gợi ý dưới ô, dành cho kỹ thuật viên).
   Với máy thật có thêm ô `Cổng kết nối`: chọn cổng USB trong danh sách, hoặc `Nhập đường dẫn…` để gõ tay; không có cổng nào thì hiện `Không thấy cổng nối tiếp nào`. Máy mô phỏng không có cổng nên ô này ẩn.
-- **`Mặc định mỗi mẻ`**: năm số là `Khối lượng mỗi mẻ mặc định (kg)`, `Nhiệt độ Dry End (°C)`, `Cửa sổ tính RoR (giây)`, `Mức tăng nhận điểm TP (°C)` và `Số lần đọc liên tiếp nhận điểm TP`. Hai ô cuối có dòng giải thích ngay dưới ô.
+- **`Mặc định mỗi mẻ`**: sáu số là `Khối lượng mỗi mẻ mặc định (kg)`, `Nhiệt độ Dry End (°C)`, `Nhiệt độ nổ lần 1 thường gặp (°C)` (cho giọng đọc, để trống được), `Cửa sổ tính RoR (giây)`, `Mức tăng nhận điểm TP (°C)` và `Số lần đọc liên tiếp nhận điểm TP`. Hai ô cuối có dòng giải thích ngay dưới ô.
 - **`Email`**: xem ngay dưới.
+- **`Giọng đọc`**: tải về hoặc xoá giọng của từng ngôn ngữ trên máy Pi. Có tác dụng ngay, không cần bấm `Lưu cài đặt`, và không cần mã PIN của thẻ này.
 - **`Thiết bị này`** và **`Đặt lại`**: xem mục 9.
 
 **Khung `Email`.** Đánh dấu ô `Gửi email từ cơ sở rang này` thì các ô email mới hiện ra: `Máy chủ SMTP`, `Cổng SMTP`, `Kết nối bảo mật (SSL/TLS)`, `Tài khoản SMTP`, `Địa chỉ gửi (From)`, `Mật khẩu ứng dụng`, `Người nhận mặc định` và `Email quản lý` (mục 10). Không gửi email thì cứ để ô này không đánh dấu.
@@ -276,7 +288,7 @@ Từng bước:
 3. Gõ `RESET` vào ô `Gõ RESET để xác nhận` (không phân biệt chữ hoa thường). Nút `Đặt lại` chỉ bấm được khi từ gõ đúng. Muốn thôi thì bấm `Hủy` hoặc Esc.
 4. Bấm `Đặt lại`. Màn hình báo `Đã đặt lại cài đặt. Hãy cài đặt lại, bắt đầu từ tên cơ sở rang.` (kèm `roastd đang khởi động lại…` nếu máy rang hoặc một ngưỡng của mẻ phải đổi lại). Màn hình chuyển sang tiếng Việt, các mặc định mỗi mẻ hiện giá trị mặc định, còn phần cơ sở rang và email thì trống; dải `Chưa hoàn tất cài đặt, nên máy rang có thể chưa được ghi lại.` hiện trên mọi thẻ, và bạn điền lại cơ sở rang, bắt đầu từ tên.
 
-Cụ thể, đặt lại đưa về mặc định: ngôn ngữ mặc định của xưởng (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp) và cài đặt email kèm mật khẩu.
+Cụ thể, đặt lại đưa về mặc định: ngôn ngữ mặc định của xưởng (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp, không có nhiệt độ nổ lần 1) và cài đặt email kèm mật khẩu.
 Mọi mẻ rang, mẫu đo, tệp xuất, nhật ký, mẻ mẫu, tên người rang, mã PIN, kiểu hiển thị và ngôn ngữ của từng thiết bị đều giữ nguyên. Không có cách hoàn tác: các giá trị cũ không được sao lưu trước.
 Email đang chờ gửi sẽ báo thất bại (vì email không còn được cài).
 

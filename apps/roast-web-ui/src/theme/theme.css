@@ -203,6 +203,31 @@ button:disabled {
   font-size: 20px;
 }
 
+/* The spoken announcements: the same place and size in every state. */
+.voice-row + .voice-row {
+  margin-top: 8px;
+}
+.btn.voice-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  color: var(--text);
+}
+.btn.voice-btn.is-on {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--panel);
+}
+.btn.voice-btn.is-waiting {
+  border: 2px dashed var(--et);
+  color: var(--et);
+}
+
 /* Upright: a second row of its own, always there. */
 .top-menu {
   flex: 1 0 100%;
@@ -1812,6 +1837,9 @@ span.l-a::before {
   .top-menu {
     flex: none;
   }
+  .btn.voice-btn {
+    order: 1;
+  }
   .tab-body {
     grid-template-columns: minmax(0, 1fr) 250px;
     grid-template-rows: var(--phase-h) minmax(var(--chart-min), 1fr) var(--dock-h);
@@ -1909,7 +1937,11 @@ span.l-a::before {
     display: none;
   }
   .btn.top-abort {
-    width: 128px;
+    width: 104px;
+  }
+  .btn.top-abort.armed {
+    font-size: 14px;
+    line-height: 1.05;
   }
   .btn.menu-btn {
     display: flex;
@@ -1990,9 +2022,11 @@ span.l-a::before {
   .top-info {
     min-height: 44px;
   }
-  .btn.menu-btn {
+  .btn.menu-btn,
+  .btn.voice-btn {
     width: 44px;
     height: 44px;
+    min-height: 44px;
   }
   .btn.top-abort {
     height: 44px;
@@ -2102,7 +2136,7 @@ span.l-a::before {
     min-height: 100dvh;
     overflow: visible;
   }
-  .app:not(.on-roast) .btn:not(.menu-btn):not(.top-abort) {
+  .app:not(.on-roast) .btn:not(.menu-btn):not(.voice-btn):not(.top-abort) {
     height: auto;
     min-height: 46px;
   }

@@ -20,6 +20,8 @@ export type RoasteryInfo = { name: string; prefix: string; address?: string; con
 export type BatchSettings = {
   defaultWeightKg: number;
   dryEndC: number;
+  /** The bean temperature first crack usually comes at, for the spoken notice about a minute before it. Absent: no notice. */
+  firstCrackC?: number;
   rorWindowSec: number;
   tpRiseC: number;
   tpConsecutive: number;
@@ -41,7 +43,8 @@ export type SettingsPatch = {
   locale?: Locale;
   roastery?: Partial<RoasteryInfo>;
   machine?: Partial<{ profile: string; port: string }>;
-  batch?: Partial<BatchSettings>;
+  /** `firstCrackC: null` removes it. */
+  batch?: Partial<Omit<BatchSettings, 'firstCrackC'>> & { firstCrackC?: number | null };
   smtp?: Partial<SmtpSettings> | null;
   smtpPassword?: string;
 };
@@ -137,6 +140,8 @@ export interface Snapshot {
   email: { ready: boolean; defaultTo: string | null; queued: number };
   /** The channels the machine profile reads, BT and ET among them, so a client can show one that has no value. */
   channels: ChannelInfo[];
+  /** `batch.firstCrackC` of the settings; null: not set. */
+  firstCrackC: number | null;
   /** What went wrong while roastd started, in English. */
   warnings: string[];
 }
@@ -211,6 +216,7 @@ const settingsPatchSchema = z
       .object({
         defaultWeightKg: z.number().optional(),
         dryEndC: z.number().optional(),
+        firstCrackC: z.number().nullable().optional(),
         rorWindowSec: z.number().optional(),
         tpRiseC: z.number().optional(),
         tpConsecutive: z.number().optional(),

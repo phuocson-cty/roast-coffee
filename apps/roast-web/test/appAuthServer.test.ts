@@ -55,6 +55,8 @@ async function setup(appPin: string | null = PIN, maxClients?: number) {
     staticDir: dir,
     allowedHosts: [],
     pinFile: join(dir, 'pin.json'),
+    voicesDir: join(dir, 'voices'),
+    voicesUrl: 'http://127.0.0.1:9',
     maxClients,
     appPin: appPin ?? undefined,
   };

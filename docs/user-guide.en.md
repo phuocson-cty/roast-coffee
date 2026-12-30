@@ -73,6 +73,17 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 
 **8. Weigh.** After Drop, type the roasted weight in the field of the `Last batch` strip (section 5), or enter it later in the `Batches` tab (section 6). No box opens by itself at Drop.
 
+### The voice
+
+The sound button in the top bar (on a phone, beside ☰) says the main events of a roast aloud, in the language of the screen. It works only on the device where you press it, and is off until you do; each device remembers its own choice.
+
+- **The first time**, if the Pi has no voice for this language, the screen asks whether to download it and says how large it is. One download serves the whole roastery; the Pi needs Internet for it, but not while roasting.
+- **What it says:** Charge, the turning point (TP), drying done, first crack coming, FC, and Drop with the total minutes. A chime comes before each sentence, and each is said once per batch. TP is said late, because the software waits for the temperature to rise again before it confirms it.
+- **First crack coming** is an estimate from the temperature and its rate of rise, about a minute ahead. It is said only when `Usual first crack temperature (°C)` is filled in on the `Settings` tab. You still listen for the crack and press `FC`.
+- **A dashed button** means the voice is on but cannot be heard yet, usually after the page was reopened. Tap the screen once.
+
+With the screen locked or another app in front, the sound may stop: use a tablet that is plugged in, with auto-lock off and the roast page open. Events that were missed are not read out later. Turn the voice on at one device only, to avoid an echo.
+
 ## 4. The buttons and keys
 
 Along the bottom of the screen is **one row of six mark buttons, always in this order and in this place** (on a phone, two rows: `Charge` `TP` `Dry` / `FC` `SC` `Drop`). They never move and are never swapped for other buttons; only their state changes:
@@ -192,7 +203,7 @@ When the Pi refuses a press (for example `SC` before First Crack), a message say
 **First run.** On a new machine, or after a reset, every tab shows `Setup is not complete, so the roaster may not be logged.` Press `Open settings` and fill in at least the roastery name and the batch ID prefix, then the roaster and its port, then `Save`.
 
 This tab lets you view and change the settings. It **needs the PIN** (section 9): the first time
-you open the tab in a connection, the screen asks for the PIN. If you cancel, the tab only says `Settings are protected by the PIN. Enter the PIN to view and change them.` with an `Unlock` button; the `This device` section still works.
+you open the tab in a connection, the screen asks for the PIN. If you cancel, the tab only says `Settings are protected by the PIN. Enter the PIN to view and change them.` with an `Unlock` button; the `This device` and `Voice` sections still work.
 
 The form has the sections below and **one** `Save` button at the bottom. A wrong entry gets red text right under the field (for example `Weight must be 0.1 to 100 kg`) and `Save` stays
 disabled until you fix it. While changes are unsaved, `Unsaved changes` shows beside the button; switching to another tab and back keeps what you typed. Only the fields you changed are sent.
@@ -203,8 +214,9 @@ disabled until you fix it. While changes are unsaved, `Unsaved changes` shows be
   While no roastery is saved (a new machine, or right after a reset), nothing can be saved until the name and prefix are valid: `Enter the roastery name`, `Prefix: 1 to 8 characters, A-Z or 0-9`.
 - **`Roaster`**: the `Roaster` box picks the model from a list. If yours is not there, pick `My roaster is not listed` and type the model id (see the hint under the box, meant for the technician).
   A real roaster also has a `Port` box: pick the USB port from the list, or `Type a path…` to type it; with no port the screen says `No serial port found`. The simulator has no port, so the box is hidden.
-- **`Batch defaults`**: five numbers: `Default batch weight (kg)`, `Dry End temperature (°C)`, `RoR window (seconds)`, `Turning-point rise (°C)` and `Turning-point readings in a row`. The last two have a line of explanation under the box.
+- **`Batch defaults`**: six numbers: `Default batch weight (kg)`, `Dry End temperature (°C)`, `Usual first crack temperature (°C)` (for the voice, may be empty), `RoR window (seconds)`, `Turning-point rise (°C)` and `Turning-point readings in a row`. The last two have a line of explanation under the box.
 - **`E-mail`**: see just below.
+- **`Voice`**: downloads or removes the voice of each language on the Pi. It takes effect at once, without `Save`, and does not need this tab's PIN.
 - **`This device`** and **`Reset`**: see section 9.
 
 **The `E-mail` section.** Tick `Send e-mails from this roastery` and the e-mail fields appear: `SMTP server`, `SMTP port`, `Secure connection (SSL/TLS)`, `SMTP user`, `From address`, `App password`, `Default recipient` and `Manager e-mail` (section 10). Leave it unticked if you do not send e-mail.
@@ -275,7 +287,7 @@ Step by step:
 3. Type `RESET` in the box `Type RESET to confirm` (capitals or not). The `Reset setup` button in the box works only when the word is right. To back out, press `Cancel` or Esc.
 4. Press `Reset setup`. The screen says `Setup reset. Enter the roastery name to set up again.` (followed by `roastd is restarting…` when the roaster or a batch threshold had to change back). The screens switch to Vietnamese, the batch defaults show their default values, and the roastery and e-mail fields are empty; the banner `Setup is not complete, so the roaster may not be logged.` shows on every tab, and you fill the roastery in again, starting with its name.
 
-Precisely, a reset puts back the defaults for: the roastery language (Vietnamese), the roastery information (name, prefix, address, contact, logo; the logo file itself stays on the Pi), the roaster and its port (the simulator), the batch defaults (15 kg, Dry End 150 °C, RoR 30 seconds, turning point at a 1.0 °C rise held for 5 readings in a row) and the e-mail settings with the password.
+Precisely, a reset puts back the defaults for: the roastery language (Vietnamese), the roastery information (name, prefix, address, contact, logo; the logo file itself stays on the Pi), the roaster and its port (the simulator), the batch defaults (15 kg, Dry End 150 °C, RoR 30 seconds, turning point at a 1.0 °C rise held for 5 readings in a row, no first crack temperature) and the e-mail settings with the password.
 Every batch, sample, export, log, the reference curve, the operator names, the PIN and each device's look and language stay. There is no undo: the old values are not copied first. Emails still waiting to be sent will show as failed (email is no longer set up).
 
 ### The app PIN (optional)

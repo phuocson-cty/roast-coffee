@@ -18,6 +18,7 @@ describe('formFromSettings', () => {
       port: '/dev/ttyUSB0',
       defaultWeightKg: '15',
       dryEndC: '150',
+      firstCrackC: '',
       rorWindowSec: '30',
       tpRiseC: '1',
       tpConsecutive: '5',

@@ -158,3 +158,6 @@ The screen and the report emails are in English and Vietnamese. To add your lang
 Copyright (C) 2026 Phuoc Son Agricultural Products Company Limited. Licensed under the
 [GNU AGPL, version 3](LICENSE): you may use, change and share it, and if you share a changed version, or let others use one over
 a network, you must share its source under the same licence. It comes with no warranty.
+
+The optional voices of the spoken announcements were made with VieNeu-TTS (Vietnamese) and Kokoro-82M (English), both under
+Apache 2.0; authors and links are in [`tools/voices/README.md`](tools/voices/README.md).

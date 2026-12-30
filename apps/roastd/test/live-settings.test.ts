@@ -60,3 +60,15 @@ test('a reset is refused while roasting, and otherwise empties the roastery at o
   expect(settings.current.roastery).toBeUndefined();
   expect(settings.public().roastery).toBeNull();
 });
+
+test('the first crack temperature is in force at once and can be emptied again', () => {
+  const { settings, flag } = make();
+  expect(settings.current.batch.firstCrackC).toBeUndefined();
+  expect(value(settings.update({ batch: { firstCrackC: 195 } })).restartRequired).toBe(false);
+  expect(settings.current.batch.firstCrackC).toBe(195);
+  expect(settings.update({ batch: { firstCrackC: 20 } }).ok).toBe(false);
+  expect(value(settings.update({ batch: { firstCrackC: null } })).restartRequired).toBe(false);
+  expect(settings.current.batch.firstCrackC).toBeUndefined();
+  expect(settings.public().batch).not.toHaveProperty('firstCrackC');
+  expect(existsSync(flag)).toBe(false);
+});

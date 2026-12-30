@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { expect, test } from 'vitest';
 import { loadConfig } from '../src/config.js';
+import { VOICES_URL } from '../src/voicePacks.js';
 
 test('linux defaults listen on all interfaces, port 8080', () => {
   const cfg = loadConfig({}, 'linux');
@@ -25,6 +26,8 @@ test('environment variables override the defaults', () => {
     staticDir: '/srv/ui',
     allowedHosts: [],
     pinFile: '/var/lib/roast-web/pin.json',
+    voicesDir: '/var/lib/roast-web/voices',
+    voicesUrl: VOICES_URL,
   });
 });
 

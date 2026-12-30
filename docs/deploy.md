@@ -147,6 +147,8 @@ Open it from a phone, tablet or laptop on the same network: **http://raspberrypi
 | `ROAST_WEB_STATIC` | `apps/roast-web-ui/dist` of the release | The built browser app |
 | `ROAST_WEB_ALLOWED_HOSTS` | none | Extra host names the page may be opened by, comma-separated (for a router name or a DNS name of your own) |
 | `ROAST_WEB_PIN_FILE` | `/var/lib/roast-web/pin.json` (Linux), `<home>/.roast-web/pin.json` (elsewhere) | Where the Settings PIN hash is stored |
+| `ROAST_WEB_VOICES_DIR` | `voices` next to the PIN file | Where the downloaded voices are kept |
+| `ROAST_WEB_VOICES_URL` | this project's GitHub release `voices-1` | Where voices are downloaded from; set it to use a copy on your own network |
 | `ROAST_WEB_PIN` | none (no login) | The app PIN, 4 to 64 characters; see "The app PIN" below. Put it in `/etc/roast-web.env`, not in the unit |
 
 The live screen (WebSocket) and the downloads below only accept a page opened by an IP address, `localhost`, a `*.local` name, the Pi's own host name or a name in

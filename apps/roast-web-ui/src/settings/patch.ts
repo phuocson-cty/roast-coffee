@@ -1,8 +1,9 @@
 import { isLocale, type MessageKey } from '@roast/i18n';
-import { passwordNeededAgain, type BatchSettings, type PublicSettings, type RoasteryInfo, type SettingsPatch, type SmtpSettings } from '@roast/protocol/browser';
+import { passwordNeededAgain, type PublicSettings, type RoasteryInfo, type SettingsPatch, type SmtpSettings } from '@roast/protocol/browser';
 import {
   BATCH_FIELDS,
   FIELD_ORDER,
+  firstCrackOf,
   SIMULATOR,
   SIM_PORT,
   formFromSettings,
@@ -71,12 +72,16 @@ function machinePatch(original: PublicSettings, form: SettingsForm, base: Base):
   return out;
 }
 
-function batchPatch(original: PublicSettings, form: SettingsForm, base: Base): Partial<BatchSettings> {
-  const out: Partial<BatchSettings> = {};
+function batchPatch(original: PublicSettings, form: SettingsForm, base: Base): NonNullable<SettingsPatch['batch']> {
+  const out: NonNullable<SettingsPatch['batch']> = {};
   for (const { key, min, max, integer } of BATCH_FIELDS) {
     if (form[key] === base[key]) continue;
     const n = numberIn(form[key], min, max, integer);
     if (n !== null && n !== original.batch[key]) out[key] = n;
+  }
+  if (form.firstCrackC !== base.firstCrackC) {
+    const c = firstCrackOf(form.firstCrackC);
+    if (c !== undefined && c !== (original.batch.firstCrackC ?? null)) out.firstCrackC = c;
   }
   return out;
 }
