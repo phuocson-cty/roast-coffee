@@ -53,6 +53,11 @@ language. Run it if you changed the styles.
 
 The decimal separator follows the language by itself (a comma or a point). Typing a number accepts both.
 
+## The voice (optional)
+
+The spoken announcements need a recorded voice for each language. Without one everything else works, and the sound button says
+that there is no voice yet. To add one: `tools/voices/README.md`.
+
 ## Not supported yet
 
 - Right-to-left languages.

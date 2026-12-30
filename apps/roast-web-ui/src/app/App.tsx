@@ -6,10 +6,12 @@ import type { Command } from '@roast/protocol/browser';
 import { AppLockScreen } from '../components/AppLockScreen';
 import { OperatorDialog } from '../components/OperatorDialog';
 import { PinDialog } from '../components/PinDialog';
+import { VoiceDialog } from '../components/VoiceDialog';
 import { DeviceCard } from '../components/settings/DeviceCard';
 import { PromptDialog } from '../components/PromptDialog';
 import { ResetDialog } from '../components/settings/ResetDialog';
 import { SetupBanner } from '../components/settings/SetupBanner';
+import { VoiceCard } from '../components/settings/VoiceCard';
 import { Toast, useToast } from '../components/Toast';
 import { TopBar, type TabId } from '../components/TopBar';
 import { LongBatchBanner, WarningBanner } from '../components/WarningBanner';
@@ -26,6 +28,7 @@ import { useChangePin } from '../settings/useChangePin';
 import { useResetDialog } from '../settings/useResetDialog';
 import { useSettings } from '../settings/useSettings';
 import { applyTheme, loadTheme, THEMES, THEME_STORAGE_KEY, type ThemeName } from '../theme/tokens';
+import { useVoice } from '../voice/useVoice';
 import { gateSend } from './gateSend';
 import { noteCommand, quickSend } from './quickLog';
 import { restoreFocus } from './restoreFocus';
@@ -71,7 +74,8 @@ export function App() {
   // The note typed and not yet sent. Held here: it outlives the roast screen (a tab change, Details) and waits for the next batch.
   const [note, setNote] = useState('');
 
-  const { lock, view, send, notify, bridgeError, pin, getPin, bridgeOp } = useRoastWeb(operator === '' ? null : operator, language);
+  const { lock, view, send, notify, bridgeError, onServer, pin, getPin, bridgeOp } = useRoastWeb(operator === '' ? null : operator, language);
+  const voice = useVoice({ locale: view.locale, enabled: lock.step === 'open', onServer, notify });
 
   // ---- who is roasting: the dialog opens from the next-batch card and from Settings; nothing waits for a name ----
   const [recent, setRecent] = useState<string[]>(() => loadRecent(recentStorage()));
@@ -172,7 +176,7 @@ export function App() {
   const pinOpen = pinAsk !== null;
   const resetOpen = resetDialog.open;
   const changePinOpen = changePin.open && !pinOpen; // the gate dialog wins: only one PIN dialog is ever drawn
-  const modal = pinOpen || changePinOpen ? '.dialog.pin' : resetOpen ? '.dialog.reset' : picking ? '.dialog.operator' : null;
+  const modal = pinOpen || changePinOpen ? '.dialog.pin' : resetOpen ? '.dialog.reset' : picking ? '.dialog.operator' : voice.ask ? '.dialog.voice' : null;
   useEffect(() => {
     const root = appRef.current;
     if (modal === null || !root) return;
@@ -281,7 +285,7 @@ export function App() {
 
   const detailsOpen = summaryOpen && view.state === 'SUMMARY' && view.summary !== null;
   const { shown: toastShown, dismiss: dismissToast } = useToast(view.message);
-  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && tab === 'roast', mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
+  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && voice.ask === null && tab === 'roast', mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
   // A Charge or First Crack can take a form away while something is typed in it: say which batch lost it.
   const onDiscard = useCallback(
     (batch: string): void => notify(t(localeRef.current, 'web.edit.discarded', { id: shortBatchId(batch) }), 'error'),
@@ -315,6 +319,7 @@ export function App() {
 
   const detail = bridgeError ?? view.connectError;
   const device = (
+    <>
     <DeviceCard
       locale={locale}
       operator={operator}
@@ -327,6 +332,8 @@ export function App() {
       onLock={lockNow}
       onSignOut={signOut}
     />
+    <VoiceCard locale={locale} voice={voice} active={tab === 'settings'} />
+    </>
   );
   // The roast screen is one screen high (what does not fit above its mark bar scrolls in place); the other tabs and Details
   // scroll as a page.
@@ -334,11 +341,11 @@ export function App() {
   const toast = <Toast message={toastShown} locale={locale} onDismiss={dismissToast} />;
   // On the roast screen the toast lies on the chart, under what the operator opens there; with a dialog open it must be seen
   // above the dialog instead ("not connected" after a send), so it is drawn outside the chart.
-  const dialogOpen = (flow.mode === 'prompt' && flow.prompt !== null) || resetDialog.open || picking || changePinOpen || pinAsk !== null;
+  const dialogOpen = (flow.mode === 'prompt' && flow.prompt !== null) || resetDialog.open || picking || voice.ask !== null || changePinOpen || pinAsk !== null;
   const toastOnChart = onRoast && !dialogOpen;
   return (
     <div className={onRoast ? 'app on-roast' : 'app'} ref={appRef}>
-      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} onLocale={chooseLanguage} detailsOpen={detailsOpen} flow={flow} onRun={run} />
+      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} onLocale={chooseLanguage} detailsOpen={detailsOpen} voice={voice.status} onVoice={voice.press} flow={flow} onRun={run} />
       <div className="banners">
         {offline && (
           <div className="banner" role="alert">
@@ -376,6 +383,7 @@ export function App() {
       {resetDialog.open && (
         <ResetDialog locale={locale} busy={resetDialog.busy} error={resetDialog.error} onConfirm={() => void resetDialog.confirm()} onCancel={resetDialog.cancel} />
       )}
+      {voice.ask && !picking && !pinAsk && <VoiceDialog locale={locale} voice={voice.ask} busy={voice.busy !== null} onAnswer={voice.answer} />}
       {picking && <OperatorDialog locale={locale} recent={recent} current={operator} onSave={saveOperator} onCancel={closePicker} />}
       {changePinOpen && (
         <PinDialog

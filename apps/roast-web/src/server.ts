@@ -10,6 +10,8 @@ import { createExportHandler } from './exportRoutes.js';
 import { hostAllowed } from './hostCheck.js';
 import { PinStore } from './pin.js';
 import { createStaticHandler } from './static.js';
+import { VoiceStore } from './voicePacks.js';
+import { createVoiceHandler } from './voiceRoutes.js';
 
 /** A browser frame carries one small JSON command; roastd's own line limit is 64 KiB too. */
 const MAX_PAYLOAD_BYTES = 65536;
@@ -168,6 +170,11 @@ export async function startServer(
     allowedHosts: cfg.allowedHosts,
     isAuthed: app.enabled ? (req) => app.isAuthed(req.headers.cookie) : undefined,
   });
+  const voiceApi = createVoiceHandler(new VoiceStore({ dir: cfg.voicesDir, url: cfg.voicesUrl, ...(cfg.voicePacks && { packs: cfg.voicePacks }) }), {
+    allowedHosts: cfg.allowedHosts,
+    isAuthed: (req) => app.isAuthed(req.headers.cookie),
+    sameOrigin,
+  });
   const maxClients = cfg.maxClients ?? DEFAULT_MAX_CLIENTS;
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
   const unanswered = new WeakSet<object>(); // pinged, no pong yet
@@ -180,6 +187,7 @@ export async function startServer(
       return;
     }
     handleAppRoute(app, cfg.allowedHosts, req, res, path ?? '/')
+      .then((handled) => handled || voiceApi(req, res))
       .then((handled) => handled || exportApi(req, res))
       .then((handled) => (handled ? undefined : serveStatic(req, res)))
       .catch(() => {

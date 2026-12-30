@@ -6,7 +6,9 @@ import { closesEditPanel, EDIT_PANEL_ATTR } from '../app/useHotkeys';
 import { formatNumber } from '../numfmt';
 import { shortBatchId } from '../review/lastBatchLine';
 import { THEME_NAMES, type ThemeName } from '../theme/tokens';
+import type { VoiceStatus } from '../voice/voiceState';
 import { LanguageSelect } from './LanguageSelect';
+import { VoiceButton } from './VoiceButton';
 import { menuScreen, menuShown, pressClosesMenu } from './topMenu';
 
 export type TabId = 'roast' | 'batches' | 'settings';
@@ -25,16 +27,18 @@ export interface TopBarProps {
   onLocale(locale: Locale): void;
   /** The Details screen is open: it has these buttons itself. */
   detailsOpen?: boolean;
+  voice: VoiceStatus;
+  onVoice(): void;
   flow: FlowState;
   onRun(id: PillId): void;
 }
 
 /**
  * Link state, device status, recording and the batch line; while a batch runs on the Roast tab, Abort (two presses, as
- * armed by the flow); and the menu: the Roast tab's other buttons, the tabs, the language and the theme. On a phone the menu is behind
+ * armed by the flow); the sound button; and the menu: the Roast tab's other buttons, the tabs, the language and the theme. On a phone the menu is behind
  * ☰ (the CSS decides: it is the same buttons in every layout).
  */
-export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale, detailsOpen = false, flow, onRun }: TopBarProps) {
+export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale, detailsOpen = false, voice, onVoice, flow, onRun }: TopBarProps) {
   const { locale, connected, batch } = view;
   const live = connected && bridgeError === null;
   const recording = isRoasting(view.state);
@@ -116,6 +120,7 @@ export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale
           {armed && <small>{t(locale, 'web.confirm.again')}</small>}
         </button>
       )}
+      <VoiceButton locale={locale} status={voice} onPress={onVoice} />
       <button
         ref={menuBtn}
         type="button"

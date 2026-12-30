@@ -44,6 +44,15 @@ describe('only changed fields are sent', () => {
     expect(patchOf(configured(), { locale: 'en' })).toEqual({ locale: 'en' });
   });
 
+  test('the first crack temperature, set and emptied', () => {
+    expect(patchOf(configured(), { firstCrackC: '195,5' })).toEqual({ batch: { firstCrackC: 195.5 } });
+    const set = configured();
+    set.batch.firstCrackC = 195;
+    expect(patchOf(set, { firstCrackC: '' })).toEqual({ batch: { firstCrackC: null } });
+    expect(patchOf(set, { firstCrackC: '195,0' })).toEqual({});
+    expect(errorOf(set, { firstCrackC: '20' })).toEqual({ error: 'firstCrackC', key: 'web.set.firstCrackRange' });
+  });
+
   test('each batch threshold on its own', () => {
     expect(patchOf(configured(), { dryEndC: '160' })).toEqual({ batch: { dryEndC: 160 } });
     expect(patchOf(configured(), { rorWindowSec: '45' })).toEqual({ batch: { rorWindowSec: 45 } });

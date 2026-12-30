@@ -22,8 +22,8 @@ const fail = (code: ErrorCode, message: string, reason?: FailureReason): Result<
 
 /**
  * The one owner of the settings while roastd runs: what is in force, what config.yaml says, and which of the two a
- * change reaches at once. Language, roastery, default weight and mail apply at once. The roaster and the batch
- * thresholds apply after a restart, which this module asks for through a flag file.
+ * change reaches at once. Language, roastery, default weight, first crack temperature and mail apply at once. The roaster and the
+ * engine's thresholds apply after a restart, which this module asks for through a flag file.
  */
 export class LiveSettings {
   /** What config.yaml says, once a change made it differ from what is running. */
@@ -103,6 +103,8 @@ export class LiveSettings {
     this.saved = { ...next, paths: running.paths };
     running.locale = next.locale;
     running.batch.defaultWeightKg = next.batch.defaultWeightKg;
+    if (next.batch.firstCrackC === undefined) delete running.batch.firstCrackC;
+    else running.batch.firstCrackC = next.batch.firstCrackC;
     if (next.smtp) running.smtp = next.smtp;
     else delete running.smtp;
     let flagError: Error | null = null;

@@ -532,6 +532,7 @@ export class Roastd extends EventEmitter {
       email: this.mail.status(),
       // Field by field: a channel also holds its slave id and registers, which clients have no use for.
       channels: this.deps.profile.channels.map(({ name, label, chart }) => ({ name, label: label ?? name, chart })),
+      firstCrackC: config.batch.firstCrackC ?? null,
       warnings: [...(this.deps.warnings ?? [])],
     };
   }

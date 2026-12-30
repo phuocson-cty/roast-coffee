@@ -25,6 +25,7 @@ test('the limits roastd applies', () => {
   expect(BATCH_LIMITS).toEqual({
     defaultWeightKg: { min: 0.1, max: 100, integer: false },
     dryEndC: { min: 50, max: 300, integer: false },
+    firstCrackC: { min: 100, max: 300, integer: false },
     rorWindowSec: { min: 5, max: 120, integer: true },
     tpRiseC: { min: 0.1, max: 10, integer: false },
     tpConsecutive: { min: 1, max: 30, integer: true },
