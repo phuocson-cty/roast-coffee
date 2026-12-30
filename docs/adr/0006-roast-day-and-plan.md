@@ -13,3 +13,7 @@ which is wrong as soon as the coffee changes, and nobody has a free hand to type
 - **An aborted batch does not break the chain:** the next one still starts from the curve.
 - **One wrong reading proves nothing.** Beans in needs two falling readings, and no batch ends by itself in its first 4 minutes.
 - **roastd holds it**, not the browser: every screen shows the same plan, and a tablet that sleeps loses nothing.
+- **One review at the end, not one after each batch.** End day opens a page with every batch of the day. A Drop can be moved there
+  along the recorded curve; Charge cannot, because every other time counts from it.
+- **An unheard First Crack stays unknown.** It is left out of the day's average, and so is the first batch, roasted in a drum still heating.
+- **The day report is one mail** in the same queue as the batch reports (`outbox.day_batches`), written when it leaves.

@@ -168,3 +168,42 @@ test('one wrong reading at the start of a batch does not end it', () => {
   d.until(200);
   expect(d.batches().map(([, status]) => status)).toEqual(['roasting']);
 });
+
+test('the Drop of a finished batch moves along its curve, and nowhere else', () => {
+  const d = make();
+  d.run({ cmd: 'day', action: 'start' });
+  d.until(100 + 326 + 60);
+  const before = d.store.getBatch(id(1))!;
+  const t = Math.round(before.events.find((e) => e.type === 'DROP')!.t) - 5;
+  expect(d.run({ cmd: 'set_drop', batchId: id(1), t })).toMatchObject({ ok: true, value: { after: { kind: 'remarked', batchId: id(1) } } });
+  const after = d.store.getBatch(id(1))!;
+  expect(after.events.filter((e) => e.type === 'DROP')).toMatchObject([{ t, bt: 229, source: 'Son' }]);
+  expect(after.meta.endedAt).toBe(after.meta.chargeAt + t * 1000);
+  expect(after.summary!.totalSec).toBe(t);
+  expect(d.run({ cmd: 'set_drop', batchId: id(1), t: 5 })).toMatchObject({ ok: false, reason: 'mark_out_of_range' });
+  expect(d.run({ cmd: 'set_drop', batchId: id(1), t: 900 })).toMatchObject({ ok: false, reason: 'mark_out_of_range' });
+  expect(d.run({ cmd: 'set_drop', batchId: id(2), t: 20 })).toMatchObject({ ok: false, code: 'INVALID_STATE' });
+});
+
+test('a Drop moved on the last batch starts no batch from the readings after it', () => {
+  const d = make();
+  d.run({ cmd: 'day', action: 'start' });
+  d.until(100 + 317);
+  expect(d.run({ cmd: 'day', action: 'end' }).ok).toBe(true);
+  expect(d.run({ cmd: 'set_drop', batchId: id(1), t: 290 }).ok).toBe(true);
+  d.run({ cmd: 'day', action: 'start' });
+  d.until(100 + 324);
+  expect(d.batches()).toHaveLength(1);
+});
+
+test('once the day is ended no batch starts by itself, also after a bad last batch', () => {
+  for (const cmd of ['abort', 'drop'] as const) {
+    const d = make();
+    d.run({ cmd: 'day', action: 'start' });
+    d.until(100 + 250);
+    expect(d.run({ cmd }).ok).toBe(true);
+    expect(d.run({ cmd: 'day', action: 'end' }).ok).toBe(true);
+    d.until(100 + 326 + 60);
+    expect(d.batches()).toHaveLength(1);
+  }
+});

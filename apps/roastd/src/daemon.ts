@@ -421,6 +421,7 @@ export class Roastd extends EventEmitter {
       case 'start_batch':
       case 'mark':
       case 'set_mark':
+      case 'set_drop':
       case 'changeover':
       case 'gas_air':
       case 'note':
@@ -462,6 +463,9 @@ export class Roastd extends EventEmitter {
 
       case 'email':
         return this.mail.queue(cmd.batchId, cmd.to, cmd.locale);
+
+      case 'email_day':
+        return this.mail.queueDay(cmd.batchIds, cmd.to, cmd.locale);
 
       case 'test_email':
         return this.mail.test(cmd.to, cmd.locale);

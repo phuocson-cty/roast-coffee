@@ -560,3 +560,26 @@ test('the manager address is saved, checked and cleared through the settings', a
   expect(readFileSync(m.configFile, 'utf8')).not.toContain('managerTo');
   expect(readFileSync(m.configFile, 'utf8')).toContain(PASSWORD);
 });
+
+test('a day report is one mail about all its batches, written when it leaves', async () => {
+  const m = make();
+  const id = await droppedBatch(m);
+  okValue(await m.daemon.handle({ cmd: 'start_batch', lot: 'Honey <b>', weightKg: 10 }, 'Lan'));
+  await m.clock.advance(3000);
+  okValue(await m.daemon.handle({ cmd: 'abort' }, 'Lan'));
+  okValue(await m.daemon.handle({ cmd: 'set_roasted_weight', batchId: id, kg: 12 }, 'Lan'));
+  const second = id.replace(/01$/, '02');
+  okValue(await m.daemon.handle({ cmd: 'email_day', batchIds: [id, second], to: 'a@b.co', locale: 'vi' }, 'Lan'));
+  await waitFor(() => expect(m.sent).toHaveLength(1));
+  const mail = m.sent[0]!;
+  expect(mail.subject).toBe('Phước Sơn · Báo cáo ngày rang 07/12/2026');
+  for (const s of ['1 mẻ tốt, 1 mẻ hỏng', 'Cân ra: 12,0 kg', 'Hao hụt: 20,0%', 'Nổ lần 1: Không rõ', 'Mẻ hỏng']) expect(mail.text).toContain(s);
+  expect(mail.html).toContain('Honey &lt;b&gt;');
+  await waitFor(() => expect(m.pushes.at(-1)).toMatchObject({ status: 'sent', batchId: `${id}…02` }));
+});
+
+test('a day report needs batches that exist and one that was dropped', async () => {
+  const m = make();
+  const id = await droppedBatch(m);
+  expect(await m.daemon.handle({ cmd: 'email_day', batchIds: [id, 'PS-1'], to: 'a@b.co' }, 'Lan')).toMatchObject({ ok: false, code: 'NOT_FOUND' });
+});

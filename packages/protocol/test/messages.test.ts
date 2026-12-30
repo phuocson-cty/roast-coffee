@@ -129,7 +129,7 @@ test('isEmailAddress takes one address of at most 254 characters', () => {
 
 test('PIN_GATED_COMMANDS is exactly the settings and e-mail commands', () => {
   expect([...PIN_GATED_COMMANDS].sort()).toEqual(
-    ['email', 'get_settings', 'list_machines', 'reset_settings', 'test_email', 'update_settings'],
+    ['email', 'email_day', 'get_settings', 'list_machines', 'reset_settings', 'test_email', 'update_settings'],
   );
 });
 
@@ -197,6 +197,10 @@ test('the plan and the roast day: valid ones pass, a batch without a name or a w
   expect(ok({ ...add, count: 0 })).toBe(false);
   expect(ok({ cmd: 'plan', action: 'set', id: 'p1', left: 0 })).toBe(true);
   expect(ok({ cmd: 'plan', action: 'next' })).toBe(false);
+  expect(ok({ cmd: 'set_drop', batchId: 'PS-1', t: 1388 })).toBe(true);
+  expect(ok({ cmd: 'set_drop', batchId: 'PS-1', t: 0 })).toBe(false);
+  expect(ok({ cmd: 'email_day', batchIds: ['PS-1'], to: 'a@b.co' })).toBe(true);
+  expect(ok({ cmd: 'email_day', batchIds: [], to: 'a@b.co' })).toBe(false);
   expect(ok({ cmd: 'day', action: 'start' })).toBe(true);
   expect(ok({ cmd: 'day', action: 'pause' })).toBe(false);
 });

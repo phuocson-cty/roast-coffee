@@ -16,9 +16,12 @@ import { Toast, useToast } from '../components/Toast';
 import { TopBar, type TabId } from '../components/TopBar';
 import { LongBatchBanner, WarningBanner } from '../components/WarningBanner';
 import { useRoastWeb } from '../net/useRoastWeb';
+import { batchesOf, dayStart } from '../review/dayReview';
+import { useBatches } from '../review/useBatches';
 import { shortBatchId } from '../review/lastBatchLine';
 import { BatchesScreen } from '../screens/BatchesScreen';
 import { asksForDay, DayStartScreen } from '../screens/DayStartScreen';
+import { DayReviewScreen } from '../screens/DayReviewScreen';
 import { RoastScreen } from '../screens/RoastScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { SummaryScreen } from '../screens/SummaryScreen';
@@ -286,11 +289,15 @@ export function App() {
 
   // The start of the roast day comes first, unless this page was told that every batch is charged by hand.
   const [noDay, setNoDay] = useState(false);
-  const askDay = !noDay && !summaryOpen && asksForDay(view, Date.now());
+  // The day that has just ended is looked through before anything else (batches charged from then on).
+  const [reviewFrom, setReviewFrom] = useState<number | null>(null);
+  const reviewed = useBatches(gatedSend, view.connected && reviewFrom !== null, view.locale);
+  const reviewing = reviewFrom !== null && !isRoasting(view.state);
+  const askDay = !reviewing && !noDay && !summaryOpen && asksForDay(view, Date.now());
 
   const detailsOpen = summaryOpen && view.state === 'SUMMARY' && view.summary !== null;
   const { shown: toastShown, dismiss: dismissToast } = useToast(view.message);
-  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && voice.ask === null && tab === 'roast' && !askDay, mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
+  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && voice.ask === null && tab === 'roast' && !askDay && !reviewing, mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
   // A Charge or First Crack can take a form away while something is typed in it: say which batch lost it.
   const onDiscard = useCallback(
     (batch: string): void => notify(t(localeRef.current, 'web.edit.discarded', { id: shortBatchId(batch) }), 'error'),
@@ -312,7 +319,14 @@ export function App() {
     const cmd = noteCommand(text);
     return cmd === null ? Promise.resolve(false) : quick(cmd);
   };
-  const endDay = (): void => void quick({ cmd: 'day', action: 'end' });
+  const endDay = (): void => {
+    const from = dayStart(view.snapshot?.day?.at ?? null, Date.now());
+    void quick({ cmd: 'day', action: 'end' }).then((ended) => {
+      if (!ended) return;
+      setReviewFrom(from);
+      setTab('roast');
+    });
+  };
   const run = (id: Parameters<typeof flowApi.run>[0]): void => {
     if (offline) return notify(t(locale, 'flow.notConnected'), 'error');
     flowApi.run(id);
@@ -345,7 +359,7 @@ export function App() {
   );
   // The roast screen is one screen high (what does not fit above its mark bar scrolls in place); the other tabs and Details
   // scroll as a page.
-  const onRoast = tab === 'roast' && !detailsOpen && !askDay;
+  const onRoast = tab === 'roast' && !detailsOpen && !askDay && !reviewing;
   const toast = <Toast message={toastShown} locale={locale} onDismiss={dismissToast} />;
   // On the roast screen the toast lies on the chart, under what the operator opens there; with a dialog open it must be seen
   // above the dialog instead ("not connected" after a send), so it is drawn outside the chart.
@@ -368,7 +382,19 @@ export function App() {
           <SetupBanner locale={locale} onOpenSettings={tab === 'settings' ? null : () => setTab('settings')} />
         )}
       </div>
-      {tab === 'roast' && summaryOpen && view.state === 'SUMMARY' && view.summary !== null ? (
+      {tab === 'roast' && reviewing ? (
+        <DayReviewScreen
+          view={view}
+          batches={reviewed.items && batchesOf(reviewed.items, reviewFrom)}
+          tokens={THEMES[theme]}
+          send={gatedSend}
+          notify={notify}
+          onChanged={reviewed.reload}
+          backLabel={t(locale, 'web.review.back')}
+          onBack={() => void quick({ cmd: 'day', action: 'start' }).then((ok) => ok && setReviewFrom(null))}
+          onDone={() => setReviewFrom(null)}
+        />
+      ) : tab === 'roast' && summaryOpen && view.state === 'SUMMARY' && view.summary !== null ? (
         <SummaryScreen view={view} summary={view.summary} tokens={THEMES[theme]} offline={offline} onRun={run} send={gatedSend} onBack={closeSummary} />
       ) : tab === 'roast' && askDay ? (
         <DayStartScreen view={view} offline={offline} operator={operator} onAskOperator={openPicker} send={gatedSend} onError={onError} onSkip={() => setNoDay(true)} />

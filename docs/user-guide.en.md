@@ -58,6 +58,16 @@ While roasting, the row **`What is next?`** is above the mark buttons. The coffe
 
 When you finish, press `End day` at the top twice. It shows when no batch is roasting, or when the beans of the last batch are out; that batch is then dropped at the moment they left. If you forget, the day ends by itself after 3 hours without a roast.
 
+Then the **`Roast day`** page shows every batch of the day, to check once:
+
+- The top line has the good batches, the kg and what is missing (`To check:`).
+- Tap `FC` or `Beans out` of a batch to move that moment along its chart, then `Save`. If you did not hear the crack, leave it `Not known`: that batch stays out of the average first crack temperature. So does the first batch of the day, because the drum is still heating.
+- Type the `Kg out` of each batch. Leave it empty if it is not weighed yet, and fill it in later.
+- `Save, do not send` closes the page; every correction was saved when you made it. `Save and send the day report` sends one email about the whole day to the address beside it (email must be set up, and it asks for the PIN).
+- `Back to roasting` opens the day again.
+
+To see an earlier day, press `Whole day` on the line of that day in the `Batches` tab.
+
 ## 3. One batch from start to finish
 
 **1. Prepare the next batch.** Before Charge (and right after every Drop), the area above the mark buttons is the next batch. Its values come from the previous batch, so a repeat batch needs no typing:
@@ -94,7 +104,7 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 To correct a mark later in the roast, tap a mark button with the pencil ✎: the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
 
 The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
-A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed, except between two batches in a row (step 7). After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
+A mark the software made by itself can be moved but not removed while roasting. The time of `Charge` cannot be changed, except between two batches in a row (step 7). The time of `Drop` can be changed after the roast, in the `Beans out` column of the `Roast day` page (section 2). After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
 (under 0.4 seconds) is ignored. `Bad batch` (at the top) works the same way; it marks the batch as aborted.

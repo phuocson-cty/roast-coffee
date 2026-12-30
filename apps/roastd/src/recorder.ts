@@ -4,6 +4,7 @@ import {
   changePlanItem,
   computeRor,
   curveAt,
+  dropLimits,
   detectBeansIn,
   detectBeansOut,
   editMark,
@@ -86,7 +87,7 @@ const fromRing = (s: LiveSample, chargeAt: number): Sample => ({ t: elapsedSecon
 /** The commands that change what is recorded. */
 export type RecordCommand = Extract<
   Command,
-  { cmd: 'start_batch' | 'mark' | 'set_mark' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' | 'changeover' | 'plan' | 'day' }
+  { cmd: 'start_batch' | 'mark' | 'set_mark' | 'set_drop' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' | 'changeover' | 'plan' | 'day' }
 >;
 
 /** What a recorded command changed. Everything is already in the store; the caller tells the outside world. */
@@ -265,6 +266,9 @@ export class Recorder {
     return ok({ reply: null, pushState: false, pushSnapshot: true });
   }
 
+  /** When someone ended the roast day. */
+  private closedAt = 0;
+
   private changeDay(action: 'start' | 'end', source: string, now: number): Result<Applied> {
     let done: Applied = { reply: null, pushState: false, pushSnapshot: true };
     if (action === 'end' && this.roasting) {
@@ -276,6 +280,7 @@ export class Recorder {
     const day = action === 'start' ? (this.day(now) ?? { at: now, operator: source }) : null;
     this.deps.store.setSetting(DAY, day);
     this.started = day;
+    this.closedAt = action === 'end' ? now : 0;
     this.idleOut = null;
     return ok(done);
   }
@@ -363,6 +368,7 @@ export class Recorder {
     const last = this.engine.batch;
     if (!last || last.endedAt === null) return day && Math.max(day.at, this.endedBefore);
     if (day) return Math.max(day.at, last.endedAt);
+    if (last.endedAt <= this.closedAt) return null; // the day was ended after it: nobody is roasting
     return now - last.endedAt <= (last.status === 'dropped' ? NEXT_BEANS_MS : NEXT_AFTER_ABORT_MS) ? last.endedAt : null;
   }
 
@@ -627,6 +633,9 @@ export class Recorder {
       case 'set_mark':
         return this.setMark(cmd, source, now);
 
+      case 'set_drop':
+        return this.setDrop(cmd, source, now);
+
       case 'gas_air':
       case 'note': {
         const cp = this.engine.checkpoint();
@@ -776,6 +785,31 @@ export class Recorder {
       pushSnapshot: true,
       ...(dropped && { after: { kind: 'remarked', batchId: cmd.batchId } }),
     });
+  }
+
+  /** Moves the Drop of a finished batch: it was pressed late, or roastd saw the wrong moment. */
+  private setDrop(cmd: Extract<RecordCommand, { cmd: 'set_drop' }>, source: string, now: number): Result<Applied> {
+    const { store } = this.deps;
+    const b = store.getBatch(cmd.batchId);
+    if (!b) return fail('NOT_FOUND', `no batch ${cmd.batchId}`);
+    const old = b.events.find((e) => e.type === 'DROP');
+    if (b.meta.status !== 'dropped' || !old) return fail('INVALID_STATE', 'only a dropped batch has a Drop to move');
+    if (cmd.t === old.t) return ok({ reply: null, pushState: false, pushSnapshot: false });
+    const { lo, hi } = dropLimits(b);
+    if (cmd.t < lo || cmd.t > hi) return { ok: false, code: 'BAD_REQUEST', message: `the Drop must lie from ${lo} to ${hi} s`, reason: 'mark_out_of_range' };
+    const drop: RoastEvent = { type: 'DROP', t: cmd.t, ...curveAt(b.samples, cmd.t), source };
+    const events = b.events.map((e) => (e === old ? drop : e));
+    const inEngine = this.engine.batch?.id === cmd.batchId;
+    const cp = this.engine.checkpoint();
+    const failed = this.persist(cmd.cmd, cp, () => {
+      store.replaceEvent(cmd.batchId, drop);
+      store.updateBatch(cmd.batchId, { endedAt: b.meta.chargeAt + cmd.t * 1000, summary: summarize(b.meta, events) });
+      store.insertEdit({ batchId: cmd.batchId, field: 'DROP', oldValue: String(old.t), newValue: String(cmd.t), editedBy: source, at: now });
+      // The wait for the next beans counts from the end the engine knows; a corrected time must not make old readings new again.
+      if (inEngine) this.engine.restore({ ...b.meta, endedAt: this.engine.batch!.endedAt }, b.samples, events);
+    });
+    if (failed) return failed;
+    return ok({ reply: null, pushState: inEngine, pushSnapshot: true, after: { kind: 'remarked', batchId: cmd.batchId } });
   }
 
   /**

@@ -1375,6 +1375,136 @@ button:disabled {
   padding: 0 28px;
   font-size: 20px;
 }
+/* ---- the whole roast day ---- */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.review-head,
+.review-sum,
+.review-go,
+.review-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.review-head h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+}
+.review > .card {
+  padding: 10px 14px;
+}
+.review-sum strong {
+  font-size: 24px;
+}
+.review-check {
+  margin-left: auto;
+}
+.review-row {
+  display: grid;
+  grid-template-columns: 36px minmax(120px, 1fr) 60px 60px 150px 92px 92px 70px;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 60px;
+}
+.review-row .btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 6px;
+}
+.review-cols {
+  min-height: 32px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.review-batch {
+  border-top: 1px solid var(--line);
+}
+.review-name {
+  overflow-wrap: anywhere;
+}
+.review-first {
+  display: block;
+}
+.review-bad {
+  grid-column: 4 / -1;
+  color: var(--et);
+}
+.review-row .review-unknown {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--panel));
+}
+.review-kg {
+  width: 100%;
+  height: 46px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+.review-kg[aria-invalid='true'] {
+  border-color: var(--et);
+}
+.review-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 2px solid var(--acc);
+}
+.review-edit > .chartbox {
+  height: 260px;
+}
+.review-edit input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.review-edit .btn {
+  min-height: 48px;
+}
+.review > .review-go {
+  border: 2px solid var(--acc);
+}
+.review-go p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 15px;
+}
+.review-go input {
+  flex: 0 1 230px;
+  min-width: 0;
+  height: 56px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+.review-go .btn {
+  min-height: 56px;
+  padding: 0 18px;
+}
+.dstrip-open {
+  flex: none;
+  height: 40px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.dstrip-note + .dstrip-open {
+  margin-left: 0;
+}
 .swap-fact {
   display: flex;
   flex-direction: column;
@@ -2031,8 +2161,8 @@ span.l-a::before {
 }
 .dstrip {
   display: grid;
-  grid-template-rows: 20px minmax(0, 1fr);
-  height: 106px;
+  grid-template-rows: 40px minmax(0, 1fr);
+  height: 126px;
   padding: 5px 8px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--acc);
@@ -2463,6 +2593,12 @@ span.l-a::before {
   .plan-row.adding > .plan-picks {
     flex: 1 0 70%;
   }
+  .review-go p {
+    flex: 1 0 100%;
+  }
+  .review-go input {
+    flex: 1 1 0;
+  }
   .plan-row.adding > .plan-actions {
     margin-left: auto;
   }
@@ -2504,6 +2640,30 @@ span.l-a::before {
   }
   .daystart-plan li {
     gap: 8px;
+  }
+  .review-cols {
+    display: none;
+  }
+  /* Two lines for a batch: what it is and when, then what can be corrected. */
+  .review-row {
+    grid-template-columns: 24px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    padding: 8px 0;
+  }
+  .review-row > :nth-child(5) {
+    grid-column: 1 / 3;
+  }
+  .review-row > :nth-child(8) {
+    display: none;
+  }
+  .review-row .review-bad {
+    grid-column: auto;
+  }
+  .review-check {
+    margin-left: 0;
+  }
+  .review-go > *,
+  .review-go input {
+    flex: 1 1 100%;
   }
   .daystart-go p {
     flex: 1 0 100%;

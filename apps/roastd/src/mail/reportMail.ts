@@ -8,6 +8,7 @@ import type { Clock } from '../clock.js';
 import type { Config } from '../config.js';
 import type { OutboxRow, Store } from '../store.js';
 import { mailChartSvg } from './chart.js';
+import { composeDay } from './composeDay.js';
 import { composeReport, composeTest, redact, type MailMessage } from './compose.js';
 import { loadLogo } from './logo.js';
 import { Outbox, RateLimitError } from './outbox.js';
@@ -111,6 +112,15 @@ export class ReportMail {
     this.queueForManager(batchId);
   }
 
+  /** Queues one mail about the batches of a day. It is written when it leaves, so a weight saved meanwhile is in it. */
+  queueDay(batchIds: string[], to: string, locale?: Locale): Result<{ outboxId: number }> {
+    if (!this.ready()) return notSetUp();
+    const found = batchIds.map((id) => this.deps.store.getBatchMeta(id));
+    if (found.some((b) => b === null)) return fail('NOT_FOUND', 'a batch of the day is gone');
+    if (!found.some((b) => b?.status === 'dropped')) return fail('INVALID_STATE', 'no batch of the day was dropped');
+    return this.enqueue(batchIds.at(-1)!, to, locale, batchIds);
+  }
+
   /** Queues a person's own send of a dropped batch. The send runs in the background; pushes report it. */
   queue(batchId: string, to: string, locale?: Locale): Result<{ outboxId: number }> {
     const { store } = this.deps;
@@ -118,9 +128,14 @@ export class ReportMail {
     const b = store.getBatch(batchId);
     if (!b) return fail('NOT_FOUND', `no batch ${batchId}`);
     if (b.meta.status !== 'dropped') return fail('INVALID_STATE', `batch ${batchId} is ${b.meta.status}: only a dropped batch is emailed`);
+    return this.enqueue(batchId, to, locale);
+  }
+
+  private enqueue(batchId: string, to: string, locale?: Locale, dayBatches?: string[]): Result<{ outboxId: number }> {
+    const { store } = this.deps;
     let outboxId: number;
     try {
-      outboxId = this.outbox.enqueue(batchId, to, locale);
+      outboxId = this.outbox.enqueue(batchId, to, locale, dayBatches);
     } catch (err) {
       if (err instanceof RateLimitError) return fail('BAD_REQUEST', 'too many emails in the last hour', 'email_rate_limit');
       throw err;
@@ -216,11 +231,27 @@ export class ReportMail {
     return (this.deps.send ?? smtpTransport(smtp))(m);
   }
 
+  private buildDay(row: OutboxRow, ids: string[]): MailMessage {
+    const { store, configDir } = this.deps;
+    const live = this.deps.settings();
+    if (!live.smtp) throw new Error('email is not set up');
+    return composeDay({
+      batches: ids.flatMap((id) => store.getBatchMeta(id) ?? []),
+      roastery: live.roastery,
+      locale: isLocale(row.locale) ? row.locale : live.locale,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      from: live.smtp.from,
+      to: row.to,
+      logo: configDir !== null ? loadLogo(live.roastery?.logo, configDir) : null,
+    });
+  }
+
   /** The report for a queued row. The files in logsDir when they are there; otherwise rebuilt in memory from the database. */
   private async build(row: OutboxRow): Promise<MailMessage> {
     const { store, configDir, log } = this.deps;
     await this.deps.exportsDone(); // the Drop's own files first, so a fresh drop is not rendered twice
     const live = this.deps.settings();
+    if (row.dayBatches) return this.buildDay(row, row.dayBatches);
     const b = store.getBatch(row.batchId);
     if (!b) throw new Error(`no batch ${row.batchId}`);
     if (!live.smtp) throw new Error('email is not set up');

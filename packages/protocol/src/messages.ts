@@ -94,6 +94,8 @@ export type Command =
   | { cmd: 'update_batch'; batchId: string; lot?: string; species?: Species | null; weightKg?: number }
   /** Moves or adds a mark at `t` seconds after Charge, or takes it away (`t` null). A running batch or a dropped one. The temperature comes from the curve. */
   | { cmd: 'set_mark'; batchId: string; event: MarkType; t: number | null }
+  /** Moves the Drop of a finished batch along its recorded curve. */
+  | { cmd: 'set_drop'; batchId: string; t: number }
   /** Answers what roastd did by itself between two batches (`Snapshot.changeover`): right; not so; or these times instead. */
   | { cmd: 'changeover'; action: 'confirm' | 'reject' }
   | { cmd: 'changeover'; action: 'adjust'; dropT: number; chargeT: number }
@@ -112,6 +114,8 @@ export type Command =
   | { cmd: 'reset_settings' }
   // `locale`: the language of the mail; without it, the roastery's.
   | { cmd: 'email'; batchId: string; to: string; locale?: Locale }
+  /** One mail about several batches: the report of a roast day. */
+  | { cmd: 'email_day'; batchIds: string[]; to: string; locale?: Locale }
   | { cmd: 'test_email'; to: string; locale?: Locale };
 
 /**
@@ -120,6 +124,7 @@ export type Command =
  */
 export const PIN_GATED_COMMANDS: ReadonlySet<Command['cmd']> = new Set<Command['cmd']>([
   'email',
+  'email_day',
   'test_email',
   'get_settings',
   'list_machines',
@@ -306,6 +311,7 @@ const commandSchema = z.discriminatedUnion('cmd', [
       weightKg: kg.optional(),
     })
     .refine((c) => c.lot !== undefined || c.species !== undefined || c.weightKg !== undefined, 'nothing to change: give lot, species or weightKg'),
+  z.object({ cmd: z.literal('set_drop'), batchId, t: z.number().positive() }),
   z.object({ cmd: z.literal('set_mark'), batchId, event: z.enum(['TP', 'DRY_END', 'FC', 'SC']), t: z.number().positive().nullable() }),
   z.discriminatedUnion('action', [
     z.object({ cmd: z.literal('changeover'), action: z.enum(['confirm', 'reject']) }),
@@ -333,6 +339,7 @@ const commandSchema = z.discriminatedUnion('cmd', [
   z.object({ cmd: z.literal('update_settings'), patch: settingsPatchSchema }),
   z.object({ cmd: z.literal('reset_settings') }).strict(),
   z.object({ cmd: z.literal('email'), batchId, to: emailTo, locale: mailLocale }),
+  z.object({ cmd: z.literal('email_day'), batchIds: z.array(batchId).min(1).max(99), to: emailTo, locale: mailLocale }),
   z.object({ cmd: z.literal('test_email'), to: emailTo, locale: mailLocale }),
 ]);
 

@@ -59,6 +59,16 @@ Khi đang rang, hàng **`Mẻ sau là gì?`** nằm phía trên hàng nút. Lo�
 
 Xong việc thì bấm `Kết thúc ngày` ở trên cùng hai lần. Nút này hiện khi không có mẻ nào đang rang, hoặc khi hạt của mẻ cuối đã ra; khi đó mẻ cuối được Xả đúng lúc hạt ra. Quên bấm thì ngày tự kết thúc sau 3 giờ không rang.
 
+Sau đó trang **`Ngày rang`** hiện mọi mẻ trong ngày để xem lại một lần:
+
+- Dòng trên cùng ghi số mẻ tốt, số kg và những gì còn thiếu (`Cần xem:`).
+- Chạm vào `FC` hoặc `Hạt ra` của một mẻ để dời thời điểm trên biểu đồ của mẻ đó, rồi bấm `Lưu`. Không nghe được tiếng nổ thì để `Không rõ`: mẻ đó không tính vào nhiệt độ nổ trung bình. Mẻ đầu ngày cũng không tính, vì trống rang còn đang nóng dần.
+- Gõ `Kg ra` cho từng mẻ. Chưa cân thì để trống và điền sau.
+- `Lưu, chưa gửi` đóng trang; mọi chỗ đã sửa đều được lưu ngay lúc sửa. `Lưu và gửi báo cáo ngày` gửi một email cho cả ngày tới địa chỉ trong ô bên cạnh (cần cài email trước, và hỏi mã PIN).
+- `Quay lại rang` mở lại ngày rang.
+
+Muốn xem lại một ngày cũ thì vào thẻ `Mẻ rang` và bấm `Xem cả ngày` ở dòng của ngày đó.
+
 ## 3. Một mẻ từ đầu đến cuối
 
 **1. Chuẩn bị mẻ tiếp theo.** Trước khi Nạp (và ngay sau mỗi lần Xả), phần phía trên hàng nút là mẻ tiếp theo. Các giá trị lấy từ mẻ trước, nên một mẻ lặp lại thì không phải gõ gì:
@@ -95,7 +105,7 @@ Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút mốc có hình cây bút ✎ để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
 
 Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
-Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được, trừ khi hai mẻ rang liên tục (bước 7). Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
+Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` không sửa giờ được, trừ khi hai mẻ rang liên tục (bước 7). Giờ `Xả` sửa được sau khi rang, ở cột `Hạt ra` của trang `Ngày rang` (mục 2). Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
 
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
 qua. `Mẻ này hỏng` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
