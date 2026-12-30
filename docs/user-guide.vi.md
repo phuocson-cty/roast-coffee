@@ -29,7 +29,7 @@ Trên cùng có ba thẻ: `Rang`, `Mẻ rang` và `Cài đặt`. Bên cạnh là
 Thẻ `Rang` nằm gọn trong một màn hình. Trên điện thoại nhỏ, điện thoại xoay ngang, hoặc khi đang hiện cảnh báo, phần phía trên hàng nút đánh dấu có thể phải cuộn; hàng nút đánh dấu luôn hiện đủ ở dưới cùng. Máy tính bảng xoay ngang (và máy tính) thì số liệu và phần nhập nằm ở cột bên phải; xoay dọc hay
 dùng điện thoại thì xếp từ trên xuống. Xoay máy giữa mẻ không mất gì, kể cả chữ đang gõ dở.
 
-- **Dòng trên cùng:** chấm xanh là đang kết nối (chỉ khi có trục trặc mới hiện chữ, ví dụ `Đang kết nối lại…` hoặc `Máy rang không có tín hiệu`). Đang rang thì có chấm đỏ `Đang ghi`, rồi số mẻ, nguyên liệu, khối lượng và tên người rang (ví dụ `#05 · Cầu Đất · 15,0 kg · Lan`), và nút `Hủy mẻ`. Không rang thì ghi `Sẵn sàng · mẻ tiếp theo`.
+- **Dòng trên cùng:** chấm xanh là đang kết nối (chỉ khi có trục trặc mới hiện chữ, ví dụ `Đang kết nối lại…` hoặc `Máy rang không có tín hiệu`). Đang rang thì có chấm đỏ `Đang ghi`, rồi số mẻ, nguyên liệu, khối lượng và tên người rang (ví dụ `#05 · Cầu Đất · 15,0 kg · Lan`), và nút `Mẻ này hỏng`. Không rang thì ghi `Sẵn sàng · mẻ tiếp theo`.
   Các nút `Tải mẻ mẫu`, `Mẻ trước` (và sau khi Xả: `Gửi email`, `Đặt mẻ mẫu`) cũng ở trên cùng; trên điện thoại chúng nằm trong ☰.
 - **Các con số:** `BT`, `Thời gian` và `RoR BT` cỡ lớn, dưới đó là một dòng nhỏ `ET`, các kênh phụ mà máy rang báo (ví dụ `CT`) và `DTR` (tỉ lệ thời gian phát triển). Không có số đo thì hiện `—`, không bao giờ hiện 0.
 - **Thanh giai đoạn:** thời gian và tỉ lệ của từng giai đoạn. Chưa rang thì chỗ này để trống. Sau khi Xả, chỗ này thành dải `Mẻ vừa xong` (mục 5).
@@ -42,6 +42,22 @@ dùng điện thoại thì xếp từ trên xuống. Xoay máy giữa mẻ khôn
 - **Hàng nút đánh dấu** ở dưới cùng (mục 4): sáu nút luôn ở cùng chỗ (điện thoại xếp hai hàng, mỗi hàng ba nút), nút tô màu là bước thường làm tiếp theo.
 
 Trong một mẻ, đường RoR, ô `RoR BT` và đường dự báo chỉ hiện sau TP, vì trước đó nhiệt độ còn đang hạ.
+
+### Ngày rang
+
+Chưa rang gì thì thẻ `Rang` mở ra trang bắt đầu ngày. Mỗi ngày chỉ nhập một lần, không phải nhập lại cho từng mẻ:
+
+- **`Hôm nay rang gì?`** Chạm một loại trong `Đã rang gần đây`, hoặc `+ Loại mới` để gõ tên. Dùng − và + để chỉnh số kg mỗi mẻ và số mẻ; × bỏ loại đó khỏi danh sách.
+- **`Bắt đầu ngày`:** từ lúc này, hạt vào máy là mẻ tự bắt đầu, kể cả mẻ đầu tiên; không phải bấm `Nạp`. Danh sách trống vẫn bắt đầu được, rồi sửa tên từng mẻ sau trong thẻ `Mẻ rang`.
+- **`Bấm Nạp từng mẻ`:** bỏ qua trang này và làm như mục 3.
+
+Khi đang rang, hàng **`Mẻ sau là gì?`** nằm phía trên hàng nút. Loại đang tô màu là mẻ kế tiếp; chạm loại khác để đổi. Mẻ đang ở trong trống không bị ảnh hưởng.
+
+- **Có đơn đột xuất:** bấm `+ Thêm mẻ`, chọn loại, chỉnh số kg nếu cần, rồi `Rang mẻ sau` hoặc `Thêm vào cuối`.
+- **Mẻ hỏng:** bấm `Mẻ này hỏng` hai lần. Loại đó trở lại danh sách, và mẻ kế tiếp vẫn tự bắt đầu khi hạt vào.
+- **Hết danh sách:** mẻ sau ghi như mẻ trước.
+
+Xong việc thì bấm `Kết thúc ngày` ở trên cùng hai lần. Nút này hiện khi không có mẻ nào đang rang, hoặc khi hạt của mẻ cuối đã ra; khi đó mẻ cuối được Xả đúng lúc hạt ra. Quên bấm thì ngày tự kết thúc sau 3 giờ không rang.
 
 ## 3. Một mẻ từ đầu đến cuối
 
@@ -82,16 +98,16 @@ Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ t
 Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được, trừ khi hai mẻ rang liên tục (bước 7). Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
 
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
-qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
+qua. `Mẻ này hỏng` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
 
 **Rang liên tục, không kịp bấm.** Phần mềm nhận ra lúc hạt ra và lúc hạt mẻ sau vào nhờ đường cong nhiệt độ:
 
 - Khi BT ngừng tăng rồi giảm (sau mốc `Khô`), màn hình báo `Hạt đã ra lúc` kèm thời điểm, và nút `Xả` cũng hiện thời điểm đó: bấm `Xả` trễ thì vẫn ghi đúng. Nếu hạt còn trong trống, bấm `Chưa ra`.
-- Khi hạt mẻ sau vào, mẻ trước tự kết thúc và mẻ sau tự bắt đầu, giữ nguyên tên và số kg. Cả hai thời điểm lấy từ đường cong.
+- Khi hạt mẻ sau vào, mẻ trước tự kết thúc và mẻ sau tự bắt đầu, lấy tên và số kg của mẻ sau trong danh sách (mục 2), hoặc của mẻ trước nếu không có danh sách. Cả hai thời điểm lấy từ đường cong.
 - Khi rảnh tay, bấm `Đúng`, hoặc `Sửa` để chỉnh từng thời điểm theo giây. `Chưa xả, vẫn là mẻ 1` (bấm hai lần) ghép hai mẻ lại thành một. Không bấm gì thì các thời điểm được giữ nguyên.
-- Trong 2 phút đầu của mẻ tự bắt đầu, nút `Xả` và `Hủy mẻ` không có tác dụng, vì lần bấm đó thường là dành cho mẻ trước.
+- Trong 2 phút đầu của mẻ tự bắt đầu, nút `Xả` và `Mẻ này hỏng` không có tác dụng, vì lần bấm đó thường là dành cho mẻ trước.
 
-Mẻ đầu tiên, và mẻ sau khi nghỉ hơn 10 phút, vẫn phải bấm `Nạp`. Ghi `autoChangeover: false` trong `config.yaml` để tắt.
+Nếu chưa bấm `Bắt đầu ngày` thì mẻ đầu tiên, và mẻ sau khi nghỉ hơn 10 phút, vẫn phải bấm `Nạp`. Ghi `autoChangeover: false` trong `config.yaml` để tắt.
 
 **8. Cân.** Sau khi Xả, gõ khối lượng sau rang vào ô trong dải `Mẻ vừa xong` (mục 5), hoặc nhập sau ở thẻ `Mẻ rang` (mục 6). Không có ô nào tự mở ra khi Xả.
 
@@ -133,25 +149,25 @@ Nút nào bấm được lúc nào:
 | Đã có TP hoặc Khô, chưa First Crack | `FC`, `Xả`, và `TP` hoặc `Khô` nếu chưa đánh dấu | `FC` |
 | Sau First Crack | `SC` (nếu chưa), `Xả` | `Xả` |
 
-Các nút còn lại nằm **trên cùng** (trên điện thoại nằm trong ☰, trừ `Hủy mẻ`), đổi theo lúc rang:
+Các nút còn lại nằm **trên cùng** (trên điện thoại nằm trong ☰, trừ `Mẻ này hỏng`), đổi theo lúc rang:
 
 | Lúc nào | Các nút trên cùng |
 |---|---|
-| Chưa có mẻ | `Tải mẻ mẫu`, `Mẻ trước` |
-| Đang rang | `Hủy mẻ` |
+| Chưa có mẻ | `Tải mẻ mẫu`, `Mẻ trước`, và `Kết thúc ngày` khi ngày rang đang chạy |
+| Đang rang | `Mẻ này hỏng` |
 | Sau khi Xả | `Gửi email` (chỉ khi đã cài email, và khi đó đứng đầu), `Đặt mẻ mẫu`, `Mẻ trước` |
 
-`Hủy mẻ` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` trên biểu đồ (mục 3).
+`Mẻ này hỏng` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` trên biểu đồ (mục 3).
 Enter chỉ bấm nút đánh dấu đang tô màu, không bao giờ bấm `Gửi email`.
 
 Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi đang gõ trong ô):
 
 | Phím | Làm gì |
 |---|---|
-| Enter | Bấm nút đang tô màu (bước tiếp theo). Xác nhận `Xả` hoặc `Hủy mẻ` đang chờ. Bị bỏ qua trong 0,4 giây sau khi nút tô màu vừa đổi |
+| Enter | Bấm nút đang tô màu (bước tiếp theo). Xác nhận `Xả` hoặc `Mẻ này hỏng` đang chờ. Bị bỏ qua trong 0,4 giây sau khi nút tô màu vừa đổi |
 | 1 đến 6 | Bấm nút ở vị trí đó (1 = `Nạp` … 6 = `Xả`); nút đang mờ thì không làm gì |
 | `t` `d` `f` `s` | `TP`, `Khô`, `FC`, `SC` |
-| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Khi khung sửa mốc đang hiện, Esc đóng khung. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
+| `x` hoặc Esc | Bỏ `Xả` hoặc `Mẻ này hỏng` đang chờ. Khi khung sửa mốc đang hiện, Esc đóng khung. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
 
 Các phím `g`, `n`, `w` của bản cũ không còn. Lỡ bấm một nút hai lần liền nhau thì nó chỉ chạy một lần.
 
@@ -218,7 +234,7 @@ Mẻ đang rang chỉ hiện dòng `Mẻ đang rang: xem diễn biến ở tab R
 | `Đang kết nối lại…` hoặc `Không kết nối được roastd`, kèm `Không có số liệu trực tiếp` | Trang này mất liên lạc với máy Pi. Các nút bị mờ. | Chờ vài giây, trang tự nối lại. Mẻ vẫn đang được ghi. Nếu kéo dài, báo chủ xưởng |
 | `Email chờ gửi: …` | Còn từng đó email báo cáo chưa gửi. Email được giữ lại khi đang rang, và gửi lại khi có mạng. | Không cần làm gì. Nếu rang xong lâu rồi mà vẫn còn, báo chủ xưởng |
 | `Đồng hồ chưa đồng bộ` | Đồng hồ máy Pi chưa đúng, thường vì Pi chưa có Internet. Ngày trong mã mẻ có thể sai. | Báo chủ xưởng kiểm tra mạng của máy Pi |
-| `Mẻ đã chạy 31 phút: quên Xả?` | Mẻ đã chạy từ 30 phút trở lên mà chưa Xả. | Nếu hạt đã ra khỏi máy thì bấm `Xả`. Muốn bỏ mẻ thì bấm `Hủy mẻ` |
+| `Mẻ đã chạy 31 phút: quên Xả?` | Mẻ đã chạy từ 30 phút trở lên mà chưa Xả. | Nếu hạt đã ra khỏi máy thì bấm `Xả`. Muốn bỏ mẻ thì bấm `Mẻ này hỏng` |
 | `Cảnh báo cấu hình` | Cài đặt trên máy Pi có chỗ sai, ví dụ hồ sơ máy rang không đọc được. | Báo chủ xưởng; dòng chữ cho biết sai ở đâu |
 
 Khi máy Pi không nhận một lần bấm (ví dụ `SC` trước First Crack), có thông báo nói lý do và không có gì thay đổi.
@@ -264,7 +280,7 @@ Thêm nữa:
 
 - Chỉ đổi ngôn ngữ, thông tin cơ sở rang, khối lượng mặc định hoặc email: áp dụng ngay, và bạn thấy `Đã lưu cài đặt`.
 - Đổi `Máy rang`, `Cổng kết nối`, `Nhiệt độ Dry End (°C)`, `Cửa sổ tính RoR (giây)` hoặc hai số nhận điểm TP: những giá trị này chỉ áp dụng khi `roastd` khởi động lại. Màn hình ghi `roastd đang khởi động lại…`, `roastd` tự khởi động lại, và trang báo mất kết nối rồi tự nối lại.
-  **Nếu đang rang**, `roastd` không khởi động lại giữa mẻ mà chờ đến khi mẻ kết thúc (Xả hoặc Hủy mẻ), và màn hình ghi `Đã lưu. roastd sẽ khởi động lại sau khi mẻ này kết thúc.` Mẻ đang rang không bị ảnh hưởng.
+  **Nếu đang rang**, `roastd` không khởi động lại giữa mẻ mà chờ đến khi mẻ kết thúc (Xả hoặc Mẻ này hỏng), và màn hình ghi `Đã lưu. roastd sẽ khởi động lại sau khi mẻ này kết thúc.` Mẻ đang rang không bị ảnh hưởng.
   Trong lúc chờ, dưới nút lưu có dòng: `Đã lưu. Biểu mẫu hiện các giá trị đã lưu, nhưng bộ máy đang chạy vẫn dùng giá trị cũ. Nó chuyển sang giá trị mới khi roastd khởi động lại; nếu đang rang thì việc này đợi đến khi mẻ rang kết thúc.`
   Sau khi `roastd` khởi động lại, kết nối bị khoá lại: lần lưu hoặc lần mở thẻ kế tiếp (khi biểu mẫu chưa có thay đổi chưa lưu) sẽ hỏi lại mã PIN.
 
@@ -372,7 +388,7 @@ Chương trình ghi chạy trên máy Pi và lưu mẻ rang ngay ở đó. Trang
 
 - Mất mạng, điện thoại khoá màn hình, đóng trình duyệt: mẻ vẫn chạy và vẫn được ghi.
 - Mở lại trang: thấy **toàn bộ đường cong** từ lúc bắt đầu, và thời gian vẫn đúng.
-- Chỉ có `Xả` hoặc `Hủy mẻ` mới kết thúc mẻ, trừ trường hợp mất điện ghi ở dưới.
+- Chỉ có `Xả` hoặc `Mẻ này hỏng` mới kết thúc mẻ, trừ trường hợp mất điện ghi ở dưới.
 - **Mất điện khi đang rang.** Khi Pi bật lại, `roastd` chờ tối đa 1 phút để lấy đúng giờ từ mạng. Lấy được giờ và gián đoạn
   dưới 30 phút thì mẻ được ghi tiếp; lâu hơn thì mẻ tự Hủy. Không lấy được giờ (mất mạng) thì mẻ cũng tự Hủy. Số liệu
   đã ghi vẫn còn trong thẻ `Mẻ rang`. Trong lúc chờ, màn hình hiện

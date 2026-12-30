@@ -2,9 +2,10 @@ import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { isRoasting, type ErrorCode, type FailureReason, type Reading, type Result, type RoastEvent, type Species } from '@roast/core';
+import { isRoasting, nextOfPlan, type Coffee, type ErrorCode, type FailureReason, type Reading, type Result, type RoastEvent } from '@roast/core';
 import type { MachineProfile, RoasterDriver } from '@roast/drivers';
 import {
+  isPlaceholderLot,
   type Command,
   type DeviceStatus,
   type EmailStatus,
@@ -57,6 +58,8 @@ type SnapshotMsg = Extract<ServerMessage, { type: 'snapshot' }>;
 type EmailStatusMsg = Extract<ServerMessage, { type: 'email_status' }>;
 
 const FLUSH_MS = 5000;
+/** How many coffees are offered to pick from. */
+const RECENT_COFFEES = 6;
 const CLOCK_CHECK_MS = 60_000;
 const MAIL_TICK_MS = 15_000;
 const BACKUP_CHECK_MS = 30 * 60_000;
@@ -124,6 +127,7 @@ export class Roastd extends EventEmitter {
       log: deps.log,
       noteDrop: (id) => this.mail.dropped(id),
       noteUndrop: (id) => this.mail.undropped(id),
+      defaultWeightKg: () => this.settings.current.batch.defaultWeightKg,
       ...(deps.config.autoChangeover !== undefined && { autoChangeover: deps.config.autoChangeover }),
     });
     this.settings = new LiveSettings(deps.config, { ...(deps.configFile && { file: deps.configFile }), profiles: deps.profiles ?? [deps.profile] });
@@ -425,6 +429,8 @@ export class Roastd extends EventEmitter {
       case 'dismiss_summary':
       case 'set_roasted_weight':
       case 'update_batch':
+      case 'plan':
+      case 'day':
         return this.record(cmd, source);
 
       case 'set_overlay': {
@@ -532,6 +538,9 @@ export class Roastd extends EventEmitter {
 
   snapshot(): Snapshot {
     const { store, config } = this.deps;
+    const now = this.time.now();
+    const plan = this.recorder.plan(now);
+    const next = nextOfPlan(plan);
     const view = this.recorder.current();
     const trace = this.recorder.trace();
     const overlayId = store.getSetting<string | null>('overlayBatchId') ?? null;
@@ -545,11 +554,7 @@ export class Roastd extends EventEmitter {
       events: trace.events,
       preview: trace.preview,
       overlay: overlayBatch ? { batchId: overlayBatch.meta.id, samples: overlayBatch.samples } : null,
-      defaults: {
-        lot: store.getSetting<string>('nextLot') ?? `Batch-${store.countBatches() + 1}`,
-        weightKg: store.getSetting<number>('lastWeightKg') ?? config.batch.defaultWeightKg,
-        species: store.getSetting<Species | null>('nextSpecies') ?? null,
-      },
+      defaults: this.recorder.nextCoffee(now),
       clockSynced: this.clockSyncedFlag,
       locale: config.locale,
       setupComplete: !!config.roastery,
@@ -560,7 +565,21 @@ export class Roastd extends EventEmitter {
       firstCrackC: config.batch.firstCrackC ?? null,
       dryEndC: config.batch.dryEndC,
       changeover: this.recorder.changeover(),
+      plan: { items: plan.items, nextId: next?.id ?? null },
+      day: this.recorder.day(now),
+      recentCoffees: this.recentCoffees(),
       warnings: [...(this.deps.warnings ?? [])],
     };
+  }
+
+  /** The named coffees of the latest batches, each once, with the weight it had last. */
+  private recentCoffees(): Coffee[] {
+    const seen = new Map<string, Coffee>();
+    for (const { lot, species = null, weightKg } of this.deps.store.listBatches(60)) {
+      const key = `${lot.trim().toLocaleLowerCase()}|${species}`;
+      if (!isPlaceholderLot(lot) && !seen.has(key)) seen.set(key, { lot, species, weightKg });
+      if (seen.size === RECENT_COFFEES) break;
+    }
+    return [...seen.values()];
   }
 }

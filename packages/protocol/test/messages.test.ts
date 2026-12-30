@@ -186,3 +186,17 @@ test('changeover is confirmed, rejected or given both times', () => {
   expect(parse({ action: 'adjust', dropT: 1388, chargeT: 1414.1 })).toBe(true);
   for (const bad of [{}, { action: 'adjust', dropT: 1388 }, { action: 'adjust', dropT: -1, chargeT: 5 }, { action: 'undo' }]) expect(parse(bad), JSON.stringify(bad)).toBe(false);
 });
+
+test('the plan and the roast day: valid ones pass, a batch without a name or a weight out of range does not', () => {
+  const ok = (body: object): boolean => parseClientMessage(JSON.stringify({ type: 'cmd', id: '1', body })).ok;
+  const add = { cmd: 'plan', action: 'add', lot: 'Arabica', species: 'arabica', weightKg: 15, count: 1, next: true };
+  expect(ok(add)).toBe(true);
+  expect(ok({ ...add, species: null })).toBe(true);
+  expect(ok({ ...add, lot: ' ' })).toBe(false);
+  expect(ok({ ...add, weightKg: 500 })).toBe(false);
+  expect(ok({ ...add, count: 0 })).toBe(false);
+  expect(ok({ cmd: 'plan', action: 'set', id: 'p1', left: 0 })).toBe(true);
+  expect(ok({ cmd: 'plan', action: 'next' })).toBe(false);
+  expect(ok({ cmd: 'day', action: 'start' })).toBe(true);
+  expect(ok({ cmd: 'day', action: 'pause' })).toBe(false);
+});

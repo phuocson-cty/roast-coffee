@@ -57,6 +57,8 @@ export function detectBeansIn(samples: readonly Reading[], outT: number): Point 
   const recent = newest(samples, IN_WINDOW_SEC);
   const peak = lastPeak(recent, outT);
   if (!peak || peak.bt - last.bt < IN_FALL_C) return null;
+  // One wrong reading is not a fall: the one before it must be well on its way down too.
+  if (peak.bt - recent.at(-2)!.bt < IN_FALL_C / 2) return null;
   let low = Number.POSITIVE_INFINITY;
   for (let i = samples.length - 1; i >= 0 && samples[i]!.t > outT; i--) {
     const s = samples[i]!;

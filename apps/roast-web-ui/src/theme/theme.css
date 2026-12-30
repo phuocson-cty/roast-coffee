@@ -383,14 +383,14 @@ button:disabled {
   gap: var(--gap);
 }
 /* Nothing to ask and nothing to correct: the chart has the place of the dock. The mark bar does not move. */
-.tab.running > .tab-body:not(:has(> .mark-panel, > .swap-panel, .chip, .mark-notice)) {
+.tab.running > .tab-body:not(:has(> .mark-panel, > .under, .chip, .mark-notice)) {
   grid-template-rows: min-content var(--phase-h) minmax(var(--chart-min), 1fr);
   grid-template-areas:
     'cards'
     'slot'
     'chart';
 }
-.tab.running > .tab-body:not(:has(> .mark-panel, > .swap-panel, .chip, .mark-notice)) > .dock {
+.tab.running > .tab-body:not(:has(> .mark-panel, > .under, .chip, .mark-notice)) > .dock {
   display: none;
 }
 .tab-body > .cards {
@@ -1125,8 +1125,14 @@ button:disabled {
 .mark-err {
   color: var(--et);
 }
-.tab-body > .swap-panel {
+.tab-body > .under {
   grid-area: swap;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.swap-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1138,7 +1144,7 @@ button:disabled {
   background: var(--panel);
 }
 /* In a row of its own under the chart, as wide as the screen and as high as it needs. */
-.tab.running > .tab-body:has(> .swap-panel) {
+.tab > .tab-body:has(> .under):not(:has(.mark-notice)) {
   grid-template-rows: min-content var(--phase-h) minmax(var(--chart-min), 1fr) auto;
   grid-template-areas:
     'cards'
@@ -1146,8 +1152,228 @@ button:disabled {
     'chart'
     'swap';
 }
-.tab.running > .tab-body:has(> .swap-panel) > .dock {
+.tab > .tab-body:has(> .under):not(:has(.mark-notice)) > .dock {
   display: none;
+}
+/* What a correction did is said in the dock, for a moment. */
+.tab-body:has(.mark-notice) > .under {
+  display: none;
+}
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+}
+.plan-row.adding {
+  flex-wrap: wrap;
+  border: 2px solid var(--acc);
+}
+.plan-title {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  max-width: 170px;
+  font-size: 16px;
+}
+.plan-title span,
+.plan-pick span {
+  color: var(--dim);
+  font-size: 13px;
+}
+/* More coffees than fit: the row scrolls sideways rather than taking height from the chart. */
+.plan-picks {
+  display: flex;
+  flex: 1 1 0;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.plan-pick {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  max-width: 220px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+}
+.plan-pick > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-pick.on {
+  border: 2px solid var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--panel));
+}
+.plan-pick.same {
+  border-style: dashed;
+}
+.plan-row .btn,
+.daystart .btn {
+  min-height: 48px;
+  padding: 0 14px;
+}
+.plan-row .btn {
+  flex: none;
+}
+.plan-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.btn.on {
+  border: 2px solid var(--text);
+}
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.stepper .num {
+  min-width: 64px;
+  font-size: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+.stepper .btn,
+.plan-row .plan-close,
+.daystart .daystart-remove {
+  width: 48px;
+  padding: 0;
+  font-size: 20px;
+}
+.coffee-new {
+  display: flex;
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.coffee-kinds {
+  display: flex;
+  gap: 8px;
+}
+.coffee-new input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px; /* no zoom on iOS focus */
+}
+
+/* ---- the start of the roast day ---- */
+
+.daystart {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+.daystart-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  overflow-y: auto;
+}
+.daystart > .panel,
+.daystart-body > .panel {
+  flex: none;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+}
+.daystart-body > .daystart-plan {
+  flex: 1 0 auto;
+}
+.daystart .lbl {
+  color: var(--dim);
+  font-size: 15px;
+}
+.daystart-who,
+.daystart-more,
+.daystart-new,
+.daystart-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.daystart-plan h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+.daystart-none {
+  margin: 0 0 12px;
+  color: var(--dim);
+}
+.daystart-plan ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.daystart-plan li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.daystart-name {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+.daystart-name span {
+  color: var(--dim);
+  font-size: 14px;
+}
+.daystart > .daystart-go {
+  border: 2px solid var(--acc);
+}
+.daystart-total {
+  display: flex;
+  flex-direction: column;
+}
+.daystart-total strong {
+  font-size: 24px;
+  white-space: nowrap;
+}
+.daystart-go p {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.daystart-go .btn.primary {
+  min-height: 64px;
+  padding: 0 28px;
+  font-size: 20px;
 }
 .swap-fact {
   display: flex;
@@ -2131,13 +2357,13 @@ span.l-a::before {
       'chart cards'
       'chart dock';
   }
-  .tab.running > .tab-body:not(:has(> .mark-panel, > .swap-panel, .chip, .mark-notice)) {
+  .tab.running > .tab-body:not(:has(> .mark-panel, > .under, .chip, .mark-notice)) {
     grid-template-rows: var(--phase-h) minmax(var(--chart-min), 1fr);
     grid-template-areas:
       'slot cards'
       'chart cards';
   }
-  .tab.running > .tab-body:has(> .swap-panel) {
+  .tab > .tab-body:has(> .under):not(:has(.mark-notice)) {
     grid-template-rows: var(--phase-h) minmax(var(--chart-min), 1fr) auto;
     grid-template-areas:
       'slot cards'
@@ -2157,7 +2383,7 @@ span.l-a::before {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(3, minmax(0, 128px));
   }
-  .tab.running > .tab-body:not(:has(> .mark-panel, > .swap-panel, .chip, .mark-notice)) .cards-big {
+  .tab.running > .tab-body:not(:has(> .mark-panel, > .under, .chip, .mark-notice)) .cards-big {
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
   .dock {
@@ -2226,11 +2452,68 @@ span.l-a::before {
   }
 }
 
+/* Too narrow for one line: the hint, and the coffees to add, get a line of their own. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .daystart-go p {
+    flex: 1 1 50%;
+  }
+  .daystart-go .btn {
+    flex: 1 1 40%;
+  }
+  .plan-row.adding > .plan-picks {
+    flex: 1 0 70%;
+  }
+  .plan-row.adding > .plan-actions {
+    margin-left: auto;
+  }
+}
+
 /* A phone (upright): the mark bar is two rows of three, and the top bar's buttons, tabs and theme are behind ☰. */
 @media (max-width: 599.98px) {
-  .tab-body > .swap-panel {
+  .under > .swap-panel {
     gap: 8px;
     padding: 8px 10px;
+  }
+  /* One thing at a time: what was seen between two batches first. */
+  .under > .swap-panel + .plan-row {
+    display: none;
+  }
+  .plan-row {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+  .plan-title {
+    flex: 1 1 0;
+    max-width: none;
+  }
+  .plan-row:not(.adding) > .plan-picks {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .plan-row.adding > :is(.plan-title, .plan-picks) {
+    flex: 1 0 100%;
+  }
+  .plan-actions {
+    flex: 1 0 100%;
+  }
+  .plan-actions .btn:not(.plan-close) {
+    flex: 1 1 0;
+  }
+  .daystart-name {
+    flex: 1 0 100%;
+  }
+  .daystart-plan li {
+    gap: 8px;
+  }
+  .daystart-go p {
+    flex: 1 0 100%;
+  }
+  .daystart-go .btn {
+    flex: 1 1 0;
+    white-space: nowrap;
+  }
+  .daystart-go .btn.primary {
+    padding: 0 12px;
   }
   .swap-row > .swap-fact {
     flex: 1 0 100%;

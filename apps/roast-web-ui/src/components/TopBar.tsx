@@ -7,6 +7,7 @@ import { formatNumber } from '../numfmt';
 import { shortBatchId } from '../review/lastBatchLine';
 import { THEME_NAMES, type ThemeName } from '../theme/tokens';
 import type { VoiceStatus } from '../voice/voiceState';
+import { RemoveButton } from './MarkControls';
 import { LanguageSelect } from './LanguageSelect';
 import { VoiceButton } from './VoiceButton';
 import { menuScreen, menuShown, pressClosesMenu } from './topMenu';
@@ -31,6 +32,7 @@ export interface TopBarProps {
   onVoice(): void;
   flow: FlowState;
   onRun(id: PillId): void;
+  onEndDay?(): void;
 }
 
 /**
@@ -38,7 +40,7 @@ export interface TopBarProps {
  * armed by the flow); the sound button; and the menu: the Roast tab's other buttons, the tabs, the language and the theme. On a phone the menu is behind
  * ☰ (the CSS decides: it is the same buttons in every layout).
  */
-export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale, detailsOpen = false, voice, onVoice, flow, onRun }: TopBarProps) {
+export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale, detailsOpen = false, voice, onVoice, flow, onRun, onEndDay }: TopBarProps) {
   const { locale, connected, batch } = view;
   const live = connected && bridgeError === null;
   const recording = isRoasting(view.state);
@@ -48,6 +50,9 @@ export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale
   const secondary = tab === 'roast' && !detailsOpen ? secondaryFor({ state: view.state, emailReady: view.email.ready }) : [];
   const actions = secondary.filter((id) => id !== 'abort');
   const armed = flow.mode === 'confirm' && flow.armed?.pill === 'abort';
+
+  // With beans in the drum the day cannot end; once they have left, ending it drops the batch as well.
+  const endable = tab === 'roast' && !detailsOpen && !!view.snapshot?.day && (!recording || view.snapshot.changeover?.kind === 'out');
 
   const screen = menuScreen(view.state, tab);
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -120,6 +125,7 @@ export function TopBar({ view, bridgeError, tab, onTab, theme, onTheme, onLocale
           {armed && <small>{t(locale, 'web.confirm.again')}</small>}
         </button>
       )}
+      {endable && onEndDay && <RemoveButton locale={locale} disabled={!live} onRemove={onEndDay} label={t(locale, 'web.day.end')} />}
       <VoiceButton locale={locale} status={voice} onPress={onVoice} />
       <button
         ref={menuBtn}

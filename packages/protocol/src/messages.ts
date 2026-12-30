@@ -4,10 +4,12 @@ import { BATCH_KG, LOT_MAX, NOTE_MAX, OPERATOR_MAX } from './commandRules.js';
 import type {
   BatchMeta,
   BatchSummary,
+  Coffee,
   ErrorCode,
   FailureReason,
   MarkType,
   Phase,
+  PlanItem,
   RoastEvent,
   Sample,
   SessionState,
@@ -95,6 +97,12 @@ export type Command =
   /** Answers what roastd did by itself between two batches (`Snapshot.changeover`): right; not so; or these times instead. */
   | { cmd: 'changeover'; action: 'confirm' | 'reject' }
   | { cmd: 'changeover'; action: 'adjust'; dropT: number; chargeT: number }
+  /** The coffees of the day. `add`: `count` more batches (next, or at the end). `set`: what is left of a line, or its weight. */
+  | { cmd: 'plan'; action: 'add'; lot: string; species: Species | null; weightKg: number; count: number; next: boolean }
+  | { cmd: 'plan'; action: 'set'; id: string; left?: number; weightKg?: number }
+  | { cmd: 'plan'; action: 'remove' | 'next'; id: string }
+  /** `start`: from now on every batch starts by itself, the first one too. `end`: no longer; a batch whose beans have left is dropped. */
+  | { cmd: 'day'; action: 'start' | 'end' }
   | { cmd: 'set_overlay'; batchId: string | null }
   | { cmd: 'list_batches'; limit?: number }
   | { cmd: 'get_batch'; batchId: string }
@@ -158,6 +166,12 @@ export interface Snapshot {
   dryEndC: number;
   /** Absent or null: nothing to say about it. */
   changeover?: Changeover | null;
+  /** The coffees of the day in order, and which goes next (null: nothing is left). */
+  plan?: { items: PlanItem[]; nextId: string | null };
+  /** The roast day that is under way. */
+  day?: { at: number; operator: string } | null;
+  /** The coffees roasted lately, newest first, to pick from. */
+  recentCoffees?: Coffee[];
   /** What went wrong while roastd started, in English. */
   warnings: string[];
 }
@@ -205,6 +219,8 @@ const emailTo = z.string().refine(isEmailAddress, 'not a valid email address');
 const batchId = z.string().min(1).max(64);
 const kg = z.number().min(BATCH_KG.min).max(BATCH_KG.max);
 const text = z.string().max(NOTE_MAX);
+/** Batches of one coffee on the plan. */
+const planCount = z.number().int().min(0).max(99);
 const speciesField = z.enum(['robusta', 'arabica', 'liberica']);
 
 const short = z.string().max(500);
@@ -295,6 +311,20 @@ const commandSchema = z.discriminatedUnion('cmd', [
     z.object({ cmd: z.literal('changeover'), action: z.enum(['confirm', 'reject']) }),
     z.object({ cmd: z.literal('changeover'), action: z.literal('adjust'), dropT: z.number().positive(), chargeT: z.number().positive() }),
   ]),
+  z.discriminatedUnion('action', [
+    z.object({
+      cmd: z.literal('plan'),
+      action: z.literal('add'),
+      lot: z.string().trim().min(1).max(LOT_MAX),
+      species: speciesField.nullable(),
+      weightKg: kg,
+      count: planCount.min(1),
+      next: z.boolean(),
+    }),
+    z.object({ cmd: z.literal('plan'), action: z.literal('set'), id: batchId, left: planCount.optional(), weightKg: kg.optional() }),
+    z.object({ cmd: z.literal('plan'), action: z.enum(['remove', 'next']), id: batchId }),
+  ]),
+  z.object({ cmd: z.literal('day'), action: z.enum(['start', 'end']) }),
   z.object({ cmd: z.literal('set_overlay'), batchId: batchId.nullable() }),
   z.object({ cmd: z.literal('list_batches'), limit: z.number().int().min(1).max(500).optional() }),
   z.object({ cmd: z.literal('get_batch'), batchId }),

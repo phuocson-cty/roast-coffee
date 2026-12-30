@@ -15,6 +15,8 @@ const REASON_KEYS: Record<FailureReason, MessageKey> = {
   just_changed_over: 'web.err.justChangedOver',
   changeover_out_of_range: 'web.err.swapRange',
   changeover_gone: 'web.err.swapGone',
+  plan_item_gone: 'web.err.planGone',
+  day_still_roasting: 'web.err.dayRoasting',
 };
 
 /**

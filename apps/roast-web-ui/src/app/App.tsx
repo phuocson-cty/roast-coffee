@@ -18,6 +18,7 @@ import { LongBatchBanner, WarningBanner } from '../components/WarningBanner';
 import { useRoastWeb } from '../net/useRoastWeb';
 import { shortBatchId } from '../review/lastBatchLine';
 import { BatchesScreen } from '../screens/BatchesScreen';
+import { asksForDay, DayStartScreen } from '../screens/DayStartScreen';
 import { RoastScreen } from '../screens/RoastScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { SummaryScreen } from '../screens/SummaryScreen';
@@ -283,9 +284,13 @@ export function App() {
     await lock.signOut();
   }, [dropSettings, lock]);
 
+  // The start of the roast day comes first, unless this page was told that every batch is charged by hand.
+  const [noDay, setNoDay] = useState(false);
+  const askDay = !noDay && !summaryOpen && asksForDay(view, Date.now());
+
   const detailsOpen = summaryOpen && view.state === 'SUMMARY' && view.summary !== null;
   const { shown: toastShown, dismiss: dismissToast } = useToast(view.message);
-  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && voice.ask === null && tab === 'roast', mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
+  useHotkeys({ enabled: view.connected && !pinOpen && !changePinOpen && !resetOpen && !picking && voice.ask === null && tab === 'roast' && !askDay, mode: flow.mode, detailsOpen, onIntent: flowApi.intent });
   // A Charge or First Crack can take a form away while something is typed in it: say which batch lost it.
   const onDiscard = useCallback(
     (batch: string): void => notify(t(localeRef.current, 'web.edit.discarded', { id: shortBatchId(batch) }), 'error'),
@@ -307,6 +312,7 @@ export function App() {
     const cmd = noteCommand(text);
     return cmd === null ? Promise.resolve(false) : quick(cmd);
   };
+  const endDay = (): void => void quick({ cmd: 'day', action: 'end' });
   const run = (id: Parameters<typeof flowApi.run>[0]): void => {
     if (offline) return notify(t(locale, 'flow.notConnected'), 'error');
     flowApi.run(id);
@@ -339,7 +345,7 @@ export function App() {
   );
   // The roast screen is one screen high (what does not fit above its mark bar scrolls in place); the other tabs and Details
   // scroll as a page.
-  const onRoast = tab === 'roast' && !detailsOpen;
+  const onRoast = tab === 'roast' && !detailsOpen && !askDay;
   const toast = <Toast message={toastShown} locale={locale} onDismiss={dismissToast} />;
   // On the roast screen the toast lies on the chart, under what the operator opens there; with a dialog open it must be seen
   // above the dialog instead ("not connected" after a send), so it is drawn outside the chart.
@@ -347,7 +353,7 @@ export function App() {
   const toastOnChart = onRoast && !dialogOpen;
   return (
     <div className={onRoast ? 'app on-roast' : 'app'} ref={appRef}>
-      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} onLocale={chooseLanguage} detailsOpen={detailsOpen} voice={voice.status} onVoice={voice.press} flow={flow} onRun={run} />
+      <TopBar view={view} bridgeError={bridgeError} tab={tab} onTab={setTab} theme={theme} onTheme={chooseTheme} onLocale={chooseLanguage} detailsOpen={detailsOpen} voice={voice.status} onVoice={voice.press} flow={flow} onRun={run} onEndDay={endDay} />
       <div className="banners">
         {offline && (
           <div className="banner" role="alert">
@@ -364,6 +370,8 @@ export function App() {
       </div>
       {tab === 'roast' && summaryOpen && view.state === 'SUMMARY' && view.summary !== null ? (
         <SummaryScreen view={view} summary={view.summary} tokens={THEMES[theme]} offline={offline} onRun={run} send={gatedSend} onBack={closeSummary} />
+      ) : tab === 'roast' && askDay ? (
+        <DayStartScreen view={view} offline={offline} operator={operator} onAskOperator={openPicker} send={gatedSend} onError={onError} onSkip={() => setNoDay(true)} />
       ) : tab === 'roast' ? (
         <RoastScreen view={view} flow={flow} tokens={THEMES[theme]} offline={offline} onRun={run} onAddNote={addNote} note={note} onNote={setNote} send={gatedSend} onDetails={showSummary} onDiscard={onDiscard} onError={onError} onCorrected={dismissToast} draft={draft} onDraft={setDraft} operator={operator} onAskOperator={openPicker} toast={toastOnChart ? toast : null} />
       ) : tab === 'batches' ? (
