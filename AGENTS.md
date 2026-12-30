@@ -12,6 +12,8 @@ Operator guides: `docs/user-guide.vi.md` (primary) and `docs/user-guide.en.md`; 
 **Configuring a roaster** (a new model, probing a port, identifying temperature registers, writing a driver): follow
 `docs/agents/configure-a-roaster.md`.
 
+**Changing the screen:** run it on the demo roaster and look at the screenshots: `docs/agents/see-the-ui.md`.
+
 Layout: `packages/core` (pure roast logic), `packages/i18n` (the screen and email wording, one JSON file per language), `packages/protocol` (socket messages), `packages/drivers` (drivers + machine
 profiles in `machines/`), `packages/export` (CSV, JSON and chart files of a batch), `packages/client` (view model, button order and flow rules, no React), `apps/roastd`
 (daemon + CLI), `apps/roast-web` (web server and roastd bridge), `apps/roast-web-ui` (browser app). Roaster-specific code lives in
