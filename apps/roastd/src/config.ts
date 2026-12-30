@@ -21,6 +21,8 @@ export interface Config {
   machine: { profile: string; port: string };
   roastery?: RoasteryInfo;
   batch: BatchSettings;
+  /** false: roastd never ends or starts a batch by itself. Set in config.yaml only. */
+  autoChangeover?: boolean;
   smtp?: SmtpSettings & { password?: string };
   paths: { dataDir: string; logsDir: string; backupsDir: string; socket: string };
 }
@@ -58,6 +60,7 @@ export const configSchema = z.object({
       tpConsecutive: limited(BATCH_LIMITS.tpConsecutive).default(5),
     })
     .prefault({}),
+  autoChangeover: z.boolean().optional(),
   smtp: z
     .object({
       host: z.string().min(1),

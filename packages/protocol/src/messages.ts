@@ -92,6 +92,9 @@ export type Command =
   | { cmd: 'update_batch'; batchId: string; lot?: string; species?: Species | null; weightKg?: number }
   /** Moves or adds a mark at `t` seconds after Charge, or takes it away (`t` null). A running batch or a dropped one. The temperature comes from the curve. */
   | { cmd: 'set_mark'; batchId: string; event: MarkType; t: number | null }
+  /** Answers what roastd did by itself between two batches (`Snapshot.changeover`): right; not so; or these times instead. */
+  | { cmd: 'changeover'; action: 'confirm' | 'reject' }
+  | { cmd: 'changeover'; action: 'adjust'; dropT: number; chargeT: number }
   | { cmd: 'set_overlay'; batchId: string | null }
   | { cmd: 'list_batches'; limit?: number }
   | { cmd: 'get_batch'; batchId: string }
@@ -123,6 +126,13 @@ export type ClientMessage =
   | { type: 'hello'; protocolVersion: number; client: string; user: string; operator?: string }
   | { type: 'cmd'; id: string; body: Command };
 
+/** What roastd saw of the change from one batch to the next. Times are seconds since the Charge of the batch that ends. */
+export type Changeover =
+  /** The beans of the running batch seem to have left. Drop will take this time; the next beans end the batch by themselves. */
+  | { kind: 'out'; t: number; bt: number }
+  /** The next batch was started from the curve. `rejoin`: roastd ended the one before it too, so `reject` puts them back together. */
+  | { kind: 'swapped'; prevId: string; dropT: number; dropBt: number | null; chargeT: number; chargeBt: number | null; rejoin: boolean; limits: { lo: number; hi: number } };
+
 export interface Snapshot {
   state: SessionState;
   phase: Phase;
@@ -146,6 +156,8 @@ export interface Snapshot {
   firstCrackC: number | null;
   /** The bean temperature at which this roastd marks Dry End. */
   dryEndC: number;
+  /** Absent or null: nothing to say about it. */
+  changeover?: Changeover | null;
   /** What went wrong while roastd started, in English. */
   warnings: string[];
 }
@@ -279,6 +291,10 @@ const commandSchema = z.discriminatedUnion('cmd', [
     })
     .refine((c) => c.lot !== undefined || c.species !== undefined || c.weightKg !== undefined, 'nothing to change: give lot, species or weightKg'),
   z.object({ cmd: z.literal('set_mark'), batchId, event: z.enum(['TP', 'DRY_END', 'FC', 'SC']), t: z.number().positive().nullable() }),
+  z.discriminatedUnion('action', [
+    z.object({ cmd: z.literal('changeover'), action: z.enum(['confirm', 'reject']) }),
+    z.object({ cmd: z.literal('changeover'), action: z.literal('adjust'), dropT: z.number().positive(), chargeT: z.number().positive() }),
+  ]),
   z.object({ cmd: z.literal('set_overlay'), batchId: batchId.nullable() }),
   z.object({ cmd: z.literal('list_batches'), limit: z.number().int().min(1).max(500).optional() }),
   z.object({ cmd: z.literal('get_batch'), batchId }),

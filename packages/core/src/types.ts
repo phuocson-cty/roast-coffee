@@ -90,6 +90,9 @@ export type FailureReason =
   | 'bad_prefix'
   | 'reset_while_roasting'
   | 'settings_read_only'
-  | 'mark_out_of_range';
+  | 'mark_out_of_range'
+  | 'just_changed_over'
+  | 'changeover_out_of_range'
+  | 'changeover_gone';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; code: ErrorCode; message: string; reason?: FailureReason };

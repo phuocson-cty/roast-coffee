@@ -5,6 +5,7 @@ import type { Result } from '@roast/core';
 import { t } from '@roast/i18n';
 import type { Command } from '@roast/protocol/browser';
 import { ActionBar } from '../components/ActionBar';
+import { ChangeoverPanel } from '../components/ChangeoverPanel';
 import { ChartPanel } from '../components/ChartPanel';
 import { ChipArea } from '../components/ChipArea';
 import { LastBatchStrip } from '../components/LastBatchStrip';
@@ -124,6 +125,16 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
   }, [editing]);
   const saidNow = said !== null && said.batchId === batchId && nowT - said.at <= NOTICE_SEC ? said.text : null;
 
+  // Between two batches, as roastd saw it: the beans that left end the roast, on screen as well, and the marks show where.
+  const change = running ? (view.snapshot?.changeover ?? null) : null;
+  const leftAt = change?.kind === 'out' ? change.t : null;
+  const phaseView = leftAt === null ? shown : { ...shown, nowT: leftAt };
+  const chartView = useMemo((): ViewModel => {
+    if (change === null) return shown;
+    const [at, bt] = change.kind === 'out' ? [change.t, change.bt] : [change.dropT - change.chargeT, change.dropBt];
+    return { ...shown, events: [...shown.events, { type: 'DROP', t: at, bt, et: null, source: 'auto' }] };
+  }, [shown, change]);
+
   // After Drop the screen stays as it is: the strip takes the place of the phase bar, and the chart goes back to the live idle trace.
   const afterDrop = view.state === 'SUMMARY' && view.summary !== null;
   // The legend lies over the top of the chart and may wrap: the plot starts below it, whatever its height is.
@@ -140,11 +151,11 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
           {afterDrop && view.summary ? (
             <LastBatchStrip locale={locale} summary={view.summary} batch={view.batch} send={send} onDetails={onDetails} onDiscard={onDiscard} />
           ) : (
-            <PhaseBar view={shown} />
+            <PhaseBar view={phaseView} />
           )}
         </div>
         <div className="chartwrap">
-          <ChartPanel view={shown} activeMark={activeMark} tokens={tokens} live={view.state === 'SUMMARY'} padTop={legendHeight ? legendHeight + 8 : 0} />
+          <ChartPanel view={chartView} activeMark={activeMark} tokens={tokens} live={view.state === 'SUMMARY'} padTop={legendHeight ? legendHeight + 8 : 0} />
           <div ref={legend} className="chart-legend">
             {legendEntries(running, view.events).map((e) => (
               <span key={e.id} className={`l-${e.id}`}>
@@ -171,6 +182,9 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
             <NextBatchCard locale={locale} server={view.defaults} draft={draft} onDraft={onDraft} operator={operator} onAskOperator={onAskOperator} clockSynced={view.clockSynced} />
           )}
         </div>
+        {change !== null && batchId !== null && !edited && (
+          <ChangeoverPanel key={`${batchId}-${change.kind}`} locale={locale} seen={change} batchId={batchId} samples={view.samples} enabled={!offline} send={send} onError={onError} />
+        )}
         {/* Over the dock, which it hides while it is there. */}
         {edited && batchId !== null && (
           <MarkPanel
@@ -192,7 +206,7 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
           />
         )}
       </div>
-      <ActionBar locale={locale} pills={pills} defaultIndex={defaultIndex} flow={flow} disabled={offline} onRun={run} onEdit={running ? edit : undefined} editing={activeMark} />
+      <ActionBar locale={locale} pills={pills} defaultIndex={defaultIndex} flow={flow} disabled={offline} onRun={run} onEdit={running ? edit : undefined} editing={activeMark} leftAt={leftAt} />
     </div>
   );
 }
