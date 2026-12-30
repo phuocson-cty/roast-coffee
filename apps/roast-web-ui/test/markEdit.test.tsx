@@ -4,7 +4,7 @@ import { pillsFor, initialFlow } from '@roast/client';
 import type { BatchMeta, RoastEvent, Sample } from '@roast/core';
 import type { BatchData } from '@roast/protocol/browser';
 import { ActionBar } from '../src/components/ActionBar';
-import { MarkNotice, MarkPanel } from '../src/components/MarkDock';
+import { MarkPanel } from '../src/components/MarkDock';
 import { MarkList } from '../src/components/MarkList';
 import { changeLines, markPoint, previewEvents, recentMark, sendMark, stepTo } from '../src/review/markEdit';
 
@@ -16,10 +16,10 @@ const finished = [...running, ev('DROP', 300)];
 const send = async () => ({ ok: true as const, value: null });
 
 describe('recentMark', () => {
-  test('the mark an operator just made, for 15 s, and never one roastd made', () => {
+  test('the mark an operator just made, for 30 s, and never one roastd made', () => {
     expect(recentMark(running, 160)?.type).toBe('FC');
-    expect(recentMark(running, 165)?.type).toBe('FC');
-    expect(recentMark(running, 166)).toBeNull();
+    expect(recentMark(running, 180)?.type).toBe('FC');
+    expect(recentMark(running, 181)).toBeNull();
     expect(recentMark([ev('CHARGE', 0), ev('TP', 90, 'auto')], 95)).toBeNull();
     expect(recentMark([ev('CHARGE', 0)], 3)).toBeNull();
   });
@@ -63,18 +63,17 @@ describe('the screens', () => {
     expect(bar()).not.toContain('Sửa mốc');
   });
 
-  test('the notice names the mark and offers Undo; after a correction it only says what was done', () => {
-    const notice = (said: string | null) => renderToStaticMarkup(<MarkNotice locale="vi" batchId="A" mark={{ ...ev('FC', 151), type: 'FC' }} said={said} enabled send={send} onSaid={() => {}} onError={() => {}} />);
-    expect(notice(null)).toContain('Đã ghi FC lúc 02:31 · 120,5°');
-    expect(notice(null)).toContain('Hoàn tác');
-    expect(notice('Đã bỏ mốc FC')).not.toContain('Hoàn tác');
-  });
-
-  test('a mark roastd made can be moved, not taken away', () => {
-    const panel = (source: string) => renderToStaticMarkup(<MarkPanel locale="vi" batchId="A" mark={{ ...ev('TP', 90, source), type: 'TP' }} at={90} bt={90} limits={{ lo: 1, hi: 149 }} enabled send={send} onAt={() => {}} onClose={() => {}} onSaid={() => {}} />);
-    expect(panel('auto')).not.toContain('Bỏ mốc');
+  test('one press takes back a fresh mark, a later one asks again, and a mark roastd made can only be moved', () => {
+    const panel = (source: string, fresh = false, ownsEscape = true) =>
+      renderToStaticMarkup(
+        <MarkPanel locale="vi" batchId="A" mark={{ ...ev('TP', 90, source), type: 'TP' }} at={90} bt={90} limits={{ lo: 1, hi: 149 }} enabled fresh={fresh} ownsEscape={ownsEscape} send={send} onAt={() => {}} onClose={() => {}} onSaid={() => {}} onError={() => {}} />,
+      );
+    expect(panel('Lan', true)).toContain('Hoàn tác');
+    expect(panel('Lan', true)).not.toContain('Bỏ mốc');
     expect(panel('Lan')).toContain('Bỏ mốc');
-    expect(panel('Lan')).toContain('Từ 00:01 đến 02:29');
+    expect(panel('auto')).not.toMatch(/Bỏ mốc|Hoàn tác/);
+    expect(panel('Lan')).toContain('data-owns-escape');
+    expect(panel('Lan', true, false)).not.toContain('data-owns-escape'); // Esc cancels the armed Drop
   });
 
   test('the list of a finished batch: missing marks can be added, the filled-in one is announced, the figures compared', () => {

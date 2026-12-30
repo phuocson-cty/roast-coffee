@@ -69,13 +69,16 @@ Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 
 **6. First Crack và Second Crack.** Nghe tiếng nổ đầu thì bấm `FC`; thời gian phát triển bắt đầu tính. Nghe tiếng nổ thứ hai thì bấm `SC`.
 
-**Bấm nhầm một mốc?** Có hai cách sửa ngay trong lúc rang:
+**Bấm nhầm một mốc?** Ngay sau khi bạn bấm `TP`, `Khô`, `FC` hoặc `SC`, phần phía trên hàng nút đổi thành khung sửa mốc trong 30 giây, rồi tự tắt. Trong khung có tên mốc, giờ và nhiệt độ:
 
-- **Hoàn tác.** Trong 15 giây sau khi bạn bấm `TP`, `Khô`, `FC` hoặc `SC`, phần phía trên hàng nút ghi mốc vừa đánh dấu (ví dụ `Đã ghi FC lúc 03:22 · 117,7°`) kèm nút `Hoàn tác`. Bấm một lần là bỏ mốc đó.
-- **Sửa giờ.** Chạm vào nút đã có giờ (nền xanh nhạt): bảng `Sửa mốc FC` mở ra. Dời mốc bằng các nút `−10`, `−1`, `+1`, `+10` (giây); biểu đồ, thanh giai đoạn và DTR đổi theo ngay để bạn xem trước. Bấm `Lưu` để ghi, ✕ để đóng mà không đổi gì. `Bỏ mốc` cần bấm lần nữa (`Chạm lần nữa`) trong 5 giây. Hàng nút đánh dấu vẫn bấm được khi bảng đang mở.
+- `Hoàn tác`: bấm một lần là bỏ mốc vừa bấm.
+- `−10`, `−1`, `+1`, `+10`: dời mốc theo giây; biểu đồ, thanh giai đoạn và DTR đổi theo để bạn xem trước. Bấm `Lưu` để ghi. Mỗi lần chạm vào các nút này, 30 giây được tính lại từ đầu; hết giờ mà chưa lưu thì mốc giữ nguyên và màn hình báo `Chưa lưu`.
+- ✕ đóng khung sớm.
+
+Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút đã có giờ (nền xanh nhạt) để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
 
 Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
-Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Mẻ đã Xả thì sửa ở thẻ `Mẻ rang` (mục 6).
+Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
 
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
 qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
@@ -137,7 +140,7 @@ Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi 
 | Enter | Bấm nút đang tô màu (bước tiếp theo). Xác nhận `Xả` hoặc `Hủy mẻ` đang chờ. Bị bỏ qua trong 0,4 giây sau khi nút tô màu vừa đổi |
 | 1 đến 6 | Bấm nút ở vị trí đó (1 = `Nạp` … 6 = `Xả`); nút đang mờ thì không làm gì |
 | `t` `d` `f` `s` | `TP`, `Khô`, `FC`, `SC` |
-| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Khi bảng sửa mốc đang mở, Esc đóng bảng. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
+| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Khi khung sửa mốc đang hiện, Esc đóng khung. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
 
 Các phím `g`, `n`, `w` của bản cũ không còn. Lỡ bấm một nút hai lần liền nhau thì nó chỉ chạy một lần.
 
@@ -155,7 +158,7 @@ Bấm `Xả` (hai lần) thì thẻ `Rang` **ở nguyên chỗ**: không có ô 
 - Nếu còn chữ chưa lưu trong ô khối lượng sau rang hoặc trong ô sửa khi nó bị đóng (ví dụ bạn bấm `Nạp`), màn hình nhắc `Chưa lưu thay đổi của mẻ #NN. Sửa lại ở tab Mẻ rang.` (#NN là số cuối của mã mẻ).
 - `Chi tiết` mở trang tổng kết, đầu trang ghi `Tổng kết mẻ rang`; nút `Về màn hình rang` đưa bạn về thẻ `Rang`.
 
-Trang tổng kết cho thấy các số của mẻ (thời gian, các giai đoạn, DTR, và `Khối lượng ra` cùng `Hao hụt` khi đã biết khối lượng sau rang), danh sách `Gas/Gió và ghi chú` (hoặc dòng `Không có thay đổi gas/gió hay ghi chú`) và biểu đồ đã chốt, kèm đường mẻ mẫu nếu có chọn.
+Trang tổng kết cho thấy khung `Các mốc` để sửa mốc (như ở mục 6), các số của mẻ (thời gian, các giai đoạn, DTR, và `Khối lượng ra` cùng `Hao hụt` khi đã biết khối lượng sau rang), danh sách `Gas/Gió và ghi chú` (hoặc dòng `Không có thay đổi gas/gió hay ghi chú`) và biểu đồ đã chốt, kèm đường mẻ mẫu nếu có chọn.
 Trang không có hàng nút đánh dấu. Dưới biểu đồ là các nút nhỏ:
 
 | Nút | Làm gì |

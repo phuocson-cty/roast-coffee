@@ -15,6 +15,9 @@ Crack, during the roast and after Drop.
   the curve crossed the dry end temperature, not at the next reading. While roasting, an automatic mark can be moved but the
   screen does not offer to remove it, since roastd would find it again.
 - **Every change leaves a row in `batch_edits`:** the mark, its old and new time, who and when. Undo is the same command.
+- **While roasting, the frame that corrects a mark opens by itself for 30 seconds** after the press and then goes away, so the
+  roast screen stays tidy; an unsaved move is dropped and the screen says so. After Drop the marks are always listed, on the
+  Details page and in the batch history.
 
 Consequences: the summary, the files in the logs folder and later reports follow the correction; mails already sent do not.
 The chart file of an older batch waits until the running roast ends, because drawing it would hold up the readings.

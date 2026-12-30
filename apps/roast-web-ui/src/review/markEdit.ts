@@ -5,7 +5,9 @@ import type { Command, SetMarkResult } from '@roast/protocol/browser';
 import { errorText } from '../app/errorText';
 import { formatNumber } from '../numfmt';
 
-/** How long (seconds of the roast) a mark just pressed offers its Undo, and what a correction did stays in the dock. */
+/** How long the frame that corrects a mark stays in the dock after the press, or after the last touch in it. */
+export const EDIT_SEC = 30;
+/** How long (seconds of the roast) what a correction did stays in the dock. */
 export const NOTICE_SEC = 15;
 
 /** The mark buttons that open the editor once their mark is made. Charge and Drop are not corrected here. */
@@ -16,13 +18,13 @@ export const markName = (locale: Locale, type: MarkType): string => t(locale, `w
 /** `03:22 · 117,7°`. */
 export const markPoint = (locale: Locale, p: { t: number; bt: number | null }): string => `${fmt.elapsed(p.t)} · ${p.bt === null ? '—' : `${formatNumber(locale, p.bt, 1)}°`}`;
 
-/** The mark an operator pressed in the last seconds (never one roastd made by itself), which the dock offers to undo. */
+/** The mark an operator pressed in the last seconds (never one roastd made by itself), which opens the frame by itself. */
 export function recentMark(events: readonly RoastEvent[], nowT: number | null): (RoastEvent & { type: MarkType }) | null {
   if (nowT === null) return null;
   let newest: (RoastEvent & { type: MarkType }) | null = null;
   for (const e of events) {
     if (e.type !== 'TP' && e.type !== 'DRY_END' && e.type !== 'FC' && e.type !== 'SC') continue;
-    if (e.source === 'auto' || nowT - e.t > NOTICE_SEC) continue;
+    if (e.source === 'auto' || nowT - e.t > EDIT_SEC) continue;
     if (newest === null || e.t >= newest.t) newest = { ...e, type: e.type };
   }
   return newest;

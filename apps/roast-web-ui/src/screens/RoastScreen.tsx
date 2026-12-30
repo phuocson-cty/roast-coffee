@@ -9,13 +9,13 @@ import { ChartPanel } from '../components/ChartPanel';
 import { ChipArea } from '../components/ChipArea';
 import { LastBatchStrip } from '../components/LastBatchStrip';
 import { legendEntries } from '../components/legend';
-import { MarkNotice, MarkPanel } from '../components/MarkDock';
+import { MarkPanel } from '../components/MarkDock';
 import { NextBatchCard } from '../components/NextBatchCard';
 import { NoteBox } from '../components/NoteBox';
 import { PhaseBar } from '../components/PhaseBar';
 import { StatCards } from '../components/StatCards';
 import type { StartDraft } from '../app/startDraft';
-import { NOTICE_SEC, previewEvents, recentMark } from '../review/markEdit';
+import { EDIT_SEC, markName, markPoint, NOTICE_SEC, previewEvents, recentMark } from '../review/markEdit';
 import type { ThemeTokens } from '../theme/tokens';
 import { useElementSize } from '../useElementSize';
 
@@ -67,7 +67,7 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
 
   // ---- correcting a mark of the running batch ----
   const batchId = running ? (view.batch?.id ?? null) : null;
-  const [editing, setEditing] = useState<{ batchId: string; type: MarkType; at: number } | null>(null);
+  const [editing, setEditing] = useState<{ batchId: string; type: MarkType; at: number; fresh: boolean } | null>(null);
   const [said, setSaid] = useState<{ batchId: string; text: string; at: number } | null>(null);
   const nowT = view.nowT ?? 0;
   const isMark = (type: MarkType) => (e: RoastEvent): e is RoastEvent & { type: MarkType } => e.type === type;
@@ -90,7 +90,7 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
   const edit = (type: MarkType): void => {
     const mark = view.events.find(isMark(type));
     if (!mark || batchId === null || activeMark === type || performance.now() - madeAt.current < JUST_MADE_MS) return;
-    setEditing({ batchId, type, at: mark.t });
+    setEditing({ batchId, type, at: mark.t, fresh: false });
   };
   const closeEdit = useCallback(() => setEditing(null), []);
   const say = (text: string): void => {
@@ -102,9 +102,27 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
     onRun(id);
   };
   const recent = running ? recentMark(view.events, view.nowT) : null;
-  // The newer of the two has the place: a mark made after a correction is offered for undo at once.
-  const saidNow = said !== null && said.batchId === batchId && nowT - said.at <= NOTICE_SEC && !(recent && recent.t > said.at) ? said.text : null;
-  const notice = batchId !== null && (saidNow !== null || recent !== null);
+  // A mark that was not there before opens the frame (one that only moved does not), whichever screen or key it came from.
+  const seen = useRef<{ batchId: string; types: Set<string> } | null>(null);
+  useEffect(() => {
+    const before = seen.current?.batchId === batchId ? seen.current?.types : undefined;
+    seen.current = batchId === null ? null : { batchId, types: new Set(view.events.map((e) => e.type)) };
+    if (batchId !== null && recent && !before?.has(recent.type)) setEditing({ batchId, type: recent.type, at: recent.t, fresh: true });
+    // `recent` is made anew on every tick; only new events can bring a new mark.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batchId, view.events]);
+  // It goes away by itself; every touch in it (a new `editing`) starts the time over.
+  const expire = useRef(() => {});
+  expire.current = () => {
+    if (edited && at !== edited.t) say(t(locale, 'web.marks.expired', { mark: markName(locale, edited.type), point: markPoint(locale, edited) }));
+    closeEdit();
+  };
+  useEffect(() => {
+    if (editing === null) return;
+    const timer = setTimeout(() => expire.current(), EDIT_SEC * 1000);
+    return () => clearTimeout(timer);
+  }, [editing]);
+  const saidNow = said !== null && said.batchId === batchId && nowT - said.at <= NOTICE_SEC ? said.text : null;
 
   // After Drop the screen stays as it is: the strip takes the place of the phase bar, and the chart goes back to the live idle trace.
   const afterDrop = view.state === 'SUMMARY' && view.summary !== null;
@@ -140,31 +158,39 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
         <div className="dock">
           {running ? (
             // The question stays mounted under the notice: an editor opened from it keeps what was typed.
-            <div className={notice ? 'dock-main noticed' : 'dock-main'}>
+            <div className={saidNow !== null ? 'dock-main noticed' : 'dock-main'}>
               <ChipArea locale={locale} state={view.state} batch={view.batch} events={view.events} bt={view.live?.bt ?? null} send={send} onDiscard={onDiscard} />
-              {notice && batchId !== null && <MarkNotice locale={locale} batchId={batchId} mark={recent} said={saidNow} enabled={!offline} send={send} onSaid={say} onError={onError} />}
+              {saidNow !== null && (
+                <div className="mark-notice" role="status">
+                  {saidNow}
+                </div>
+              )}
             </div>
           ) : (
             <NextBatchCard locale={locale} server={view.defaults} draft={draft} onDraft={onDraft} operator={operator} onAskOperator={onAskOperator} clockSynced={view.clockSynced} />
           )}
           <NoteBox locale={locale} active={running} enabled={!offline} text={note} onText={onNote} onAdd={onAddNote} />
-          {edited && batchId !== null && (
-            <MarkPanel
-              key={edited.type}
-              locale={locale}
-              batchId={batchId}
-              mark={edited}
-              at={at}
-              bt={at === edited.t ? edited.bt : curveAt(view.samples, at).bt}
-              limits={markLimits({ events: view.events, endT: nowT }, edited.type)}
-              enabled={!offline}
-              send={send}
-              onAt={(t) => setEditing({ batchId, type: edited.type, at: t })}
-              onClose={closeEdit}
-              onSaid={say}
-            />
-          )}
         </div>
+        {/* Over the dock, which it hides while it is there. */}
+        {edited && batchId !== null && (
+          <MarkPanel
+            key={edited.type}
+            locale={locale}
+            batchId={batchId}
+            mark={edited}
+            at={at}
+            bt={at === edited.t ? edited.bt : curveAt(view.samples, at).bt}
+            limits={markLimits({ events: view.events, endT: nowT }, edited.type)}
+            enabled={!offline}
+            fresh={editing?.fresh ?? false}
+            ownsEscape={flow.mode !== 'confirm'}
+            send={send}
+            onAt={(to) => setEditing({ batchId, type: edited.type, at: to, fresh: editing?.fresh ?? false })}
+            onClose={closeEdit}
+            onSaid={say}
+            onError={onError}
+          />
+        )}
       </div>
       <ActionBar locale={locale} pills={pills} defaultIndex={defaultIndex} flow={flow} disabled={offline} onRun={run} onEdit={running ? edit : undefined} editing={activeMark} />
     </div>

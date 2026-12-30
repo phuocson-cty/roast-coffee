@@ -68,13 +68,16 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 
 **6. First and Second Crack.** When you hear the first crack, press `FC`; the development time starts. For the second crack press `SC`.
 
-**Pressed a mark by mistake?** There are two ways to correct it while roasting:
+**Pressed a mark by mistake?** Right after you press `TP`, `Dry`, `FC` or `SC`, the area above the mark buttons turns into a frame that corrects the mark. It stays for 30 seconds and then goes away. It shows the mark, its time and temperature:
 
-- **Undo.** For 15 seconds after you press `TP`, `Dry`, `FC` or `SC`, the area above the mark buttons names the mark (for example `FC recorded at 03:22 · 117.7°`) with an `Undo` button. One press takes the mark back.
-- **Change the time.** Tap a button that already shows its time (tinted green): the panel `Edit FC` opens. Move the mark with `−10`, `−1`, `+1`, `+10` (seconds); the chart, the phase bar and DTR follow at once as a preview. `Save` records it, ✕ closes without a change. `Remove` needs a second press (`Tap again`) within 5 seconds. The mark buttons still work while the panel is open.
+- `Undo`: one press takes back the mark you just made.
+- `−10`, `−1`, `+1`, `+10`: move the mark by seconds; the chart, the phase bar and DTR follow as a preview. Press `Save` to record it. Each touch of these buttons starts the 30 seconds over; if the time runs out before you save, the mark stays as it was and the screen says `Not saved`.
+- ✕ closes the frame early.
+
+To correct a mark later in the roast, tap a button that already shows its time (tinted green): the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
 
 The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
-A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Batches` tab (section 6).
+A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
 (under 0.4 seconds) is ignored. `Abort batch` (at the top) works the same way; it marks the batch as aborted.
@@ -136,7 +139,7 @@ On a laptop, keys work on the `Roast` tab (not while you type in a box):
 | Enter | Presses the button filled in colour (the next step). Confirms an armed `Drop` or `Abort batch`. Ignored for 0.4 seconds after that button changes |
 | 1 to 6 | Presses the button in that slot (1 = `Charge` … 6 = `Drop`); a dimmed button does nothing |
 | `t` `d` `f` `s` | `TP`, `Dry`, `FC`, `SC` |
-| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. While the panel that edits a mark is open, Esc closes it. After Drop, closes the `Last batch` strip |
+| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. While the frame that corrects a mark shows, Esc closes it. After Drop, closes the `Last batch` strip |
 
 The keys `g`, `n` and `w` of the old version are gone. A button pressed twice in a row by accident runs once.
 
@@ -154,7 +157,7 @@ When you press `Drop` (twice), the `Roast` tab **stays as it is**: no box opens 
 - If something typed and not saved is in the roasted-weight field or in an edit form when it closes (for example you press `Charge`), the screen says `Unsaved changes to batch #NN. Edit it in the Batches tab.` (#NN is the last number of the batch ID).
 - `Details` opens the summary page, titled `Summary`; the button `Back to roast screen` takes you back to the `Roast` tab.
 
-The summary page shows the figures of the batch (times, phases, DTR, and `Weight out` and `Weight loss` once the roasted weight is known), the list `Gas/Air and notes` (or `No gas/air changes or notes`) and the finished chart, with the reference curve if one is set.
+The summary page shows the `Marks` panel to correct marks (as in section 6), the figures of the batch (times, phases, DTR, and `Weight out` and `Weight loss` once the roasted weight is known), the list `Gas/Air and notes` (or `No gas/air changes or notes`) and the finished chart, with the reference curve if one is set.
 It has no row of mark buttons. Under the chart are the small buttons:
 
 | Button | What it does |
