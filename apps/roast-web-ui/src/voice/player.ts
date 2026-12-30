@@ -11,11 +11,11 @@ export function gapBefore(clip: string, previous: string | undefined): number {
   return clip.startsWith('degrees:') ? 0.1 : 0.25;
 }
 
-/** Safari 17+: play although the phone's silent switch is on, as a navigation app does. */
-function playWhenSilenced(): void {
-  const session = (navigator as { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = 'playback';
-}
+/** iPhone and iPad (Safari): the page says how its sound meets that of other apps. Elsewhere sounds mix by themselves. */
+const audioSession = (): { type: string } | undefined => (navigator as { audioSession?: { type: string } }).audioSession;
+
+/** Here silent mode silences the voice as well (the price of `ambient`). */
+export const silentModeMutes = (): boolean => audioSession() !== undefined;
 
 /**
  * Plays one sentence at a time: a chime, then the clips. One that comes while another is spoken waits, and a newer one
@@ -41,7 +41,10 @@ export class VoicePlayer {
   /** Call inside a tap or a key press. */
   unlock(): void {
     if (!this.ctx) {
-      playWhenSilenced();
+      // Over a podcast or music, without stopping it. `playback` would sound in silent mode too, but it pauses the other
+      // app, and is itself cut off when that one plays again.
+      const session = audioSession();
+      if (session) session.type = 'ambient';
       this.ctx = new AudioContext();
       this.ctx.onstatechange = () => {
         // A sentence the browser cut off never ends by itself.

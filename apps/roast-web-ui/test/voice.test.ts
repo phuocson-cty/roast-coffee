@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { changeVoice, fetchClips, fetchVoices, megabytes } from '../src/voice/packs';
-import { gapBefore } from '../src/voice/player';
+import { gapBefore, silentModeMutes, VoicePlayer } from '../src/voice/player';
 import { loadVoiceOn, voiceStatus } from '../src/voice/voiceState';
 
 const answer = (status: number, body: unknown = {}): typeof fetch => async () => new Response(JSON.stringify(body), { status });
@@ -63,4 +63,25 @@ test('pauses: none inside a phrase, a comma before a number, a full stop between
   expect(gapBefore('degrees:200', 'charge_at')).toBe(0);
   expect(gapBefore('degrees:145', 'dry')).toBe(0.1);
   expect(gapBefore('maillard', 'degrees:145')).toBe(0.25);
+});
+
+describe('beside another app that plays (iPhone, iPad)', () => {
+  const unlockWith = (navigator: object): void => {
+    vi.stubGlobal('navigator', navigator);
+    vi.stubGlobal('AudioContext', class { state = 'suspended'; resume = async () => {}; });
+    new VoicePlayer(() => {}).unlock();
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('the voice mixes with it instead of stopping it, and silent mode is mentioned', () => {
+    const audioSession = { type: 'auto' };
+    unlockWith({ audioSession });
+    expect(audioSession.type).toBe('ambient');
+    expect(silentModeMutes()).toBe(true);
+  });
+
+  test('a browser without audio sessions is left alone', () => {
+    unlockWith({});
+    expect(silentModeMutes()).toBe(false);
+  });
 });

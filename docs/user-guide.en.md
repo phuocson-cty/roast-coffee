@@ -93,6 +93,7 @@ The sound button in the top bar (on a phone, beside ☰) says the main events of
 - **What it says:** Charge, the turning point (TP), drying done, first crack coming, FC, and Drop with the total minutes. A chime comes before each sentence, and each is said once per batch. TP is said late, because the software waits for the temperature to rise again before it confirms it.
 - **First crack coming** is an estimate from the temperature and its rate of rise, about a minute ahead. It is said only when `Usual first crack temperature (°C)` is filled in on the `Settings` tab. You still listen for the crack and press `FC`.
 - **A dashed button** means the voice is on but cannot be heard yet, usually after the page was reopened. Tap the screen once.
+- **Listening to a podcast or music** on the same iPhone or iPad: the voice plays over it; the other app keeps playing and does not get quieter by itself. The roast page must be the one on screen (the podcast can run in the background or in the small video window). Silent mode on the device silences the voice too.
 
 With the screen locked or another app in front, the sound may stop: use a tablet that is plugged in, with auto-lock off and the roast page open. Events that were missed are not read out later. Turn the voice on at one device only, to avoid an echo.
 

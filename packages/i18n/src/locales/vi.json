@@ -365,6 +365,7 @@
   "web.voice.turnOn": "Bật giọng đọc",
   "web.voice.turnOff": "Tắt giọng đọc",
   "web.voice.tap": "Chạm để bật lại tiếng",
+  "web.voice.silentMode": "Đã bật giọng đọc. Nếu không nghe thấy, hãy tắt chế độ im lặng của máy.",
   "web.voice.askTitle": "Chưa có giọng tiếng Việt",
   "web.voice.ask": "Tải giọng này về máy Pi (khoảng {size} MB)? Chỉ cần tải một lần.",
   "web.voice.notNow": "Để sau",

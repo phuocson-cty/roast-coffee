@@ -8,6 +8,12 @@ test('RoR of a 10 °C/min ramp is 10', () => {
   expect(computeRor(line(60, (t) => 100 + t / 6), 30)).toBeCloseTo(10, 5);
 });
 
+test('RoR is the same when the times are clock seconds, as in the idle trace', () => {
+  const now = Date.UTC(2026, 11, 30) / 1000;
+  const s = line(60, (t) => 100 + t / 6).map((p) => ({ ...p, t: p.t + now }));
+  expect(computeRor(s, 30)).toBeCloseTo(10, 5);
+});
+
 test('RoR uses only the trailing window', () => {
   const s = [...line(60, () => 100), ...line(30, (t) => 100 + t / 3).map((p) => ({ t: p.t + 60, bt: p.bt }))];
   expect(computeRor(s, 30)).toBeCloseTo(20, 1);
