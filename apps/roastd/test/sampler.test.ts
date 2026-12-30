@@ -24,6 +24,21 @@ test('emits one reading per second with status ok', async () => {
   expect(sampler.device).toEqual({ status: 'ok', driver: 'scripted', profile: 'test', port: '/dev/test', lastReadingAt: 3000 });
 });
 
+test('a timer that fires just before its grid point does not read that second twice', async () => {
+  // Node drops the fraction of a delay, so a tick can come up to 1 ms early: one extra sample moved the rest of the batch 1 s on.
+  class EarlyClock extends FakeClock {
+    override setTimeout(fn: () => void, ms: number): unknown {
+      return super.setTimeout(fn, ms > 1 ? ms - 1 : ms);
+    }
+  }
+  const clock = new EarlyClock(0);
+  const at: number[] = [];
+  const sampler = new Sampler(new ScriptedDriver(clock), TEST_PROFILE, '/dev/test', clock, (_r, t) => at.push(t));
+  await sampler.start();
+  await clock.advance(5000);
+  expect(at).toEqual([1000, 2000, 3000, 4000, 5000]);
+});
+
 test('hung read times out and still ticks at 1 Hz', async () => {
   const { clock, driver, got, sampler } = setup();
   // the first read answers 1.5 s late: it times out at 1.8 s and is still pending at the 2 s tick (no second read

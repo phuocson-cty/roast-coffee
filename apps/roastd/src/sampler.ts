@@ -33,6 +33,8 @@ class TimeoutError extends Error {}
 export class Sampler {
   private readonly opts: SamplerOptions;
   private startMs = 0;
+  /** The last grid point scheduled, counted from the start. */
+  private lastTick = 0;
   private timer: unknown = null;
   private stopped = false;
   private isOpen = false;
@@ -63,6 +65,7 @@ export class Sampler {
   async start(): Promise<void> {
     this.stopped = false;
     this.startMs = this.clock.monotonic();
+    this.lastTick = 0;
     await this.attemptOpen();
     this.schedule();
   }
@@ -81,7 +84,9 @@ export class Sampler {
     if (this.stopped) return;
     const { periodMs } = this.opts;
     const now = this.clock.monotonic();
-    const n = Math.floor((now - this.startMs) / periodMs) + 1;
+    // A timer can fire just before its grid point (Node drops the fraction of a delay): never schedule that point again.
+    const n = Math.max(Math.floor((now - this.startMs) / periodMs), this.lastTick) + 1;
+    this.lastTick = n;
     const due = this.startMs + n * periodMs;
     this.timer = this.clock.setTimeout(() => void this.tick(due), due - now);
   }
