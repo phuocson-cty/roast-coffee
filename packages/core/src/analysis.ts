@@ -21,11 +21,12 @@ export function computeRor(samples: readonly TB[], windowSec: number): number | 
     const s = samples[i]!;
     if (s.t <= from) break;
     if (s.bt === null) continue;
+    const t = s.t - last.t; // small numbers: the squares of clock seconds are too large for a double
     n++;
-    sumT += s.t;
+    sumT += t;
     sumB += s.bt;
-    sumTT += s.t * s.t;
-    sumTB += s.t * s.bt;
+    sumTT += t * t;
+    sumTB += t * s.bt;
   }
   if (n < MIN_ROR_POINTS) return null;
   const denom = n * sumTT - sumT * sumT;
