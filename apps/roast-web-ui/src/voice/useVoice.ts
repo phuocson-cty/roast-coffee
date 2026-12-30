@@ -3,7 +3,7 @@ import { Announcer } from '@roast/client';
 import { t, type Locale } from '@roast/i18n';
 import type { ServerMessage } from '@roast/protocol/browser';
 import { changeVoice, fetchClips, fetchVoices, type VoiceInfo } from './packs';
-import { VoicePlayer } from './player';
+import { silentModeMutes, VoicePlayer } from './player';
 import { loadVoiceOn, VOICE_STORAGE_KEY, voiceStatus, type Loaded, type VoiceStatus } from './voiceState';
 
 export interface VoiceDeps {
@@ -127,6 +127,7 @@ export function useVoice({ locale, enabled, onServer, notify }: VoiceDeps): Voic
       if (got.clips === 'missing') return offer(lang);
       switchTo(true);
       player.current!.say({ key: 'on' });
+      if (silentModeMutes()) notify(t(lang, 'web.voice.silentMode'), 'info');
     },
     [load, notify, offer, switchTo],
   );

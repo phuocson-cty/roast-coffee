@@ -13,6 +13,8 @@ Internet. Making speech on the Pi during a roast would add heavy work to the mac
 - **The device decides what to say** (`packages/client/src/voice.ts`), from the messages it already gets. roastd only adds
   the usual first crack temperature to its snapshot. The notice that first crack is near is not an event: it is not stored,
   exported or mailed.
+- **On an iPhone or iPad it mixes with other apps** (audio session `ambient`), so an operator can follow a podcast and the
+  roast. The first version used `playback`, which sounds in silent mode too but stops the other app and is stopped by it.
 - **What is past is never said:** not after a reload, a reconnection or a phone waking up.
 
 Consequences: changing a sentence means recording it again and publishing a new file. The page is plain HTTP, so it cannot

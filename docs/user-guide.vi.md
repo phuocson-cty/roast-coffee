@@ -94,6 +94,7 @@ Nút loa ở thanh trên cùng (trên điện thoại nằm cạnh ☰) đọc t
 - **Khi nào đọc:** Nạp, qua điểm quay đầu (TP), hạt đã khô, sắp nổ lần 1, FC và Xả (kèm tổng số phút). Mỗi câu có tiếng chuông báo trước, và mỗi câu chỉ đọc một lần trong mẻ. TP được đọc trễ, vì phần mềm phải chờ nhiệt tăng lại mới xác nhận.
 - **Sắp nổ lần 1** là ước tính theo nhiệt độ và tốc độ tăng, báo trước khoảng 1 phút. Câu này chỉ có khi đã điền `Nhiệt độ nổ lần 1 thường gặp (°C)` trong thẻ `Cài đặt`. Vẫn phải nghe tiếng nổ và tự bấm `FC`.
 - **Nút viền nét đứt** nghĩa là đang bật nhưng chưa phát được tiếng, thường là sau khi mở lại trang. Chạm vào màn hình một lần.
+- **Đang nghe podcast hoặc nhạc** trên cùng iPhone hay iPad: giọng đọc phát chồng lên, ứng dụng kia vẫn chạy tiếp và không tự nhỏ tiếng lại. Trang rang phải đang hiện trên màn hình (podcast chạy nền hoặc ở khung video nhỏ đều được). Chế độ im lặng của máy tắt luôn giọng đọc.
 
 Màn hình khoá hoặc chuyển sang ứng dụng khác thì có thể mất tiếng: nên dùng một máy tính bảng cắm sạc, tắt tự khoá và luôn mở trang rang. Sự kiện đã lỡ thì không đọc bù. Chỉ nên bật loa trên một thiết bị để khỏi vọng tiếng.
 

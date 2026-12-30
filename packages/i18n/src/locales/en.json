@@ -365,6 +365,7 @@
   "web.voice.turnOn": "Turn the voice on",
   "web.voice.turnOff": "Turn the voice off",
   "web.voice.tap": "Tap to get the sound back",
+  "web.voice.silentMode": "Voice on. If you hear nothing, turn off silent mode on this device.",
   "web.voice.askTitle": "No English voice yet",
   "web.voice.ask": "Download it to the Pi (about {size} MB)? This is needed only once.",
   "web.voice.notNow": "Not now",
