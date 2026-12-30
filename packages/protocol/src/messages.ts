@@ -20,6 +20,8 @@ export type RoasteryInfo = { name: string; prefix: string; address?: string; con
 export type BatchSettings = {
   defaultWeightKg: number;
   dryEndC: number;
+  /** The bean temperature first crack usually comes at, for the spoken notice about a minute before it. Absent: no notice. */
+  firstCrackC?: number;
   rorWindowSec: number;
   tpRiseC: number;
   tpConsecutive: number;
@@ -41,7 +43,8 @@ export type SettingsPatch = {
   locale?: Locale;
   roastery?: Partial<RoasteryInfo>;
   machine?: Partial<{ profile: string; port: string }>;
-  batch?: Partial<BatchSettings>;
+  /** `firstCrackC: null` removes it. */
+  batch?: Partial<Omit<BatchSettings, 'firstCrackC'>> & { firstCrackC?: number | null };
   smtp?: Partial<SmtpSettings> | null;
   smtpPassword?: string;
 };
@@ -87,6 +90,8 @@ export type Command =
   | { cmd: 'set_roasted_weight'; batchId: string; kg: number }
   /** Edits what the operator named a batch, whatever its state. `weightKg` is the GREEN (input) weight; the roasted one is `set_roasted_weight`. At least one field. */
   | { cmd: 'update_batch'; batchId: string; lot?: string; species?: Species | null; weightKg?: number }
+  /** Moves or adds a mark at `t` seconds after Charge, or takes it away (`t` null). A running batch or a dropped one. The temperature comes from the curve. */
+  | { cmd: 'set_mark'; batchId: string; event: MarkType; t: number | null }
   | { cmd: 'set_overlay'; batchId: string | null }
   | { cmd: 'list_batches'; limit?: number }
   | { cmd: 'get_batch'; batchId: string }
@@ -137,12 +142,22 @@ export interface Snapshot {
   email: { ready: boolean; defaultTo: string | null; queued: number };
   /** The channels the machine profile reads, BT and ET among them, so a client can show one that has no value. */
   channels: ChannelInfo[];
+  /** `batch.firstCrackC` of the settings; null: not set. */
+  firstCrackC: number | null;
+  /** The bean temperature at which this roastd marks Dry End. */
+  dryEndC: number;
   /** What went wrong while roastd started, in English. */
   warnings: string[];
 }
 
 /** One row of the `list_batches` result. */
 export type BatchListItem = BatchMeta & { summary: BatchSummary | null };
+
+/** The `set_mark` result: each mark that changed (a correction can fill in or take away a second one), and who did it. */
+export type SetMarkResult = {
+  by: string;
+  changes: Array<{ type: MarkType; from: RoastEvent | null; to: RoastEvent | null }>;
+};
 
 /** The `get_batch` result. */
 export type BatchData = { meta: BatchMeta; samples: Sample[]; events: RoastEvent[]; summary: BatchSummary | null };
@@ -211,6 +226,7 @@ const settingsPatchSchema = z
       .object({
         defaultWeightKg: z.number().optional(),
         dryEndC: z.number().optional(),
+        firstCrackC: z.number().nullable().optional(),
         rorWindowSec: z.number().optional(),
         tpRiseC: z.number().optional(),
         tpConsecutive: z.number().optional(),
@@ -262,6 +278,7 @@ const commandSchema = z.discriminatedUnion('cmd', [
       weightKg: kg.optional(),
     })
     .refine((c) => c.lot !== undefined || c.species !== undefined || c.weightKg !== undefined, 'nothing to change: give lot, species or weightKg'),
+  z.object({ cmd: z.literal('set_mark'), batchId, event: z.enum(['TP', 'DRY_END', 'FC', 'SC']), t: z.number().positive().nullable() }),
   z.object({ cmd: z.literal('set_overlay'), batchId: batchId.nullable() }),
   z.object({ cmd: z.literal('list_batches'), limit: z.number().int().min(1).max(500).optional() }),
   z.object({ cmd: z.literal('get_batch'), batchId }),

@@ -93,7 +93,7 @@ describe('the dock of the roast screen', () => {
         onNote={() => {}}
         send={async () => ({ ok: true, value: null })}
         onDetails={() => {}}
-        onDiscard={() => {}}
+        onDiscard={() => {}} onError={() => {}}
         draft={untouchedDraft}
         onDraft={() => {}}
         operator="Lan"

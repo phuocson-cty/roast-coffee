@@ -93,7 +93,7 @@ describe('the chip area on the roast screen', () => {
         onNote={() => {}}
         send={async () => ({ ok: true, value: null })}
         onDetails={() => {}}
-        onDiscard={() => {}}
+        onDiscard={() => {}} onError={() => {}}
         draft={untouchedDraft}
         onDraft={() => {}}
         operator="A"
@@ -101,12 +101,12 @@ describe('the chip area on the roast screen', () => {
       />,
     );
 
-  test('it sits in the dock before the note button while a batch runs, with or without a chip', () => {
+  test('it sits in the dock while a batch runs, with or without a chip', () => {
     const quiet = render({ state: 'ROASTING', batch, events: [ev('CHARGE', 0)] });
     const asking = render({ state: 'ROASTING', batch, events: AFTER_TP, live: { at: 0, t: 120, bt: 120, et: 200, ror: 10 } });
     for (const html of [quiet, asking]) {
       expect(html.indexOf('class="chips"')).toBeGreaterThan(html.indexOf('class="dock"'));
-      expect(html.indexOf('class="chips"')).toBeLessThan(html.indexOf('note-slot'));
+      expect(html.indexOf('class="chips"')).toBeLessThan(html.indexOf('class="marks"'));
     }
     expect(quiet).not.toContain('data-chip=');
     expect(asking).toContain('data-chip="material"');

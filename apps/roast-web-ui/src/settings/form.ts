@@ -18,6 +18,8 @@ export interface SettingsForm {
   port: string;
   defaultWeightKg: string;
   dryEndC: string;
+  /** Empty: not set. */
+  firstCrackC: string;
   rorWindowSec: string;
   tpRiseC: string;
   tpConsecutive: string;
@@ -51,6 +53,7 @@ export function formFromSettings(s: PublicSettings): SettingsForm {
     port: s.machine.port,
     defaultWeightKg: String(s.batch.defaultWeightKg),
     dryEndC: String(s.batch.dryEndC),
+    firstCrackC: s.batch.firstCrackC === undefined ? '' : String(s.batch.firstCrackC),
     rorWindowSec: String(s.batch.rorWindowSec),
     tpRiseC: String(s.batch.tpRiseC),
     tpConsecutive: String(s.batch.tpConsecutive),
@@ -81,12 +84,18 @@ export const BATCH_FIELDS = [
   { key: 'tpRiseC', ...BATCH_LIMITS.tpRiseC, error: 'web.set.tpRiseRange' },
   { key: 'tpConsecutive', ...BATCH_LIMITS.tpConsecutive, error: 'web.set.tpConsecutiveRange' },
 ] as const satisfies ReadonlyArray<{
-  key: keyof BatchSettings & keyof SettingsForm;
+  key: Exclude<keyof BatchSettings, 'firstCrackC'> & keyof SettingsForm;
   min: number;
   max: number;
   integer: boolean;
   error: MessageKey;
 }>;
+
+/** The one batch number that may be left empty (null). `undefined`: what is typed is not a valid one. */
+export function firstCrackOf(text: string): number | null | undefined {
+  if (text.trim() === '') return null;
+  return numberIn(text, BATCH_LIMITS.firstCrackC.min, BATCH_LIMITS.firstCrackC.max) ?? undefined;
+}
 
 /** The SMTP port: digits only, within roastd's limits. */
 export function smtpPortOf(text: string): number | null {
@@ -111,6 +120,7 @@ export const FIELD_ORDER: ReadonlyArray<keyof SettingsForm> = [
   'port',
   'defaultWeightKg',
   'dryEndC',
+  'firstCrackC',
   'rorWindowSec',
   'tpRiseC',
   'tpConsecutive',
@@ -143,6 +153,7 @@ export function validateForm(form: SettingsForm): FormErrors {
   for (const { key, min, max, integer, error } of BATCH_FIELDS) {
     if (numberIn(form[key], min, max, integer) === null) e[key] = error;
   }
+  if (firstCrackOf(form.firstCrackC) === undefined) e.firstCrackC = 'web.set.firstCrackRange';
   if (form.emailEnabled) {
     if (form.smtpHost.trim() === '') e.smtpHost = 'onb.hostRequired';
     if (smtpPortOf(form.smtpPort) === null) e.smtpPort = 'onb.smtpPortInvalid';

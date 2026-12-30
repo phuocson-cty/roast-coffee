@@ -12,6 +12,8 @@ import { startServer } from '../src/server.js';
 import { startFakeRoastd, type FakeRoastd } from './fakeRoastd.js';
 
 const TZ = 'Asia/Ho_Chi_Minh';
+/** What the server uses when no zone is given: the zone of the machine running the tests. */
+const MACHINE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const NO_SOCKET = `${process.platform === 'win32' ? '\\\\.\\pipe\\' : '/tmp/'}roast-web-export-no-such-socket-${process.pid}`;
 
@@ -70,6 +72,8 @@ async function setup(withFake = true, allowedHosts: string[] = []) {
     staticDir: process.cwd(),
     allowedHosts,
     pinFile: join(pinDir, 'pin.json'),
+    voicesDir: join(pinDir, 'voices'),
+    voicesUrl: 'http://127.0.0.1:9',
   };
   const server = await startServer(cfg, undefined);
   cleanups.push(async () => {
@@ -109,7 +113,7 @@ test('csv is the Artisan file of the batch', async () => {
   expect(r.headers['cache-control']).toBe('no-store');
   expect(r.headers['x-content-type-options']).toBe('nosniff');
   const text = r.body.toString('utf8');
-  const firstLine = artisanCsv(BATCHES[ID]!, TZ).split('\r\n')[0]!;
+  const firstLine = artisanCsv(BATCHES[ID]!, MACHINE_TZ).split('\r\n')[0]!;
   expect(text.startsWith(firstLine)).toBe(true);
   expect(Number(r.headers['content-length'])).toBe(r.body.length);
 });
@@ -244,6 +248,17 @@ async function handlerServer(fake: FakeRoastd, opts: { maxPng?: number; maxExpor
   });
   return (http.address() as AddressInfo).port;
 }
+
+test('the csv date and time are in the configured time zone, not the machine zone', async () => {
+  const fake = await startFakeRoastd();
+  serveBatches(fake);
+  const port = await handlerServer(fake, {});
+  const r = await call(port, `/api/batches/${ID}/export.csv`);
+  expect(r.status).toBe(200);
+  const firstLine = r.body.toString('utf8').split('\r\n')[0]!;
+  expect(firstLine).toBe(artisanCsv(BATCHES[ID]!, TZ).split('\r\n')[0]);
+  expect(firstLine).toContain('07:30'); // CHARGE is 00:30 UTC
+});
 
 async function waitFor(pred: () => boolean, ms = 3000): Promise<void> {
   const until = Date.now() + ms;

@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import type { RoastEvent, Sample } from '@roast/core';
+import type { MarkType, RoastEvent, Sample } from '@roast/core';
 import { t, type Locale } from '@roast/i18n';
 import type { ChannelInfo } from '@roast/protocol/browser';
 import { chartKeys } from '../chart/channels';
@@ -14,10 +14,11 @@ export interface BatchChartProps {
   locale: Locale;
   tokens: ThemeTokens;
   channels: ChannelInfo[];
+  activeMark?: MarkType | null;
 }
 
 /** The curve of a stored batch: frozen (no projection), no reference, all drawn curves on. The box is sized by the grid. */
-export function BatchChart({ samples, events, locale, tokens, channels }: BatchChartProps) {
+export function BatchChart({ samples, events, locale, tokens, channels, activeMark = null }: BatchChartProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const { width, height } = useElementSize(boxRef);
 
@@ -25,10 +26,10 @@ export function BatchChart({ samples, events, locale, tokens, channels }: BatchC
   const extraKey = extraKeys.join('\u0000');
 
   const model = useMemo(
-    () => buildChartModel({ samples, overlay: null, events, nowT: null, width, height, locale, extraKeys, frozen: true, measure: measureLabel }),
+    () => buildChartModel({ samples, overlay: null, events, nowT: null, width, height, locale, extraKeys, frozen: true, measure: measureLabel, activeMark }),
     // `extraKeys` is rebuilt with `samples` and `channels`; its content (extraKey) is what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [samples, events, width, height, locale, extraKey],
+    [samples, events, width, height, locale, extraKey, activeMark],
   );
   const curves = useMemo<CurveVisibility>(() => ({ bt: true, et: true, ror: true, overlay: false, gas: true, air: true, extras: extraKeys }), [extraKey]); // eslint-disable-line react-hooks/exhaustive-deps
 

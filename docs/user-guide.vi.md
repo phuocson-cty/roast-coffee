@@ -37,7 +37,8 @@ dùng điện thoại thì xếp từ trên xuống. Xoay máy giữa mẻ khôn
   đầu mẻ, biểu đồ hiện vài phút gần nhất của máy rang để bạn thấy máy đang chạy. Thông báo hiện đè lên phần trên biểu đồ; chạm vào để tắt.
 - **Phần phía trên hàng nút** đổi theo lúc rang:
   - Chưa rang (và sau khi Xả): **mẻ tiếp theo**, gồm ba nút `Robusta`, `Arabica`, `Liberica`, ô nguyên liệu, ô khối lượng (kg) và nút ghi tên người rang. Xem mục 3.
-  - Đang rang: câu hỏi chờ (mục 3) và nút `Ghi chú` (trên điện thoại chỉ có hình ✎).
+  - Đang rang: câu hỏi chờ hoặc khung sửa mốc (mục 3). Khi không có gì để hỏi hay sửa thì phần này không hiện, biểu đồ chiếm luôn chỗ đó.
+- **Nút `Ghi chú`** (chỉ khi đang rang) nằm ở góc dưới bên phải biểu đồ.
 - **Hàng nút đánh dấu** ở dưới cùng (mục 4): sáu nút luôn ở cùng chỗ (điện thoại xếp hai hàng, mỗi hàng ba nút), nút tô màu là bước thường làm tiếp theo.
 
 Trong một mẻ, đường RoR, ô `RoR BT` và đường dự báo chỉ hiện sau TP, vì trước đó nhiệt độ còn đang hạ.
@@ -56,9 +57,9 @@ Nếu đồng hồ máy Pi chưa đồng bộ, phần này cảnh báo: ngày tr
 **2. Nạp.** Bấm `Nạp` đúng lúc cho hạt vào máy. Một lần bấm là đủ: không có ô nào mở ra, và mẻ dùng các giá trị đang hiện trong phần mẻ tiếp theo. Để trống nguyên liệu không bao giờ chặn việc Nạp. Chỉ khối lượng không phải là số, hoặc nằm ngoài 0,1 đến 100 kg, mới chặn, và màn hình nói lý do (`Nhập một số (ví dụ 12,5)`). Mọi lần bấm `Nạp` trong vòng 2 giây sau khi màn hình vừa chuyển sang chờ hoặc sang sau Xả đều bị bỏ qua, kể cả lần bấm đầu tiên, để một cú chạm thừa không bắt đầu mẻ mới; màn hình nhắc `Chờ 2 giây rồi bấm Nạp lại`.
 
 **3. Trong khi rang.** **TP** (điểm nhiệt hạt quay đầu) được đánh dấu tự động khi nhiệt đã hạ rồi bắt đầu lên, và **Khô** (Dry End) được
-đánh dấu khi nhiệt đạt mức đã cài trong thẻ `Cài đặt`. Bạn vẫn tự bấm `TP` hoặc `Khô` được khi chưa có; mỗi nút chỉ đánh dấu một lần, rồi nút ghi giờ đã đánh dấu.
+đánh dấu khi nhiệt đạt mức đã cài trong thẻ `Cài đặt`. Bạn vẫn tự bấm `TP` hoặc `Khô` được khi chưa có; mỗi nút chỉ đánh dấu một lần, rồi nút ghi giờ đã đánh dấu. Bấm nhầm thì xem cách sửa ở cuối bước 6.
 
-**4. Ghi chú.** Bấm `Ghi chú` (✎ trên điện thoại): ô ghi mở ra phía trên, đè lên biểu đồ. Gõ rồi bấm `Thêm`, hoặc nhấn Enter. Ghi xong ô tự đóng. Bấm ra ngoài hoặc bấm lại nút thì ô đóng mà chữ vẫn còn; nút có chấm đỏ để nhắc.
+**4. Ghi chú.** Bấm `Ghi chú` ở góc dưới bên phải biểu đồ: ô ghi mở ra phía trên nút, đè lên biểu đồ. Gõ rồi bấm `Thêm`, hoặc nhấn Enter. Ghi xong ô tự đóng. Bấm ra ngoài hoặc bấm lại nút thì ô đóng mà chữ vẫn còn; nút có chấm đỏ để nhắc.
 Ghi chú chưa gửi được, hoặc chưa kịp gửi khi Xả, vẫn còn trong ô: đến mẻ sau bấm `Ghi chú` sẽ thấy.
 Gas và gió hiện chưa ghi được trên màn hình này.
 
@@ -69,17 +70,39 @@ Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 
 **6. First Crack và Second Crack.** Nghe tiếng nổ đầu thì bấm `FC`; thời gian phát triển bắt đầu tính. Nghe tiếng nổ thứ hai thì bấm `SC`.
 
+**Bấm nhầm một mốc?** Ngay sau khi bạn bấm `TP`, `Khô`, `FC` hoặc `SC`, phần phía trên hàng nút đổi thành khung sửa mốc trong 30 giây, rồi tự tắt. Trong khung có tên mốc, giờ và nhiệt độ:
+
+- `Hoàn tác`: bấm một lần là bỏ mốc vừa bấm.
+- `−10`, `−1`, `+1`, `+10`: dời mốc theo giây; biểu đồ, thanh giai đoạn và DTR đổi theo để bạn xem trước. Bấm `Lưu` để ghi. Mỗi lần chạm vào các nút này, 30 giây được tính lại từ đầu; hết giờ mà chưa lưu thì mốc giữ nguyên và màn hình báo `Chưa lưu`.
+- ✕ đóng khung sớm.
+
+Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút mốc có hình cây bút ✎ để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
+
+Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
+Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
+
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
 qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
 
 **8. Cân.** Sau khi Xả, gõ khối lượng sau rang vào ô trong dải `Mẻ vừa xong` (mục 5), hoặc nhập sau ở thẻ `Mẻ rang` (mục 6). Không có ô nào tự mở ra khi Xả.
+
+### Giọng đọc
+
+Nút loa ở thanh trên cùng (trên điện thoại nằm cạnh ☰) đọc to các sự kiện chính của mẻ rang, bằng ngôn ngữ của màn hình. Nút chỉ có tác dụng trên thiết bị vừa bấm và mặc định là tắt; thiết bị nhớ lựa chọn của mình.
+
+- **Lần đầu bật**, nếu máy Pi chưa có giọng của ngôn ngữ đang dùng thì màn hình hỏi có tải không, kèm dung lượng. Chỉ tải một lần cho cả xưởng; máy Pi cần Internet lúc tải, còn khi rang thì không.
+- **Khi nào đọc:** Nạp, qua điểm quay đầu (TP), hạt đã khô, sắp nổ lần 1, FC và Xả (kèm tổng số phút). Mỗi câu có tiếng chuông báo trước, và mỗi câu chỉ đọc một lần trong mẻ. TP được đọc trễ, vì phần mềm phải chờ nhiệt tăng lại mới xác nhận.
+- **Sắp nổ lần 1** là ước tính theo nhiệt độ và tốc độ tăng, báo trước khoảng 1 phút. Câu này chỉ có khi đã điền `Nhiệt độ nổ lần 1 thường gặp (°C)` trong thẻ `Cài đặt`. Vẫn phải nghe tiếng nổ và tự bấm `FC`.
+- **Nút viền nét đứt** nghĩa là đang bật nhưng chưa phát được tiếng, thường là sau khi mở lại trang. Chạm vào màn hình một lần.
+
+Màn hình khoá hoặc chuyển sang ứng dụng khác thì có thể mất tiếng: nên dùng một máy tính bảng cắm sạc, tắt tự khoá và luôn mở trang rang. Sự kiện đã lỡ thì không đọc bù. Chỉ nên bật loa trên một thiết bị để khỏi vọng tiếng.
 
 ## 4. Các nút và phím
 
 Dưới cùng màn hình là **một hàng sáu nút đánh dấu, luôn đúng thứ tự này và đúng chỗ này** (trên điện thoại là hai hàng: `Nạp` `TP` `Khô` / `FC` `SC` `Xả`). Chúng không bao giờ dời chỗ hay bị thay bằng nút khác; chỉ có trạng thái đổi:
 
 - nút chưa dùng được lúc này thì **chữ xám**;
-- dấu đã đánh rồi thì **nền xanh nhạt và hiện giờ** ngay trên nút;
+- dấu đã đánh rồi thì **nền xanh nhạt và hiện giờ** ngay trên nút; đang rang thì chạm vào để sửa mốc (mục 3);
 - nút bước tiếp theo thì **tô màu** (cả màn hình chỉ có một nút tô màu này).
 
 | Vị trí | Nút | Phím |
@@ -108,7 +131,7 @@ Các nút còn lại nằm **trên cùng** (trên điện thoại nằm trong �
 | Đang rang | `Hủy mẻ` |
 | Sau khi Xả | `Gửi email` (chỉ khi đã cài email, và khi đó đứng đầu), `Đặt mẻ mẫu`, `Mẻ trước` |
 
-`Hủy mẻ` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` phía trên hàng nút (mục 3).
+`Hủy mẻ` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` trên biểu đồ (mục 3).
 Enter chỉ bấm nút đánh dấu đang tô màu, không bao giờ bấm `Gửi email`.
 
 Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi đang gõ trong ô):
@@ -118,7 +141,7 @@ Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi 
 | Enter | Bấm nút đang tô màu (bước tiếp theo). Xác nhận `Xả` hoặc `Hủy mẻ` đang chờ. Bị bỏ qua trong 0,4 giây sau khi nút tô màu vừa đổi |
 | 1 đến 6 | Bấm nút ở vị trí đó (1 = `Nạp` … 6 = `Xả`); nút đang mờ thì không làm gì |
 | `t` `d` `f` `s` | `TP`, `Khô`, `FC`, `SC` |
-| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
+| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Khi khung sửa mốc đang hiện, Esc đóng khung. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
 
 Các phím `g`, `n`, `w` của bản cũ không còn. Lỡ bấm một nút hai lần liền nhau thì nó chỉ chạy một lần.
 
@@ -136,7 +159,7 @@ Bấm `Xả` (hai lần) thì thẻ `Rang` **ở nguyên chỗ**: không có ô 
 - Nếu còn chữ chưa lưu trong ô khối lượng sau rang hoặc trong ô sửa khi nó bị đóng (ví dụ bạn bấm `Nạp`), màn hình nhắc `Chưa lưu thay đổi của mẻ #NN. Sửa lại ở tab Mẻ rang.` (#NN là số cuối của mã mẻ).
 - `Chi tiết` mở trang tổng kết, đầu trang ghi `Tổng kết mẻ rang`; nút `Về màn hình rang` đưa bạn về thẻ `Rang`.
 
-Trang tổng kết cho thấy các số của mẻ (thời gian, các giai đoạn, DTR, và `Khối lượng ra` cùng `Hao hụt` khi đã biết khối lượng sau rang), danh sách `Gas/Gió và ghi chú` (hoặc dòng `Không có thay đổi gas/gió hay ghi chú`) và biểu đồ đã chốt, kèm đường mẻ mẫu nếu có chọn.
+Trang tổng kết cho thấy khung `Các mốc` để sửa mốc (như ở mục 6), các số của mẻ (thời gian, các giai đoạn, DTR, và `Khối lượng ra` cùng `Hao hụt` khi đã biết khối lượng sau rang), danh sách `Gas/Gió và ghi chú` (hoặc dòng `Không có thay đổi gas/gió hay ghi chú`) và biểu đồ đã chốt, kèm đường mẻ mẫu nếu có chọn.
 Trang không có hàng nút đánh dấu. Dưới biểu đồ là các nút nhỏ:
 
 | Nút | Làm gì |
@@ -162,6 +185,8 @@ ví dụ `đã cân 2/3` (2 trong 3 mẻ đã rang xong có khối lượng), v�
 
 **Mở một mẻ** sẽ hiện biểu đồ, các số, `Gas/Gió và ghi chú` và các thao tác sau:
 
+- **Sửa mốc.** Khung `Các mốc` có cho mẻ đã rang xong: `TP`, `Khô`, `FC`, `SC`, mỗi mốc có nút `Sửa`, hoặc `Thêm` nếu chưa có. Kéo thanh trượt hoặc bấm `−10`, `−1`, `+1`, `+10` (giây); biểu đồ đổi theo, thời gian phát triển và DTR hiện số mới cạnh số `đang lưu`. Bấm `Lưu`, `Hủy`, hoặc `Bỏ mốc` (hai lần).
+  Khi dời `FC` ra sau mà mẻ chưa có `Khô`, mốc này ghi `tự điền khi lưu`. Lưu xong, khung cho biết ai sửa, giá trị cũ và giá trị mới; các thay đổi này cũng được lưu trong lịch sử của mẻ. Tệp tải về và báo cáo gửi sau đó dùng số mới; email đã gửi thì không đổi.
 - **Sửa mẻ.** Khung `Sửa mẻ` có cho mọi mẻ, kể cả mẻ đang rang: chọn `Loại cà phê` (bấm lại nút đang chọn, hoặc `Chưa chọn`, để bỏ chọn), sửa `Nguyên liệu` (không được để trống) và `Khối lượng nhân xanh (kg)`
   (khối lượng hạt cho vào máy, không phải khối lượng sau rang), rồi bấm `Lưu`. Mọi thay đổi được lưu lại cùng người sửa, lúc sửa và giá trị cũ; chưa có màn hình nào xem lịch sử này.
 - **Khối lượng sau rang.** Nhập khối lượng vào ô `Khối lượng sau rang (kg)` rồi bấm `Lưu khối lượng`. Hao hụt và thanh tổng của ngày cập nhật ngay. Sau này bạn vẫn sửa lại được theo cách đó.
@@ -193,7 +218,7 @@ Khi máy Pi không nhận một lần bấm (ví dụ `SC` trước First Crack)
 **Lần đầu.** Trên máy mới, hoặc sau khi đặt lại, mọi thẻ hiện dòng `Chưa hoàn tất cài đặt, nên máy rang có thể chưa được ghi lại.` Bấm `Mở cài đặt`, điền ít nhất tên cơ sở rang và tiền tố mã mẻ, rồi chọn máy rang và cổng, rồi bấm `Lưu cài đặt`.
 
 Thẻ này cho bạn xem và đổi cài đặt ngay trên trình duyệt. Thẻ **cần mã PIN** (mục 9):
-lần đầu mở thẻ trong một kết nối, màn hình hỏi mã PIN. Nếu bạn hủy, thẻ chỉ ghi `Cài đặt được bảo vệ bằng mã PIN. Nhập mã PIN để xem và thay đổi.` kèm nút `Mở khoá`; khung `Thiết bị này` vẫn dùng được.
+lần đầu mở thẻ trong một kết nối, màn hình hỏi mã PIN. Nếu bạn hủy, thẻ chỉ ghi `Cài đặt được bảo vệ bằng mã PIN. Nhập mã PIN để xem và thay đổi.` kèm nút `Mở khoá`; khung `Thiết bị này` và `Giọng đọc` vẫn dùng được.
 
 Biểu mẫu gồm các khung dưới đây và **một** nút `Lưu cài đặt` ở cuối. Ô nhập sai thì có chữ đỏ ngay dưới ô (ví dụ `Khối lượng từ 0,1 đến 100 kg`) và nút chưa bấm được
 cho đến khi bạn sửa xong. Khi còn thay đổi chưa lưu, cạnh nút hiện `Có thay đổi chưa lưu`; chuyển sang thẻ khác rồi quay lại không làm mất chữ bạn đã gõ. Chỉ những ô bạn đã sửa mới được gửi đi.
@@ -204,8 +229,9 @@ cho đến khi bạn sửa xong. Khi còn thay đổi chưa lưu, cạnh nút hi
   Khi chưa có thông tin cơ sở rang (máy mới, hoặc ngay sau khi đặt lại), chưa lưu được gì cho đến khi tên và tiền tố hợp lệ: `Nhập tên cơ sở rang`, `Tiền tố gồm 1 đến 8 ký tự A-Z hoặc 0-9`.
 - **`Máy rang`**: ô `Máy rang` chọn loại máy trong danh sách. Không thấy máy của bạn thì chọn `Không thấy máy của tôi` rồi gõ mã loại máy (xem dòng gợi ý dưới ô, dành cho kỹ thuật viên).
   Với máy thật có thêm ô `Cổng kết nối`: chọn cổng USB trong danh sách, hoặc `Nhập đường dẫn…` để gõ tay; không có cổng nào thì hiện `Không thấy cổng nối tiếp nào`. Máy mô phỏng không có cổng nên ô này ẩn.
-- **`Mặc định mỗi mẻ`**: năm số là `Khối lượng mỗi mẻ mặc định (kg)`, `Nhiệt độ Dry End (°C)`, `Cửa sổ tính RoR (giây)`, `Mức tăng nhận điểm TP (°C)` và `Số lần đọc liên tiếp nhận điểm TP`. Hai ô cuối có dòng giải thích ngay dưới ô.
+- **`Mặc định mỗi mẻ`**: sáu số là `Khối lượng mỗi mẻ mặc định (kg)`, `Nhiệt độ Dry End (°C)`, `Nhiệt độ nổ lần 1 thường gặp (°C)` (cho giọng đọc, để trống được), `Cửa sổ tính RoR (giây)`, `Mức tăng nhận điểm TP (°C)` và `Số lần đọc liên tiếp nhận điểm TP`. Hai ô cuối có dòng giải thích ngay dưới ô.
 - **`Email`**: xem ngay dưới.
+- **`Giọng đọc`**: tải về hoặc xoá giọng của từng ngôn ngữ trên máy Pi. Có tác dụng ngay, không cần bấm `Lưu cài đặt`, và không cần mã PIN của thẻ này.
 - **`Thiết bị này`** và **`Đặt lại`**: xem mục 9.
 
 **Khung `Email`.** Đánh dấu ô `Gửi email từ cơ sở rang này` thì các ô email mới hiện ra: `Máy chủ SMTP`, `Cổng SMTP`, `Kết nối bảo mật (SSL/TLS)`, `Tài khoản SMTP`, `Địa chỉ gửi (From)`, `Mật khẩu ứng dụng`, `Người nhận mặc định` và `Email quản lý` (mục 10). Không gửi email thì cứ để ô này không đánh dấu.
@@ -276,7 +302,7 @@ Từng bước:
 3. Gõ `RESET` vào ô `Gõ RESET để xác nhận` (không phân biệt chữ hoa thường). Nút `Đặt lại` chỉ bấm được khi từ gõ đúng. Muốn thôi thì bấm `Hủy` hoặc Esc.
 4. Bấm `Đặt lại`. Màn hình báo `Đã đặt lại cài đặt. Hãy cài đặt lại, bắt đầu từ tên cơ sở rang.` (kèm `roastd đang khởi động lại…` nếu máy rang hoặc một ngưỡng của mẻ phải đổi lại). Màn hình chuyển sang tiếng Việt, các mặc định mỗi mẻ hiện giá trị mặc định, còn phần cơ sở rang và email thì trống; dải `Chưa hoàn tất cài đặt, nên máy rang có thể chưa được ghi lại.` hiện trên mọi thẻ, và bạn điền lại cơ sở rang, bắt đầu từ tên.
 
-Cụ thể, đặt lại đưa về mặc định: ngôn ngữ mặc định của xưởng (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp) và cài đặt email kèm mật khẩu.
+Cụ thể, đặt lại đưa về mặc định: ngôn ngữ mặc định của xưởng (tiếng Việt), thông tin cơ sở rang (tên, tiền tố, địa chỉ, liên hệ, logo; tệp logo vẫn nằm trên máy Pi), máy rang và cổng (máy mô phỏng), các giá trị mặc định mỗi mẻ (15 kg, Dry End 150 °C, RoR 30 giây, nhận điểm TP khi tăng 1,0 °C trong 5 lần đọc liên tiếp, không có nhiệt độ nổ lần 1) và cài đặt email kèm mật khẩu.
 Mọi mẻ rang, mẫu đo, tệp xuất, nhật ký, mẻ mẫu, tên người rang, mã PIN, kiểu hiển thị và ngôn ngữ của từng thiết bị đều giữ nguyên. Không có cách hoàn tác: các giá trị cũ không được sao lưu trước.
 Email đang chờ gửi sẽ báo thất bại (vì email không còn được cài).
 

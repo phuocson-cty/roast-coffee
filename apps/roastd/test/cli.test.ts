@@ -64,6 +64,8 @@ const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
   email: { ready: false, defaultTo: null, queued: 0 },
   summary: null,
   channels: [],
+  firstCrackC: null,
+  dryEndC: 150,
   warnings: [],
   ...over,
 });

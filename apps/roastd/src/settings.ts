@@ -134,6 +134,11 @@ export function applyPatch(file: string, patch: SettingsPatch, ctx: { profiles: 
   mergeSection(raw, 'roastery', patch.roastery);
   mergeSection(raw, 'machine', patch.machine);
   mergeSection(raw, 'batch', patch.batch);
+  // An emptied first crack temperature removes the key.
+  if (patch.batch?.firstCrackC === null && isPlainObject(raw.batch)) {
+    const { firstCrackC: _cleared, ...rest } = raw.batch;
+    raw.batch = rest;
+  }
   if (patch.smtp === null) delete raw.smtp;
   else {
     mergeSection(raw, 'smtp', patch.smtp);

@@ -977,3 +977,38 @@ test('a backup skipped because the clock is not synced is logged once', async ()
   await clock.advance(61 * 60_000);
   expect(logs.filter((l) => l.includes('backup skipped'))).toHaveLength(1);
 });
+
+// ---- set_mark ----------------------------------------------------------------------------
+
+test('set_mark tells every client, and rewrites the files: the chart waits while another batch roasts', async () => {
+  const h = make();
+  await h.daemon.start();
+  const { batchId: id } = okValue(await h.daemon.handle({ cmd: 'start_batch', lot: 'A', weightKg: 15 }, 'Lan')) as { batchId: string };
+  await h.clock.advance(20_000);
+  okValue(await h.daemon.handle({ cmd: 'mark', event: 'FC' }, 'Lan'));
+  h.snaps.length = 0;
+  okValue(await h.daemon.handle({ cmd: 'set_mark', batchId: id, event: 'FC', t: null }, 'Lan'));
+  expect(h.snaps).toHaveLength(1);
+  expect(h.snaps[0]!.snapshot).toMatchObject({ state: 'ROASTING', dryEndC: h.config.batch.dryEndC });
+  expect(h.snaps[0]!.snapshot.events.some((e) => e.type === 'FC')).toBe(false);
+  okValue(await h.daemon.handle({ cmd: 'mark', event: 'FC' }, 'Lan'));
+  await h.clock.advance(20_000);
+  okValue(await h.daemon.handle({ cmd: 'drop' }, 'Lan'));
+
+  const file = (ext: string) => join(h.config.paths.logsDir, `${id}.${ext}`);
+  await until(() => existsSync(file('png')), 'the first export');
+  const clear = () => ['csv', 'json', 'png'].forEach((ext) => rmSync(file(ext)));
+  clear();
+  okValue(await h.daemon.handle({ cmd: 'set_mark', batchId: id, event: 'FC', t: 25 }, 'Lan'));
+  await until(() => existsSync(file('png')), 'the chart redrawn at once');
+  clear();
+
+  okValue(await h.daemon.handle({ cmd: 'start_batch', lot: 'B', weightKg: 15 }, 'Lan'));
+  await h.clock.advance(3000);
+  okValue(await h.daemon.handle({ cmd: 'set_mark', batchId: id, event: 'FC', t: 30 }, 'Lan'));
+  await until(() => existsSync(file('json')), 'the data files');
+  expect(existsSync(file('csv'))).toBe(true);
+  expect(existsSync(file('png'))).toBe(false);
+  okValue(await h.daemon.handle({ cmd: 'abort' }, 'Lan'));
+  await until(() => existsSync(file('png')), 'the chart, once the roast ended');
+});

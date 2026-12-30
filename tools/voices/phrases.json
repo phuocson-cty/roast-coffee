@@ -1,0 +1,30 @@
+{
+  "ranges": { "degrees": [50, 260], "total": [1, 40] },
+  "vi": {
+    "on": "Đã bật giọng đọc.",
+    "charge": "Bắt đầu mẻ mới.",
+    "charge_at": "Nạp hạt ở",
+    "tp": "Đã qua điểm quay đầu.",
+    "dry": "Hạt đã khô.",
+    "maillard": "Sang giai đoạn Maillard.",
+    "soon": "Chú ý, sắp nổ lần một. Còn khoảng một phút.",
+    "fc": "Nổ lần một.",
+    "drop": "Chúc mừng, mẻ rang đã hoàn thành.",
+    "degrees": "{n} độ.",
+    "total": "Tổng thời gian {n} phút."
+  },
+  "en": {
+    "on": "Voice is on.",
+    "charge": "New batch.",
+    "charge_at": "Charged at",
+    "tp": "Turning point.",
+    "dry": "Drying done.",
+    "maillard": "Maillard phase.",
+    "soon": "Heads up. First crack in about one minute.",
+    "fc": "First crack.",
+    "drop": "Well done, batch complete.",
+    "degrees": "{n} degrees.",
+    "total": "Total time {n} minutes.",
+    "total:1": "Total time one minute."
+  }
+}

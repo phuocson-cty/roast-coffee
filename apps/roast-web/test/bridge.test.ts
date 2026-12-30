@@ -34,6 +34,8 @@ async function setup(withFake = true, allowedHosts: string[] = [], maxClients?: 
     staticDir: process.cwd(),
     allowedHosts,
     pinFile: join(pinDir, 'pin.json'),
+    voicesDir: join(pinDir, 'voices'),
+    voicesUrl: 'http://127.0.0.1:9',
     maxClients,
     pingMs,
   };

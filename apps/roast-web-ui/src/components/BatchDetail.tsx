@@ -7,12 +7,14 @@ import { errorText } from '../app/errorText';
 import { detailActions } from '../review/detailActions';
 import { afterSave, nextLoad, type Load } from '../review/detailState';
 import { createLatest } from '../review/latest';
+import { previewEvents } from '../review/markEdit';
 import { summaryHeading, timelineLines } from '../review/summaryModel';
 import type { ThemeTokens } from '../theme/tokens';
 import { BatchChart } from './BatchChart';
 import { BatchFields } from './BatchFields';
 import { EmailBox } from './EmailBox';
 import { ExportLinks } from './ExportLinks';
+import { MarkList, type MarkEditing } from './MarkList';
 import { SummaryTable } from './SummaryTable';
 import { WeightBox } from './WeightBox';
 
@@ -109,6 +111,15 @@ export function BatchDetail({ batchId, view, send, notify, tokens, timeZone, ref
   const loading = load.kind === 'loading' || (load.kind === 'ready' && data === null);
   const lines = useMemo(() => (data ? timelineLines(data.summary ?? summarize(data.meta, data.events), locale) : []), [data, locale]);
 
+  // The mark being corrected, for this batch only; the chart shows the batch as it would be saved.
+  const [marking, setMarking] = useState<(MarkEditing & { batchId: string }) | null>(null);
+  const editing = marking?.batchId === batchId ? marking : null;
+  const dryEndC = view.snapshot?.dryEndC ?? null;
+  const shownEvents = useMemo(() => {
+    if (!data || !editing) return data?.events ?? [];
+    return previewEvents({ events: data.events, samples: data.samples, endT: data.events.find((e) => e.type === 'DROP')?.t ?? 0 }, editing.type, editing.at, dryEndC, false);
+  }, [data, editing, dryEndC]);
+
   const head = data ? summaryHeading(data.meta, timeZone) : null;
   const actions = data ? detailActions(data.meta, view.email.ready) : null;
   const isRef = data !== null && view.snapshot?.overlay?.batchId === data.meta.id;
@@ -143,6 +154,19 @@ export function BatchDetail({ batchId, view, send, notify, tokens, timeZone, ref
       {data && actions && (
         <>
           <div className="bd-side sum-side">
+            {data.meta.status === 'dropped' && (
+              <MarkList
+                key={batchId}
+                locale={locale}
+                data={data}
+                shown={shownEvents}
+                editing={editing}
+                onEditing={(e) => setMarking(e && { ...e, batchId })}
+                dryEndC={dryEndC}
+                send={send}
+                onSaved={saved}
+              />
+            )}
             {data.summary ? (
               <SummaryTable summary={data.summary} meta={data.meta} locale={locale} />
             ) : (
@@ -181,7 +205,7 @@ export function BatchDetail({ batchId, view, send, notify, tokens, timeZone, ref
             </section>
           </div>
           <div className="bd-main">
-            <BatchChart samples={data.samples} events={data.events} locale={locale} tokens={tokens} channels={view.channels} />
+            <BatchChart samples={data.samples} events={shownEvents} activeMark={editing?.type ?? null} locale={locale} tokens={tokens} channels={view.channels} />
             <div className="bd-actions">
               {data.meta.status === 'roasting' && <p className="card bact bact-hint">{t(locale, 'web.batches.roastingHint')}</p>}
               {actions.weight && (

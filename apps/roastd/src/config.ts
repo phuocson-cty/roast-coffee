@@ -52,6 +52,7 @@ export const configSchema = z.object({
     .object({
       defaultWeightKg: limited(BATCH_LIMITS.defaultWeightKg).default(15),
       dryEndC: limited(BATCH_LIMITS.dryEndC).default(150),
+      firstCrackC: limited(BATCH_LIMITS.firstCrackC).optional(),
       rorWindowSec: limited(BATCH_LIMITS.rorWindowSec).default(30),
       tpRiseC: limited(BATCH_LIMITS.tpRiseC).default(1.0),
       tpConsecutive: limited(BATCH_LIMITS.tpConsecutive).default(5),

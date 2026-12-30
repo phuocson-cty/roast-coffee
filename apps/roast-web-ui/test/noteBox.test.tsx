@@ -9,7 +9,7 @@ const render = (over: Partial<Parameters<typeof NoteBox>[0]> = {}): string =>
 describe('NoteBox', () => {
   test('a button named after the note, and a field limited to NOTE_MAX with Add, in the screen language', () => {
     const html = render();
-    expect(html).toMatch(/class="btn note-open" aria-label="Ghi chú" aria-expanded="false"/);
+    expect(html).toMatch(/class="btn note-open" aria-expanded="false"[^>]*>Ghi chú</);
     expect(html).toContain(`maxLength="${NOTE_MAX}"`);
     expect(html).toContain('Thêm');
     expect(render({ locale: 'en' })).toContain('>Add<');
