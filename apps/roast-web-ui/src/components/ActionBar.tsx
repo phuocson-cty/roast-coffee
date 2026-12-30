@@ -22,7 +22,7 @@ export interface ActionBarProps {
  * The mark bar: six buttons, always in the same order (Charge, TP, Dry, FC, SC, Drop) and the same place at the bottom of
  * the screen. Only the flags change between states, so a button never moves. The next expected mark has the accent fill (the
  * only one on the screen); a mark that cannot be pressed now is quiet; a mark already made is tinted and shows its time,
- * and while the batch roasts a tap on it opens its correction.
+ * and while the batch roasts it has a small pencil: a tap on it opens its correction.
  */
 export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, onEdit, editing = null }: ActionBarProps) {
   const armedPill = flow.mode === 'confirm' ? flow.armed?.pill : undefined;
@@ -60,6 +60,12 @@ export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, 
               }}
             >
               <span>{t(locale, `web.pill.${p.id}` as MessageKey)}</span>
+              {/* Says that a tap corrects this mark. */}
+              {mark && (
+                <span className="mark-pen" aria-hidden="true">
+                  ✎
+                </span>
+              )}
               {armed ? <small>{t(locale, 'web.confirm.again')}</small> : p.done && p.at !== null ? <small className="num">{fmt.elapsed(p.at)}</small> : null}
             </button>
           );

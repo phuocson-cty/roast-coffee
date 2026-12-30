@@ -34,7 +34,7 @@ const SPECIES_LABEL: Record<Species, MessageKey> = {
 
 /**
  * The question that waits, in the dock: one at a time (the first of `chipsFor`; the next appears once it is answered). The dock
- * has a fixed height (the CSS), so nothing around moves; the editor opens upward over the chart, out of the layout. A chip
+ * takes its height from the chart only while it has something to show (the CSS), and the mark bar never moves; the editor opens upward over the chart, out of the layout. A chip
  * appears without taking focus and without a sound, and nothing is recorded until the operator taps a button. Chips come and
  * go with `chipsFor` (after TP, before FC, below QUIET_BT_C). Made anew for each batch, so its answers start from what that
  * batch remembers.

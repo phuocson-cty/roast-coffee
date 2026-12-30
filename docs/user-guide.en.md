@@ -36,7 +36,8 @@ phone, everything is stacked from top to bottom. Turning the device in the middl
   reference batch; the colour key is along the top of the chart. Before a batch starts it shows the roaster's last minutes, so you can see it is alive. Messages appear over the top of the chart; tap one to close it.
 - **The area above the mark buttons** changes with the stage:
   - Before a batch (and after Drop): the **next batch**, with the three buttons `Robusta`, `Arabica`, `Liberica`, the material field, the weight field (kg) and the button with the roaster's name. See section 3.
-  - While roasting: the question that waits (section 3) and the `Note` button (just ✎ on a phone).
+  - While roasting: the question that waits, or the frame that corrects a mark (section 3). With nothing to ask or correct it is not there, and the chart takes its place.
+- **The `Note` button** (only while roasting) is in the lower right corner of the chart.
 - **The mark buttons** along the bottom (section 4): six buttons that always stay in the same place (on a phone, two rows of three); the one filled in colour is the usual next step.
 
 During a batch the RoR curve, the `RoR BT` card and the forecast line appear only after TP, because the temperature is still falling before it.
@@ -57,7 +58,7 @@ If the Pi's clock is not synced, this area warns you: the date in the batch ID m
 **3. While roasting.** **TP** (the turning point) is marked by itself once the bean temperature has dropped and started to rise, and **Dry**
 (dry end) when it reaches the temperature set in `Settings`. You can still press `TP` or `Dry` yourself while it is not marked; each button marks once, and then shows the time it was marked. For a wrong press, see the end of step 6.
 
-**4. Notes.** Press `Note` (✎ on a phone): the note field opens upward, over the chart. Type and press `Add`, or press Enter. Once recorded, the field closes. Press outside it, or the button again, to close it and keep the text; a red dot on the button reminds you.
+**4. Notes.** Press `Note` in the lower right corner of the chart: the note field opens above the button, over the chart. Type and press `Add`, or press Enter. Once recorded, the field closes. Press outside it, or the button again, to close it and keep the text; a red dot on the button reminds you.
 A note that could not be sent, or was not sent before Drop, stays in the field: press `Note` in the next batch to find it.
 Gas and air cannot be recorded on this screen for now.
 
@@ -74,7 +75,7 @@ Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 - `−10`, `−1`, `+1`, `+10`: move the mark by seconds; the chart, the phase bar and DTR follow as a preview. Press `Save` to record it. Each touch of these buttons starts the 30 seconds over; if the time runs out before you save, the mark stays as it was and the screen says `Not saved`.
 - ✕ closes the frame early.
 
-To correct a mark later in the roast, tap a button that already shows its time (tinted green): the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
+To correct a mark later in the roast, tap a mark button with the pencil ✎: the frame opens for another 30 seconds. The button that takes the mark away then says `Remove` and needs a second press (`Tap again`). The mark buttons always work.
 
 The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
 A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Marks` panel of the `Details` page (section 5) or of the `Batches` tab (section 6).
@@ -129,7 +130,7 @@ The other buttons are **at the top** (on a phone inside ☰, except `Abort batch
 | Roasting | `Abort batch` |
 | After Drop | `Email` (only when email is set up, and then it comes first), `Set overlay`, `Past` |
 
-`Abort batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button above the mark bar (section 3).
+`Abort batch` has no number key, and also needs a second press within 5 seconds. A note is not a mark: it has the `Note` button on the chart (section 3).
 Enter presses only the mark button that is filled in colour, never `Email`.
 
 On a laptop, keys work on the `Roast` tab (not while you type in a box):

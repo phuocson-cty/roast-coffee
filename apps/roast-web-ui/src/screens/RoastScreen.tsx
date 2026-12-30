@@ -152,9 +152,10 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
               </span>
             ))}
           </div>
+          <NoteBox locale={locale} active={running} enabled={!offline} text={note} onText={onNote} onAdd={onAddNote} />
           {toast}
         </div>
-        {/* One fixed height per layout. The note box is the second child in every state, so it is never remounted. */}
+        {/* While a batch runs it is there only when it has something to show; the chart has its place otherwise. */}
         <div className="dock">
           {running ? (
             // The question stays mounted under the notice: an editor opened from it keeps what was typed.
@@ -169,7 +170,6 @@ export function RoastScreen({ view, flow, tokens, offline, onRun, onAddNote, not
           ) : (
             <NextBatchCard locale={locale} server={view.defaults} draft={draft} onDraft={onDraft} operator={operator} onAskOperator={onAskOperator} clockSynced={view.clockSynced} />
           )}
-          <NoteBox locale={locale} active={running} enabled={!offline} text={note} onText={onNote} onAdd={onAddNote} />
         </div>
         {/* Over the dock, which it hides while it is there. */}
         {edited && batchId !== null && (

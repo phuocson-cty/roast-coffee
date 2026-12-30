@@ -18,7 +18,7 @@ export interface NoteBoxProps {
 }
 
 /**
- * A note on the running batch: the button in the dock opens the field upward over the chart; Enter or Add logs it. The field
+ * A note on the running batch: the button lies in the lower right corner of the chart, where no curve runs, and opens the field above it; Enter or Add logs it. The field
  * is cleared (and closed) only once the note is recorded; a failed send keeps the text so it can be tried again, and a dot
  * on the button says text is waiting. It never opens by itself and never takes focus by itself.
  */
@@ -96,9 +96,8 @@ export function NoteBox({ locale, active, enabled, text, onText, onAdd }: NoteBo
 
   return (
     <div ref={slot} className="note-slot" hidden={!active}>
-      <button ref={button} type="button" className="btn note-open" aria-label={t(locale, 'prompt.note')} aria-expanded={shown} aria-controls={`${id}-box`} onClick={toggle}>
-        <span aria-hidden="true">✎</span>
-        <span className="note-word">{t(locale, 'prompt.note')}</span>
+      <button ref={button} type="button" className="btn note-open" aria-expanded={shown} aria-controls={`${id}-box`} onClick={toggle}>
+        {t(locale, 'prompt.note')}
         {text.trim() !== '' && <span className="note-dot" aria-hidden="true" />}
       </button>
       <form id={`${id}-box`} className="notebox" hidden={!shown} onSubmit={submit} onKeyDown={onKeyDown}>

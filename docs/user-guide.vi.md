@@ -37,7 +37,8 @@ dùng điện thoại thì xếp từ trên xuống. Xoay máy giữa mẻ khôn
   đầu mẻ, biểu đồ hiện vài phút gần nhất của máy rang để bạn thấy máy đang chạy. Thông báo hiện đè lên phần trên biểu đồ; chạm vào để tắt.
 - **Phần phía trên hàng nút** đổi theo lúc rang:
   - Chưa rang (và sau khi Xả): **mẻ tiếp theo**, gồm ba nút `Robusta`, `Arabica`, `Liberica`, ô nguyên liệu, ô khối lượng (kg) và nút ghi tên người rang. Xem mục 3.
-  - Đang rang: câu hỏi chờ (mục 3) và nút `Ghi chú` (trên điện thoại chỉ có hình ✎).
+  - Đang rang: câu hỏi chờ hoặc khung sửa mốc (mục 3). Khi không có gì để hỏi hay sửa thì phần này không hiện, biểu đồ chiếm luôn chỗ đó.
+- **Nút `Ghi chú`** (chỉ khi đang rang) nằm ở góc dưới bên phải biểu đồ.
 - **Hàng nút đánh dấu** ở dưới cùng (mục 4): sáu nút luôn ở cùng chỗ (điện thoại xếp hai hàng, mỗi hàng ba nút), nút tô màu là bước thường làm tiếp theo.
 
 Trong một mẻ, đường RoR, ô `RoR BT` và đường dự báo chỉ hiện sau TP, vì trước đó nhiệt độ còn đang hạ.
@@ -58,7 +59,7 @@ Nếu đồng hồ máy Pi chưa đồng bộ, phần này cảnh báo: ngày tr
 **3. Trong khi rang.** **TP** (điểm nhiệt hạt quay đầu) được đánh dấu tự động khi nhiệt đã hạ rồi bắt đầu lên, và **Khô** (Dry End) được
 đánh dấu khi nhiệt đạt mức đã cài trong thẻ `Cài đặt`. Bạn vẫn tự bấm `TP` hoặc `Khô` được khi chưa có; mỗi nút chỉ đánh dấu một lần, rồi nút ghi giờ đã đánh dấu. Bấm nhầm thì xem cách sửa ở cuối bước 6.
 
-**4. Ghi chú.** Bấm `Ghi chú` (✎ trên điện thoại): ô ghi mở ra phía trên, đè lên biểu đồ. Gõ rồi bấm `Thêm`, hoặc nhấn Enter. Ghi xong ô tự đóng. Bấm ra ngoài hoặc bấm lại nút thì ô đóng mà chữ vẫn còn; nút có chấm đỏ để nhắc.
+**4. Ghi chú.** Bấm `Ghi chú` ở góc dưới bên phải biểu đồ: ô ghi mở ra phía trên nút, đè lên biểu đồ. Gõ rồi bấm `Thêm`, hoặc nhấn Enter. Ghi xong ô tự đóng. Bấm ra ngoài hoặc bấm lại nút thì ô đóng mà chữ vẫn còn; nút có chấm đỏ để nhắc.
 Ghi chú chưa gửi được, hoặc chưa kịp gửi khi Xả, vẫn còn trong ô: đến mẻ sau bấm `Ghi chú` sẽ thấy.
 Gas và gió hiện chưa ghi được trên màn hình này.
 
@@ -75,7 +76,7 @@ Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 - `−10`, `−1`, `+1`, `+10`: dời mốc theo giây; biểu đồ, thanh giai đoạn và DTR đổi theo để bạn xem trước. Bấm `Lưu` để ghi. Mỗi lần chạm vào các nút này, 30 giây được tính lại từ đầu; hết giờ mà chưa lưu thì mốc giữ nguyên và màn hình báo `Chưa lưu`.
 - ✕ đóng khung sớm.
 
-Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút đã có giờ (nền xanh nhạt) để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
+Khung đã tắt mà vẫn cần sửa trong lúc rang thì chạm vào nút mốc có hình cây bút ✎ để mở lại 30 giây; khi đó nút bỏ mốc ghi `Bỏ mốc` và cần bấm lần nữa (`Chạm lần nữa`). Hàng nút đánh dấu luôn bấm được.
 
 Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
 Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Sau khi Xả thì sửa trong khung `Các mốc` ở trang `Chi tiết` (mục 5) hoặc thẻ `Mẻ rang` (mục 6).
@@ -130,7 +131,7 @@ Các nút còn lại nằm **trên cùng** (trên điện thoại nằm trong �
 | Đang rang | `Hủy mẻ` |
 | Sau khi Xả | `Gửi email` (chỉ khi đã cài email, và khi đó đứng đầu), `Đặt mẻ mẫu`, `Mẻ trước` |
 
-`Hủy mẻ` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` phía trên hàng nút (mục 3).
+`Hủy mẻ` không có phím số, và cũng cần bấm lần nữa trong 5 giây. Ghi chú không phải nút đánh dấu: nó nằm ở nút `Ghi chú` trên biểu đồ (mục 3).
 Enter chỉ bấm nút đánh dấu đang tô màu, không bao giờ bấm `Gửi email`.
 
 Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi đang gõ trong ô):

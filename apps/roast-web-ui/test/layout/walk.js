@@ -64,7 +64,7 @@ async (page) => {
   const L = {
     marks: '1 mark bar rectangle identical in IDLE, ROASTING, question, DEVELOPMENT, SUMMARY',
     slot: '2 strip height equals phase-bar height',
-    dock: '3 dock height identical with and without a question',
+    dock: '3 the dock has its one height, or while a batch runs none',
     scroll: '4 the roast tab does not scroll, nothing is cut off',
     hit: '5a every mark button is hit by elementFromPoint at its centre',
     size: '5b marks >= 64 px (phone) / 80 px (iPad), other targets >= 44 px',
@@ -247,7 +247,7 @@ async (page) => {
         const b = base[name(v)];
         check(L.marks, m.marks === b.marks, `${at}: ${m.marks} != ${b.marks}`);
         check(L.slot, m.slotChild && m.slotChild[3] === 52, `${at}: ${m.slotChild}`);
-        check(L.dock, m.dock[3] === b.dock[3], `${at}: ${m.dock[3]} != ${b.dock[3]}`);
+        check(L.dock, m.dock[3] === b.dock[3] || (m.dock[3] === 0 && m.state.includes('running') && m.chips === 0), `${at}: ${m.dock[3]} != ${b.dock[3]}`);
         check(L.scroll, m.page[0] === m.page[1] && m.page[2] === m.page[3] && m.app[0] <= m.app[1] && m.app[2] <= m.app[3] && m.body[0] <= m.body[1] && m.body[2] <= m.body[3] && m.markBottom <= v.h - 7.5, `${at}: page ${m.page} app ${m.app} body ${m.body} marks end ${m.markBottom}`);
         check(L.hit, m.hit.length === 6 && m.hit.every(Boolean), `${at}: ${m.hit}`);
         check(L.size, m.markH >= (v.kind === 'phone' ? 64 : 80) - 0.1 && m.small.length === 0, `${at}: mark ${m.markH}; ${m.small}`);
@@ -497,7 +497,7 @@ async (page) => {
             return {
               marks,
               sideways: Math.max(document.scrollingElement.scrollWidth - innerWidth, body.scrollWidth - body.clientWidth),
-              dockSeen: dock.bottom <= b.bottom + 0.5 && dock.top >= b.top - 0.5,
+              dockSeen: dock.height === 0 || dock.bottom <= b.bottom + 0.5 && dock.top >= b.top - 0.5,
               marksTop: document.querySelector('.marks').getBoundingClientRect().top,
               bodyH: Math.round(b.height),
               overflow: body.scrollHeight - body.clientHeight,
