@@ -999,6 +999,173 @@ button:disabled {
   min-height: 44px;
 }
 
+
+/* ---- correcting a mark ---- */
+
+/* The question and the notice share one place; while the notice is there the question is only unseen. */
+.dock-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.dock-main > * {
+  grid-area: 1 / 1;
+}
+.dock-main.noticed > .chips {
+  visibility: hidden;
+}
+.dock-main.noticed .chip-pop {
+  visibility: visible;
+}
+.mark-notice {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mark-notice > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mark-notice .btn {
+  flex: none;
+  padding: 0 12px;
+  font-size: 16px;
+}
+/* Over the dock and up over the chart, never over the mark bar. */
+.mark-panel {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  z-index: 10;
+  max-height: calc(100cqh);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: 0 6px 18px #0000004d;
+}
+.mark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.mark-close {
+  width: 44px;
+  height: 44px;
+  margin: -8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 20px;
+}
+.mark-now {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 34px;
+}
+.mark-bt {
+  color: var(--bt);
+  font-size: 18px;
+}
+.mark-steps,
+.mark-actions {
+  display: flex;
+  gap: 6px;
+}
+.mark-steps .btn,
+.mark-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+}
+.mark-steps .btn {
+  font-size: 16px;
+}
+.mark-hint {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mark-err {
+  color: var(--et);
+}
+.marks .btn.editing {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.mark-list {
+  flex: none;
+  padding: 8px;
+  overflow: visible;
+}
+.mark-row {
+  border-top: 1px solid var(--line);
+}
+.mark-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.mark-line strong {
+  width: 36px;
+}
+.mark-line .num {
+  flex: 1;
+  font-weight: 700;
+}
+.mark-line .btn {
+  min-width: 64px;
+}
+.mark-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.mark-edit input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.mark-figs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mark-figs > div {
+  display: flex;
+  flex-direction: column;
+}
+.mark-figs .num {
+  font-size: 20px;
+  font-weight: 700;
+}
+.mark-saved {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* The chart box has a size from the grid; the canvas inside is absolute, so it can never resize its own box. */
 .chartbox {
   position: relative;

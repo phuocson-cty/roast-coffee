@@ -37,7 +37,7 @@ const render = (over: Partial<ViewModel>, note = ''): string =>
         onNote={() => {}}
       send={async () => ({ ok: true, value: null })}
       onDetails={() => {}}
-      onDiscard={() => {}}
+      onDiscard={() => {}} onError={() => {}}
       draft={untouchedDraft}
       onDraft={() => {}}
       operator="A"
@@ -194,7 +194,7 @@ describe('where each control is on the roast screen', () => {
         onNote={() => {}}
         send={async () => ({ ok: true, value: null })}
         onDetails={() => {}}
-        onDiscard={() => {}}
+        onDiscard={() => {}} onError={() => {}}
         draft={untouchedDraft}
         onDraft={() => {}}
         operator="A"

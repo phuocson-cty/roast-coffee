@@ -56,7 +56,7 @@ Nếu đồng hồ máy Pi chưa đồng bộ, phần này cảnh báo: ngày tr
 **2. Nạp.** Bấm `Nạp` đúng lúc cho hạt vào máy. Một lần bấm là đủ: không có ô nào mở ra, và mẻ dùng các giá trị đang hiện trong phần mẻ tiếp theo. Để trống nguyên liệu không bao giờ chặn việc Nạp. Chỉ khối lượng không phải là số, hoặc nằm ngoài 0,1 đến 100 kg, mới chặn, và màn hình nói lý do (`Nhập một số (ví dụ 12,5)`). Mọi lần bấm `Nạp` trong vòng 2 giây sau khi màn hình vừa chuyển sang chờ hoặc sang sau Xả đều bị bỏ qua, kể cả lần bấm đầu tiên, để một cú chạm thừa không bắt đầu mẻ mới; màn hình nhắc `Chờ 2 giây rồi bấm Nạp lại`.
 
 **3. Trong khi rang.** **TP** (điểm nhiệt hạt quay đầu) được đánh dấu tự động khi nhiệt đã hạ rồi bắt đầu lên, và **Khô** (Dry End) được
-đánh dấu khi nhiệt đạt mức đã cài trong thẻ `Cài đặt`. Bạn vẫn tự bấm `TP` hoặc `Khô` được khi chưa có; mỗi nút chỉ đánh dấu một lần, rồi nút ghi giờ đã đánh dấu.
+đánh dấu khi nhiệt đạt mức đã cài trong thẻ `Cài đặt`. Bạn vẫn tự bấm `TP` hoặc `Khô` được khi chưa có; mỗi nút chỉ đánh dấu một lần, rồi nút ghi giờ đã đánh dấu. Bấm nhầm thì xem cách sửa ở cuối bước 6.
 
 **4. Ghi chú.** Bấm `Ghi chú` (✎ trên điện thoại): ô ghi mở ra phía trên, đè lên biểu đồ. Gõ rồi bấm `Thêm`, hoặc nhấn Enter. Ghi xong ô tự đóng. Bấm ra ngoài hoặc bấm lại nút thì ô đóng mà chữ vẫn còn; nút có chấm đỏ để nhắc.
 Ghi chú chưa gửi được, hoặc chưa kịp gửi khi Xả, vẫn còn trong ô: đến mẻ sau bấm `Ghi chú` sẽ thấy.
@@ -68,6 +68,14 @@ Chúng không giành con trỏ, không phát tiếng, và không ghi gì cho đ�
 Bỏ qua cũng không sao: số liệu sửa lại được sau (mục 5 và 6).
 
 **6. First Crack và Second Crack.** Nghe tiếng nổ đầu thì bấm `FC`; thời gian phát triển bắt đầu tính. Nghe tiếng nổ thứ hai thì bấm `SC`.
+
+**Bấm nhầm một mốc?** Có hai cách sửa ngay trong lúc rang:
+
+- **Hoàn tác.** Trong 15 giây sau khi bạn bấm `TP`, `Khô`, `FC` hoặc `SC`, phần phía trên hàng nút ghi mốc vừa đánh dấu (ví dụ `Đã ghi FC lúc 03:22 · 117,7°`) kèm nút `Hoàn tác`. Bấm một lần là bỏ mốc đó.
+- **Sửa giờ.** Chạm vào nút đã có giờ (nền xanh nhạt): bảng `Sửa mốc FC` mở ra. Dời mốc bằng các nút `−10`, `−1`, `+1`, `+10` (giây); biểu đồ, thanh giai đoạn và DTR đổi theo ngay để bạn xem trước. Bấm `Lưu` để ghi, ✕ để đóng mà không đổi gì. `Bỏ mốc` cần bấm lần nữa (`Chạm lần nữa`) trong 5 giây. Hàng nút đánh dấu vẫn bấm được khi bảng đang mở.
+
+Nhiệt độ của mốc luôn lấy từ đường cong đã ghi, không gõ tay. Một mốc phải nằm giữa hai mốc bên cạnh. Bỏ `FC` thì `SC` cũng bị bỏ, và mẻ trở lại lúc trước First Crack; nếu hạt đã qua nhiệt độ Dry End thì `Khô` được điền vào đúng lúc đó.
+Mốc do phần mềm tự đánh dấu thì dời được, nhưng không bỏ được trong lúc rang. `Nạp` và `Xả` không sửa giờ được. Mẻ đã Xả thì sửa ở thẻ `Mẻ rang` (mục 6).
 
 **7. Xả.** Bấm `Xả`. Nút hiện `Chạm lần nữa để xác nhận`: bấm lại trong vòng 5 giây. Lần bấm thứ hai quá nhanh (dưới 0,4 giây) bị bỏ
 qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu mẻ là đã hủy.
@@ -90,7 +98,7 @@ Màn hình khoá hoặc chuyển sang ứng dụng khác thì có thể mất ti
 Dưới cùng màn hình là **một hàng sáu nút đánh dấu, luôn đúng thứ tự này và đúng chỗ này** (trên điện thoại là hai hàng: `Nạp` `TP` `Khô` / `FC` `SC` `Xả`). Chúng không bao giờ dời chỗ hay bị thay bằng nút khác; chỉ có trạng thái đổi:
 
 - nút chưa dùng được lúc này thì **chữ xám**;
-- dấu đã đánh rồi thì **nền xanh nhạt và hiện giờ** ngay trên nút;
+- dấu đã đánh rồi thì **nền xanh nhạt và hiện giờ** ngay trên nút; đang rang thì chạm vào để sửa mốc (mục 3);
 - nút bước tiếp theo thì **tô màu** (cả màn hình chỉ có một nút tô màu này).
 
 | Vị trí | Nút | Phím |
@@ -129,7 +137,7 @@ Trên máy tính, các phím dùng được ở thẻ `Rang` (không phải khi 
 | Enter | Bấm nút đang tô màu (bước tiếp theo). Xác nhận `Xả` hoặc `Hủy mẻ` đang chờ. Bị bỏ qua trong 0,4 giây sau khi nút tô màu vừa đổi |
 | 1 đến 6 | Bấm nút ở vị trí đó (1 = `Nạp` … 6 = `Xả`); nút đang mờ thì không làm gì |
 | `t` `d` `f` `s` | `TP`, `Khô`, `FC`, `SC` |
-| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
+| `x` hoặc Esc | Bỏ `Xả` hoặc `Hủy mẻ` đang chờ. Khi bảng sửa mốc đang mở, Esc đóng bảng. Sau khi Xả thì đóng dải `Mẻ vừa xong` |
 
 Các phím `g`, `n`, `w` của bản cũ không còn. Lỡ bấm một nút hai lần liền nhau thì nó chỉ chạy một lần.
 
@@ -173,6 +181,8 @@ ví dụ `đã cân 2/3` (2 trong 3 mẻ đã rang xong có khối lượng), v�
 
 **Mở một mẻ** sẽ hiện biểu đồ, các số, `Gas/Gió và ghi chú` và các thao tác sau:
 
+- **Sửa mốc.** Khung `Các mốc` có cho mẻ đã rang xong: `TP`, `Khô`, `FC`, `SC`, mỗi mốc có nút `Sửa`, hoặc `Thêm` nếu chưa có. Kéo thanh trượt hoặc bấm `−10`, `−1`, `+1`, `+10` (giây); biểu đồ đổi theo, thời gian phát triển và DTR hiện số mới cạnh số `đang lưu`. Bấm `Lưu`, `Hủy`, hoặc `Bỏ mốc` (hai lần).
+  Khi dời `FC` ra sau mà mẻ chưa có `Khô`, mốc này ghi `tự điền khi lưu`. Lưu xong, khung cho biết ai sửa, giá trị cũ và giá trị mới; các thay đổi này cũng được lưu trong lịch sử của mẻ. Tệp tải về và báo cáo gửi sau đó dùng số mới; email đã gửi thì không đổi.
 - **Sửa mẻ.** Khung `Sửa mẻ` có cho mọi mẻ, kể cả mẻ đang rang: chọn `Loại cà phê` (bấm lại nút đang chọn, hoặc `Chưa chọn`, để bỏ chọn), sửa `Nguyên liệu` (không được để trống) và `Khối lượng nhân xanh (kg)`
   (khối lượng hạt cho vào máy, không phải khối lượng sau rang), rồi bấm `Lưu`. Mọi thay đổi được lưu lại cùng người sửa, lúc sửa và giá trị cũ; chưa có màn hình nào xem lịch sử này.
 - **Khối lượng sau rang.** Nhập khối lượng vào ô `Khối lượng sau rang (kg)` rồi bấm `Lưu khối lượng`. Hao hụt và thanh tổng của ngày cập nhật ngay. Sau này bạn vẫn sửa lại được theo cách đó.

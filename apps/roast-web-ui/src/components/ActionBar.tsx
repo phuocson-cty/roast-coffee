@@ -1,5 +1,7 @@
 import { fmt, type FlowState, type Pill, type PillId } from '@roast/client';
+import type { MarkType } from '@roast/core';
 import { t, type Locale, type MessageKey } from '@roast/i18n';
+import { markName, PILL_MARK } from '../review/markEdit';
 
 export interface ActionBarProps {
   locale: Locale;
@@ -11,20 +13,25 @@ export interface ActionBarProps {
   /** No link to roastd, or the bridge says it cannot reach it. A press still lands (App says so), but runs nothing. */
   disabled: boolean;
   onRun(id: PillId): void;
+  /** While a batch roasts: a mark already made opens its correction. */
+  onEdit?(type: MarkType): void;
+  editing?: MarkType | null;
 }
 
 /**
  * The mark bar: six buttons, always in the same order (Charge, TP, Dry, FC, SC, Drop) and the same place at the bottom of
  * the screen. Only the flags change between states, so a button never moves. The next expected mark has the accent fill (the
- * only one on the screen); a mark that cannot be pressed now is quiet; a mark already made is tinted and shows its time.
+ * only one on the screen); a mark that cannot be pressed now is quiet; a mark already made is tinted and shows its time,
+ * and while the batch roasts a tap on it opens its correction.
  */
-export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun }: ActionBarProps) {
+export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun, onEdit, editing = null }: ActionBarProps) {
   const armedPill = flow.mode === 'confirm' ? flow.armed?.pill : undefined;
   return (
     <div className="actions">
       <div className="marks">
         {pills.map((p, i) => {
           const armed = armedPill === p.id;
+          const mark = onEdit && p.done && !p.enabled ? PILL_MARK[p.id] : undefined;
           const cls = [
             'btn',
             i === defaultIndex && p.enabled ? 'main' : '',
@@ -32,6 +39,7 @@ export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun }
             p.done ? 'done' : '',
             !p.enabled ? 'dim' : '',
             armed ? 'armed' : '',
+            mark !== undefined && mark === editing ? 'editing' : '',
             disabled ? 'off' : '',
           ]
             .filter(Boolean)
@@ -42,10 +50,13 @@ export function ActionBar({ locale, pills, defaultIndex, flow, disabled, onRun }
               type="button"
               className={cls}
               data-slot={p.id}
-              aria-disabled={disabled || !p.enabled || undefined}
+              aria-disabled={disabled || (!p.enabled && !mark) || undefined}
+              aria-label={mark ? `${t(locale, 'web.marks.edit', { mark: markName(locale, mark) })}, ${fmt.elapsed(p.at)}` : undefined}
+              aria-expanded={mark ? mark === editing : undefined}
               aria-pressed={p.confirm ? armed : undefined}
               onClick={() => {
                 if (p.enabled) onRun(p.id);
+                else if (mark) onEdit?.(mark);
               }}
             >
               <span>{t(locale, `web.pill.${p.id}` as MessageKey)}</span>

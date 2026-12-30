@@ -1,5 +1,6 @@
 import { computeRor, detectTurningPoint, shouldAutoDryEnd } from './analysis.js';
 import { elapsedSeconds } from './format.js';
+import { editMark, type MarkChange } from './marks.js';
 import { isRoasting, phaseOf, summarize, type BatchSummary } from './summary.js';
 import type {
   BatchMeta,
@@ -182,6 +183,21 @@ export class SessionEngine {
         return ok({ event, replaced: null });
       }
     }
+  }
+
+  /**
+   * Moves a mark of this batch to `t` (seconds since Charge), adds it there, or takes it away (`t` null): see `editMark`.
+   * Taking First Crack away puts a running batch back before it. Allowed while roasting and on the summary.
+   */
+  setMark(type: MarkType, t: number | null, source: string, atMs: number): Result<MarkChange[]> {
+    if (!this._batch || (!this.active && this._batch.status !== 'dropped')) return fail('INVALID_STATE', `cannot change a mark while ${this._state}`);
+    const live = this.active;
+    const endT = live ? this.elapsedAt(atMs) : (this._events.find((e) => e.type === 'DROP')?.t ?? 0);
+    const r = editMark({ events: this._events, samples: this._samples, endT }, { type, t, source }, this.opts, live);
+    if (!r.ok) return r;
+    this._events = r.value.events;
+    if (live) this._state = this.has('FC') ? 'DEVELOPMENT' : 'ROASTING';
+    return ok(r.value.changes);
   }
 
   gasAir(p: EventPayload, source: string, atMs: number): Result<{ event: RoastEvent }> {

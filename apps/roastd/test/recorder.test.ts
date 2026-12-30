@@ -324,3 +324,73 @@ test('a weight edit of the newest batch is what the next Charge starts with; an 
   value(recorder.apply({ cmd: 'update_batch', batchId: 'PS-20261207-02', lot: 'Bao Loc' }, 'Lan', T0 + 5000));
   expect(store.getSetting('lastWeightKg')).toBe(12.5);
 });
+
+// ---- set_mark ---------------------------------------------------------------------
+
+/** Falls from 200 to 90 at 90 s, then half a degree a second: 150 at 210 s. */
+const roastBt = (t: number): number => (t <= 90 ? 200 - (110 * t) / 90 : 90 + (t - 90) / 2);
+const roast = (recorder: Recorder, from: number, to: number, start = T0): void => {
+  for (let t = from; t <= to; t++) recorder.read({ bt: roastBt(t), et: 220 }, start + t * 1000);
+};
+
+test('set_mark takes back a First Crack of the running batch, fills Dry End in and keeps the history; a restart agrees', () => {
+  const { recorder, store } = make();
+  value(recorder.apply({ cmd: 'start_batch', lot: 'A', weightKg: 15 }, 'Lan', T0));
+  roast(recorder, 1, 150);
+  value(recorder.apply({ cmd: 'mark', event: 'FC' }, 'Lan', T0 + 150_000));
+  roast(recorder, 151, 240);
+  const applied = value(recorder.apply({ cmd: 'set_mark', batchId: ID, event: 'FC', t: null }, 'Binh', T0 + 240_000));
+  expect([applied.pushState, applied.pushSnapshot, applied.after]).toEqual([true, true, undefined]);
+  expect(applied.reply).toMatchObject({ by: 'Binh', changes: [{ type: 'DRY_END', to: { t: 210 } }, { type: 'FC', to: null }] });
+  expect(recorder.current().state).toBe('ROASTING');
+  expect(store.listEdits(ID).map((e) => [e.field, e.oldValue, e.newValue, e.editedBy])).toEqual([['DRY_END', null, '210', 'Binh'], ['FC', '150', null, 'Binh']]);
+
+  recorder.flush();
+  const again = make(store).recorder;
+  again.recover(T0 + 241_000);
+  expect(again.current().state).toBe('ROASTING');
+  expect(again.trace().events.map((e) => e.type).sort()).toEqual(['CHARGE', 'DRY_END', 'TP']);
+});
+
+test('set_mark on a dropped batch rewrites its summary, for the one on screen and for an older one', () => {
+  const { recorder, store } = make();
+  const batch = (start: number): void => {
+    value(recorder.apply({ cmd: 'start_batch', lot: 'A', weightKg: 15 }, 'Lan', start));
+    roast(recorder, 1, 150, start);
+    value(recorder.apply({ cmd: 'mark', event: 'FC' }, 'Lan', start + 150_000));
+    roast(recorder, 151, 300, start);
+    value(recorder.apply({ cmd: 'drop' }, 'Lan', start + 300_000));
+  };
+  batch(T0);
+  const first = value(recorder.apply({ cmd: 'set_mark', batchId: ID, event: 'FC', t: 240 }, 'Binh', T0 + 310_000));
+  expect(first.after).toEqual({ kind: 'remarked', batchId: ID });
+  expect(recorder.current().summary).toMatchObject({ dtr: 20, fc: { t: 240, bt: 165 }, dryEnd: { t: 210 } });
+
+  batch(T0 + 400_000);
+  value(recorder.apply({ cmd: 'set_roasted_weight', batchId: ID, kg: 12 }, 'Lan', T0 + 710_000));
+  const older = value(recorder.apply({ cmd: 'set_mark', batchId: ID, event: 'FC', t: 270 }, 'Binh', T0 + 720_000));
+  expect(older.pushState).toBe(false);
+  expect(store.getBatch(ID)!.summary).toMatchObject({ dtr: 10, weightLossPct: 20 });
+  expect(recorder.current().summary).toMatchObject({ dtr: 50 }); // the one on screen is untouched
+});
+
+test('set_mark: refusals and repeats change nothing, and a failed write rolls the engine back', () => {
+  const { recorder, store } = make();
+  value(recorder.apply({ cmd: 'start_batch', lot: 'A', weightKg: 15 }, 'Lan', T0));
+  roast(recorder, 1, 150);
+  value(recorder.apply({ cmd: 'mark', event: 'FC' }, 'Lan', T0 + 150_000));
+  const set = (t: number | null, batchId = ID) => recorder.apply({ cmd: 'set_mark', batchId, event: 'FC', t }, 'Lan', T0 + 151_000);
+  expect(set(null, 'nope')).toMatchObject({ ok: false, code: 'NOT_FOUND' });
+  expect(set(20)).toMatchObject({ ok: false, reason: 'mark_out_of_range' });
+  expect(value(set(150))).toMatchObject({ reply: { changes: [] }, pushState: false, pushSnapshot: false });
+  const real = store.insertEdit.bind(store);
+  store.insertEdit = () => {
+    throw new Error('disk full');
+  };
+  expect(set(null)).toMatchObject({ ok: false, code: 'INTERNAL' });
+  store.insertEdit = real;
+  expect(recorder.current().state).toBe('DEVELOPMENT');
+  expect(store.getBatch(ID)!.events.some((e) => e.type === 'FC')).toBe(true);
+  value(recorder.apply({ cmd: 'abort' }, 'Lan', T0 + 152_000));
+  expect(set(null)).toMatchObject({ ok: false, code: 'INVALID_STATE' });
+});

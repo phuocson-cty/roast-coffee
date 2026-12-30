@@ -745,7 +745,18 @@ async (page) => {
     await press('tp');
     await toastTest(PHONE);
     await shot(PHONE, 'toast');
-    await p.locator('.chip').waitFor({ timeout: 8000 });
+    // The mark just pressed holds the dock for 15 s, with its Undo; its correction opens over the dock.
+    await p.waitForTimeout(1100); // a tap within a second of the press is the end of a double tap
+    await p.locator('.marks [data-slot="tp"]').click();
+    await p.locator('.mark-panel').waitFor({ timeout: 2000 });
+    for (const v of VIEWPORTS) {
+      await size(v);
+      await overChart(v, 'mark editor', '.mark-panel');
+      await shot(v, 'mark-editor');
+    }
+    await size(PHONE);
+    await p.keyboard.press('Escape');
+    await p.locator('.chip').waitFor({ timeout: 20000 });
     await state('question');
     for (const v of VIEWPORTS) {
       await size(v);

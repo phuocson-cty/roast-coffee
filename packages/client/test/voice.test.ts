@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import type { RoastEvent } from '@roast/core';
 import type { ServerMessage, Snapshot } from '@roast/protocol';
 import { Announcer, clipsFor, type VoiceCue } from '../src/voice.js';
@@ -141,4 +141,15 @@ describe('clipsFor', () => {
     expect(of({ key: 'tp', value: null })).toEqual(['tp']);
     expect(of({ key: 'drop', value: 90 })).toEqual(['drop']);
   });
+});
+
+test('a First Crack taken back is said again when it is pressed again; one still there is not', () => {
+  const a = new Announcer();
+  const fc = (t: number): ServerMessage => ({ type: 'event', event: ev('FC', t), replaced: null });
+  a.handle(snap([ev('CHARGE', 0), ev('TP', 95)]), 0);
+  expect(a.handle(fc(200), 0)).toMatchObject({ key: 'fc' });
+  a.handle(snap([ev('CHARGE', 0), ev('TP', 95)]), 0); // the snapshot that follows the undo
+  expect(a.handle(fc(500), 0)).toMatchObject({ key: 'fc' });
+  a.handle(snap([ev('CHARGE', 0), ev('TP', 95), ev('FC', 500)]), 0);
+  expect(a.handle(fc(500), 0)).toBeNull();
 });

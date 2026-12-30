@@ -156,12 +156,12 @@ export function drawChart(ctx: CanvasRenderingContext2D, model: ChartModel, toke
   ctx.textAlign = 'left';
   ctx.textBaseline = 'bottom';
   for (const m of model.markers) {
-    stroke(ctx, [[[m.x, plot.top], [m.x, plot.top + plot.height]]], tokens.ref, 1, [2, 4]);
+    stroke(ctx, [[[m.x, plot.top], [m.x, plot.top + plot.height]]], m.active ? tokens.accent : tokens.ref, m.active ? 2 : 1, [2, 4]);
   }
   for (const m of model.markers) {
     ctx.fillStyle = tokens.accent;
     ctx.beginPath();
-    ctx.arc(m.x, m.y, 4, 0, Math.PI * 2);
+    ctx.arc(m.x, m.y, m.active ? 7 : 4, 0, Math.PI * 2);
     ctx.fill();
     write(m.label, m.lx, m.ly, tokens.text);
   }

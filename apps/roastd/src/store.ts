@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
-import type { BatchMeta, BatchStatus, BatchSummary, RoastEvent, Sample, Species } from '@roast/core';
+import type { BatchMeta, BatchStatus, BatchSummary, MarkType, RoastEvent, Sample, Species } from '@roast/core';
 import type { Locale } from '@roast/i18n';
 
 /** The schema text of each version, kept as written: a migration runs the versions a database has not seen. */
@@ -248,6 +248,10 @@ export class Store {
     })();
   }
 
+  deleteEvent(batchId: string, type: RoastEvent['type']): void {
+    this.db.prepare('DELETE FROM events WHERE batch_id = ? AND type = ?').run(batchId, type);
+  }
+
   updateBatch(
     id: string,
     patch: Partial<Pick<BatchMeta, 'status' | 'endedAt' | 'roastedKg' | 'lot' | 'weightKg'>> & {
@@ -269,8 +273,8 @@ export class Store {
     this.db.prepare(`UPDATE batches SET ${sets.join(', ')} WHERE id = ?`).run(...vals, id);
   }
 
-  /** Notes one change to a batch's name or green weight: what it was, what it became, who and when. */
-  insertEdit(e: { batchId: string; field: 'lot' | 'species' | 'weightKg'; oldValue: string | null; newValue: string | null; editedBy: string; at: number }): void {
+  /** Notes one change to a batch's name, green weight or a mark (its seconds since Charge): what it was, what it became, who and when. */
+  insertEdit(e: { batchId: string; field: 'lot' | 'species' | 'weightKg' | MarkType; oldValue: string | null; newValue: string | null; editedBy: string; at: number }): void {
     this.db
       .prepare('INSERT INTO batch_edits (batch_id, field, old_value, new_value, edited_by, at) VALUES (?, ?, ?, ?, ?, ?)')
       .run(e.batchId, e.field, e.oldValue, e.newValue, e.editedBy, e.at);

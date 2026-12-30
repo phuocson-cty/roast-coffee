@@ -19,7 +19,7 @@ import type { Clock } from './clock.js';
 import { batchPrefix, type Config } from './config.js';
 import { listPorts } from './discovery.js';
 import { LiveSettings, type SettingsChange } from './liveSettings.js';
-import { batchTitle, writeBatchFiles, writeBatchJson } from '@roast/export';
+import { batchCsv, batchTitle, writeBatchFile, writeBatchFiles, writeBatchJson } from '@roast/export';
 import type { MailMessage } from './mail/compose.js';
 import { ReportMail } from './mail/reportMail.js';
 import { backupDue, localDateParts, runBackup } from './backup.js';
@@ -109,6 +109,8 @@ export class Roastd extends EventEmitter {
   private exiting = false;
   private stopped = false;
   /** Export writes run one after another, so an older write never lands over a newer one. */
+  /** Batches whose chart file waits for the roast to end: drawing it is synchronous and must not stall the sampler. */
+  private readonly staleCharts = new Set<string>();
   private exportChain: Promise<void> = Promise.resolve();
 
   constructor(private readonly deps: DaemonDeps) {
@@ -383,6 +385,18 @@ export class Roastd extends EventEmitter {
       this.exportBatch(after.batchId, 'json');
       this.mail.weighed(after.batchId);
     }
+    if (after?.kind === 'remarked') {
+      if (this.idle()) this.exportBatch(after.batchId, 'all');
+      else {
+        this.exportBatch(after.batchId, 'data');
+        this.staleCharts.add(after.batchId);
+      }
+    }
+    // The charts left waiting by a mark corrected during the roast that has just ended.
+    if (this.staleCharts.size > 0 && this.idle()) {
+      for (const id of this.staleCharts) this.exportBatch(id, 'all');
+      this.staleCharts.clear();
+    }
     if (after?.kind === 'edited') this.exportBatch(after.batchId, 'json'); // JSON only: chart rendering is synchronous and must not stall the sampler during a roast; no mail
     return ok(applied.reply);
   }
@@ -398,6 +412,7 @@ export class Roastd extends EventEmitter {
     switch (cmd.cmd) {
       case 'start_batch':
       case 'mark':
+      case 'set_mark':
       case 'gas_air':
       case 'note':
       case 'drop':
@@ -478,7 +493,7 @@ export class Roastd extends EventEmitter {
    * Writes a dropped batch's files in the background. A failure is logged and never reaches the command that
    * triggered it: the Drop stands. Reads the batch when its turn comes, so the newest data is written.
    */
-  private exportBatch(id: string, what: 'all' | 'json'): void {
+  private exportBatch(id: string, what: 'all' | 'json' | 'data'): void {
     const { store, config, log } = this.deps;
     this.exportChain = this.exportChain.then(async () => {
       try {
@@ -486,8 +501,13 @@ export class Roastd extends EventEmitter {
         if (!b || b.meta.status !== 'dropped') return; // an aborted batch is not exported
         if (what === 'json') {
           await writeBatchJson(config.paths.logsDir, b);
+          return;
+        }
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (what === 'data') {
+          await writeBatchFile(config.paths.logsDir, `${id}.csv`, batchCsv(b, timeZone));
+          await writeBatchJson(config.paths.logsDir, b);
         } else {
-          const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           await writeBatchFiles(config.paths.logsDir, b, { timeZone, title: batchTitle(b, timeZone) });
         }
       } catch (e) {
@@ -533,6 +553,7 @@ export class Roastd extends EventEmitter {
       // Field by field: a channel also holds its slave id and registers, which clients have no use for.
       channels: this.deps.profile.channels.map(({ name, label, chart }) => ({ name, label: label ?? name, chart })),
       firstCrackC: config.batch.firstCrackC ?? null,
+      dryEndC: config.batch.dryEndC,
       warnings: [...(this.deps.warnings ?? [])],
     };
   }

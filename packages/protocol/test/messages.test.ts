@@ -171,3 +171,10 @@ test('an email command keeps the language it asks for, and refuses one that does
   expect(body({ cmd: 'test_email', to: 'a@b.co', locale: 'vi' })).toEqual({ cmd: 'test_email', to: 'a@b.co', locale: 'vi' });
   expect(body({ ...mail, locale: 'xx' })).toBeNull();
 });
+
+test('set_mark takes a mark and a time after Charge, or null to take it away', () => {
+  const set = (extra: object) => parseClientMessage(cmdLine({ cmd: 'set_mark', batchId: 'PS-1', event: 'FC', ...extra })).ok;
+  expect([set({ t: 480 }), set({ t: null })]).toEqual([true, true]);
+  expect([set({}), set({ t: 0 }), set({ t: -3 }), set({ t: '480' }), set({ t: 480, event: 'DROP' }), set({ t: 480, event: 'CHARGE' })]).toEqual([false, false, false, false, false, false]);
+  expect(PIN_GATED_COMMANDS.has('set_mark')).toBe(false);
+});

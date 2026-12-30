@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import type { Sample } from '@roast/core';
+import type { MarkType, Sample } from '@roast/core';
 import type { ViewModel } from '@roast/client';
 import { t } from '@roast/i18n';
 import { chartKeys } from '../chart/channels';
@@ -23,7 +23,7 @@ function previewSamples(view: ViewModel): Sample[] {
  * The curve. The box is sized by the grid (never by the canvas); it is measured here and the same size feeds both the
  * chart model and the canvas, so the plot and the pixels always agree.
  */
-export function ChartPanel({ view, tokens, frozen = false, live = false, padTop = 0 }: { view: ViewModel; tokens: ThemeTokens; frozen?: boolean; live?: boolean; padTop?: number }) {
+export function ChartPanel({ view, tokens, frozen = false, live = false, padTop = 0, activeMark = null }: { view: ViewModel; tokens: ThemeTokens; frozen?: boolean; live?: boolean; padTop?: number; activeMark?: MarkType | null }) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const { width, height } = useElementSize(boxRef);
 
@@ -46,10 +46,11 @@ export function ChartPanel({ view, tokens, frozen = false, live = false, padTop 
         frozen,
         measure: measureLabel,
         padTop,
+        activeMark,
       }),
     // `view` as a whole changes on every push; these are the fields the model reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [showPreview, frozen, view.samples, view.preview, view.overlay, view.events, view.nowT, view.locale, width, height, extraKey, padTop],
+    [showPreview, frozen, view.samples, view.preview, view.overlay, view.events, view.nowT, view.locale, width, height, extraKey, padTop, activeMark],
   );
   const curves = useMemo<CurveVisibility>(() => ({ bt: true, et: true, ror: true, overlay: true, gas: true, air: true, extras: extraKeys }), [extraKey]); // eslint-disable-line react-hooks/exhaustive-deps
 

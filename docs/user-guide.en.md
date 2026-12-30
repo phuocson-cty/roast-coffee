@@ -55,7 +55,7 @@ If the Pi's clock is not synced, this area warns you: the date in the batch ID m
 **2. Charge.** Press `Charge` when the beans go in. One press is enough: no box opens, and the batch uses the values shown in the next-batch area. An empty material never stops a Charge. Only a weight that is not a number, or is outside 0.1 to 100 kg, stops it, and the screen says why (`Enter a number (e.g. 12.5)`). Any `Charge` press within 2 seconds after the screen has just gone to idle or to the after-Drop state is ignored, the first one too, so a stray tap cannot start a new batch; the screen says `Wait 2 seconds and press Charge again`.
 
 **3. While roasting.** **TP** (the turning point) is marked by itself once the bean temperature has dropped and started to rise, and **Dry**
-(dry end) when it reaches the temperature set in `Settings`. You can still press `TP` or `Dry` yourself while it is not marked; each button marks once, and then shows the time it was marked.
+(dry end) when it reaches the temperature set in `Settings`. You can still press `TP` or `Dry` yourself while it is not marked; each button marks once, and then shows the time it was marked. For a wrong press, see the end of step 6.
 
 **4. Notes.** Press `Note` (✎ on a phone): the note field opens upward, over the chart. Type and press `Add`, or press Enter. Once recorded, the field closes. Press outside it, or the button again, to close it and keep the text; a red dot on the button reminds you.
 A note that could not be sent, or was not sent before Drop, stays in the field: press `Note` in the next batch to find it.
@@ -67,6 +67,14 @@ They never take the cursor, never make a sound, and record nothing until you tap
 Ignoring them is fine: the data can be corrected afterwards (sections 5 and 6).
 
 **6. First and Second Crack.** When you hear the first crack, press `FC`; the development time starts. For the second crack press `SC`.
+
+**Pressed a mark by mistake?** There are two ways to correct it while roasting:
+
+- **Undo.** For 15 seconds after you press `TP`, `Dry`, `FC` or `SC`, the area above the mark buttons names the mark (for example `FC recorded at 03:22 · 117.7°`) with an `Undo` button. One press takes the mark back.
+- **Change the time.** Tap a button that already shows its time (tinted green): the panel `Edit FC` opens. Move the mark with `−10`, `−1`, `+1`, `+10` (seconds); the chart, the phase bar and DTR follow at once as a preview. `Save` records it, ✕ closes without a change. `Remove` needs a second press (`Tap again`) within 5 seconds. The mark buttons still work while the panel is open.
+
+The temperature of a mark always comes from the recorded curve; it is never typed. A mark must lie between the marks beside it. Taking `FC` away takes `SC` away too and puts the batch back before First Crack; if the beans are already past the dry end temperature, `Dry` is filled in at the moment they reached it.
+A mark the software made by itself can be moved but not removed while roasting. The times of `Charge` and `Drop` cannot be changed. After Drop, correct marks in the `Batches` tab (section 6).
 
 **7. Drop.** Press `Drop`. The button says `Tap again to confirm`: press it again within 5 seconds. A second press that comes too fast
 (under 0.4 seconds) is ignored. `Abort batch` (at the top) works the same way; it marks the batch as aborted.
@@ -89,7 +97,7 @@ With the screen locked or another app in front, the sound may stop: use a tablet
 Along the bottom of the screen is **one row of six mark buttons, always in this order and in this place** (on a phone, two rows: `Charge` `TP` `Dry` / `FC` `SC` `Drop`). They never move and are never swapped for other buttons; only their state changes:
 
 - a button that does not apply right now is **written in grey**;
-- a mark already made is **tinted green and shows its time**;
+- a mark already made is **tinted green and shows its time**; while roasting, tap it to correct the mark (section 3);
 - the button for the next step is **filled in colour** (the only filled button on the screen).
 
 | Slot | Button | Key |
@@ -128,7 +136,7 @@ On a laptop, keys work on the `Roast` tab (not while you type in a box):
 | Enter | Presses the button filled in colour (the next step). Confirms an armed `Drop` or `Abort batch`. Ignored for 0.4 seconds after that button changes |
 | 1 to 6 | Presses the button in that slot (1 = `Charge` … 6 = `Drop`); a dimmed button does nothing |
 | `t` `d` `f` `s` | `TP`, `Dry`, `FC`, `SC` |
-| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. After Drop, closes the `Last batch` strip |
+| `x` or Esc | Cancels an armed `Drop` or `Abort batch`. While the panel that edits a mark is open, Esc closes it. After Drop, closes the `Last batch` strip |
 
 The keys `g`, `n` and `w` of the old version are gone. A button pressed twice in a row by accident runs once.
 
@@ -172,6 +180,8 @@ how many have one, for example `weighed 2/3` (2 of the 3 dropped batches have a 
 
 **Opening a batch** shows its chart, its figures, `Gas/Air and notes` and these actions:
 
+- **Edit marks.** The `Marks` panel is there for a finished batch: `TP`, `Dry`, `FC`, `SC`, each with `Edit`, or `Add` when it is missing. Drag the slider or press `−10`, `−1`, `+1`, `+10` (seconds); the chart follows, and the development time and DTR show the new figure beside the `saved` one. Press `Save`, `Cancel`, or `Remove` (twice).
+  When `FC` moves later and the batch has no `Dry`, that mark says `filled in on save`. After saving, the panel says who edited, the old value and the new one; these changes are also kept in the batch's history. Downloads and reports sent afterwards use the new figures; mails already sent do not change.
 - **Edit batch.** The `Edit batch` panel is there for every batch, a roasting one too: choose `Species` (press the selected one again, or `Not set`, to clear it), change `Material` (it must not be empty) and `Green weight (kg)`
   (the weight that went into the roaster, not the roasted weight), then press `Save`. Every change is kept with who made it, when, and the old value; no screen shows this history yet.
 - **Roasted weight.** Type the weight in `Roasted weight (kg)` and press `Save weight`. The loss and the day strip update at once. You can correct it later the same way.

@@ -1,5 +1,6 @@
 import {
   computeRor,
+  editMark,
   elapsedSeconds,
   formatBatchId,
   isRoasting,
@@ -10,6 +11,7 @@ import {
   type EngineCheckpoint,
   type EngineOptions,
   type ErrorCode,
+  type MarkChange,
   type Phase,
   type Reading,
   type Result,
@@ -18,7 +20,7 @@ import {
   type SessionState,
   type Species,
 } from '@roast/core';
-import { isPlaceholderLot, type Command, type LiveSample } from '@roast/protocol';
+import { isPlaceholderLot, type Command, type LiveSample, type SetMarkResult } from '@roast/protocol';
 import type { Store } from './store.js';
 
 const RING_MS = 30 * 60_000;
@@ -37,7 +39,7 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 /** The commands that change what is recorded. */
 export type RecordCommand = Extract<
   Command,
-  { cmd: 'start_batch' | 'mark' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' }
+  { cmd: 'start_batch' | 'mark' | 'set_mark' | 'gas_air' | 'note' | 'drop' | 'abort' | 'dismiss_summary' | 'set_roasted_weight' | 'update_batch' }
 >;
 
 /** What a recorded command changed. Everything is already in the store; the caller tells the outside world. */
@@ -52,7 +54,7 @@ export interface Applied {
   /** Clients need a whole new snapshot. */
   pushSnapshot: boolean;
   /** Work that follows outside recording: files and mail. */
-  after?: { kind: 'started' } | { kind: 'dropped'; batchId: string } | { kind: 'weighed'; batchId: string } | { kind: 'edited'; batchId: string };
+  after?: { kind: 'started' } | { kind: 'dropped'; batchId: string } | { kind: 'weighed'; batchId: string } | { kind: 'edited'; batchId: string } | { kind: 'remarked'; batchId: string };
 }
 
 export interface ReadingResult {
@@ -241,6 +243,9 @@ export class Recorder {
         });
       }
 
+      case 'set_mark':
+        return this.setMark(cmd, source, now);
+
       case 'gas_air':
       case 'note': {
         const cp = this.engine.checkpoint();
@@ -329,6 +334,59 @@ export class Recorder {
         });
       }
     }
+  }
+
+  /**
+   * Moves, adds or removes a mark of the running batch or of any dropped one. The batch the engine holds changes in the engine
+   * and the store together; an older one in the store only. Each mark that changes leaves one row in the history.
+   */
+  private setMark(cmd: Extract<RecordCommand, { cmd: 'set_mark' }>, source: string, now: number): Result<Applied> {
+    const { store, engine } = this.deps;
+    const b = store.getBatch(cmd.batchId);
+    if (!b) return fail('NOT_FOUND', `no batch ${cmd.batchId}`);
+    if (b.meta.status === 'aborted') return fail('INVALID_STATE', 'the batch was aborted');
+    const inEngine = this.engine.batch?.id === cmd.batchId;
+
+    const cp = this.engine.checkpoint();
+    let changes: MarkChange[];
+    let events: readonly RoastEvent[];
+    if (inEngine) {
+      const r = this.engine.setMark(cmd.event, cmd.t, source, now);
+      if (!r.ok) return r;
+      changes = r.value;
+      events = this.engine.events;
+    } else {
+      const endT = b.events.find((e) => e.type === 'DROP')?.t ?? 0;
+      const r = editMark({ events: b.events, samples: b.samples, endT }, { type: cmd.event, t: cmd.t, source }, engine, false);
+      if (!r.ok) return r;
+      ({ changes, events } = r.value);
+    }
+    const reply: SetMarkResult = { by: source, changes };
+    if (changes.length === 0) return ok({ reply, pushState: false, pushSnapshot: false });
+
+    const dropped = b.meta.status === 'dropped';
+    const failed = this.persist(cmd.cmd, cp, () => {
+      for (const { type, from, to } of changes) {
+        if (to) store.replaceEvent(cmd.batchId, to);
+        else store.deleteEvent(cmd.batchId, type);
+        store.insertEdit({
+          batchId: cmd.batchId,
+          field: type,
+          oldValue: from && String(from.t),
+          newValue: to && String(to.t),
+          editedBy: source,
+          at: now,
+        });
+      }
+      if (dropped) store.updateBatch(cmd.batchId, { summary: summarize(b.meta, events) });
+    });
+    if (failed) return failed;
+    return ok({
+      reply,
+      pushState: inEngine,
+      pushSnapshot: true,
+      ...(dropped && { after: { kind: 'remarked', batchId: cmd.batchId } }),
+    });
   }
 
   /**
