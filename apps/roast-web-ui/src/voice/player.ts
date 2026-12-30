@@ -11,6 +11,25 @@ export function gapBefore(clip: string, previous: string | undefined): number {
   return clip.startsWith('degrees:') ? 0.1 : 0.25;
 }
 
+/** The clips are quieter than a podcast (about -19 against -14 LUFS), and a page cannot turn another app down: they are raised. */
+const VOICE_GAIN = 2.4;
+/** A sentence waits this long (ms) for the sound to start: the tap that allows it is often the press of Charge itself. */
+const HOLD_MS = 4000;
+
+/** The way to the speaker for the clips: louder, with the peaks held down so that nothing is distorted. */
+export function voiceBus(ctx: BaseAudioContext): AudioNode {
+  const gain = ctx.createGain();
+  gain.gain.value = VOICE_GAIN;
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -9;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.12;
+  gain.connect(limiter).connect(ctx.destination);
+  return gain;
+}
+
 /** iPhone and iPad (Safari): the page says how its sound meets that of other apps. Elsewhere sounds mix by themselves. */
 const audioSession = (): { type: string } | undefined => (navigator as { audioSession?: { type: string } }).audioSession;
 
@@ -26,7 +45,10 @@ export class VoicePlayer {
   private ctx: AudioContext | null = null;
   private clips: Clips = {};
   private buffers = new Map<string, Promise<AudioBuffer>>();
+  private bus: AudioNode | null = null;
   private waiting: VoiceCue | null = null;
+  /** Came before the sound had started. */
+  private held: { cue: VoiceCue; at: number } | null = null;
   private speaking = false;
   /** Bumped by `stop`: a sentence that was being prepared is then not started. */
   private turn = 0;
@@ -46,10 +68,15 @@ export class VoicePlayer {
       const session = audioSession();
       if (session) session.type = 'ambient';
       this.ctx = new AudioContext();
+      this.bus = voiceBus(this.ctx);
       this.ctx.onstatechange = () => {
         // A sentence the browser cut off never ends by itself.
-        if (!this.running) this.stop();
+        if (!this.running) this.silence();
         this.onState();
+        const held = this.held;
+        if (!this.running || !held) return;
+        this.held = null;
+        if (performance.now() - held.at < HOLD_MS) this.say(held.cue);
       };
     }
     if (!this.running) void this.ctx.resume().catch(() => {});
@@ -63,12 +90,20 @@ export class VoicePlayer {
   }
 
   say(cue: VoiceCue): void {
-    if (!this.running) return;
+    if (!this.running) {
+      this.held = { cue, at: performance.now() };
+      return;
+    }
     if (this.speaking) this.waiting = cue;
     else void this.speak(cue);
   }
 
   stop(): void {
+    this.held = null;
+    this.silence();
+  }
+
+  private silence(): void {
     this.turn++;
     this.waiting = null;
     this.speaking = false;
@@ -102,7 +137,7 @@ export class VoicePlayer {
       at += gapBefore(names[i]!, names[i - 1]);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
-      source.connect(ctx.destination);
+      source.connect(this.bus!);
       source.start(at);
       at += buffer.duration;
       this.sources.push(source);
@@ -124,7 +159,7 @@ export class VoicePlayer {
       const level = ctx.createGain();
       tone.frequency.value = hz;
       level.gain.setValueAtTime(0, at);
-      level.gain.linearRampToValueAtTime(0.35, at + 0.02);
+      level.gain.linearRampToValueAtTime(0.5, at + 0.02);
       level.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
       tone.connect(level).connect(ctx.destination);
       tone.start(at);
