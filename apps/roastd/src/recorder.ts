@@ -34,8 +34,8 @@ const MAX_RESUME_GAP_SEC = 30 * 60;
 const SUMMARY_RESTORE_MS = 12 * 3600_000;
 /** The next beans start their batch by themselves this long after a Drop; later, Charge is pressed. */
 const NEXT_BEANS_MS = 10 * 60_000;
-/** Drop is refused this long after a batch that roastd started: that press was meant for the batch before it. */
-const LATE_DROP_MS = 120_000;
+/** Drop and Abort are refused this long after the Charge of a batch that roastd started: the press was meant for the one before. */
+const LATE_PRESS_MS = 120_000;
 /** After "not so", BT must climb this far (°C) again before the beans can be seen to leave once more. */
 const REARM_RISE_C = 3;
 /** Settings key: the batches `Changeover` is about, so that a restart does not forget them. */
@@ -520,10 +520,8 @@ export class Recorder {
       }
 
       case 'drop': {
-        const running = this.engine.batch;
-        if (this.roasting && running !== null && running.id === this.autoStarted && now - running.chargeAt < LATE_DROP_MS) {
-          return { ok: false, code: 'INVALID_STATE', message: `${running.id} has only just started: the batch before it is already ended`, reason: 'just_changed_over' };
-        }
+        const late = this.meantForLast(now);
+        if (late) return late;
         const cp = this.engine.checkpoint();
         const r = this.engine.drop(source, now, this.out && this.afterMarks(this.out.t));
         if (!r.ok) return r;
@@ -548,6 +546,8 @@ export class Recorder {
       }
 
       case 'abort': {
+        const late = this.meantForLast(now);
+        if (late) return late;
         const cp = this.engine.checkpoint();
         const r = this.engine.abort(source, now);
         if (!r.ok) return r;
@@ -743,6 +743,13 @@ export class Recorder {
       pushSnapshot: true,
       after: { kind: 'started' },
     });
+  }
+
+  /** The refusal of a Drop or Abort pressed so soon after roastd changed the batch that it was meant for the one before. */
+  private meantForLast(now: number): Result<never> | null {
+    const running = this.engine.batch;
+    if (!this.roasting || running === null || running.id !== this.autoStarted || now - running.chargeAt >= LATE_PRESS_MS) return null;
+    return { ok: false, code: 'INVALID_STATE', message: `${running.id} has only just started: the batch before it is already ended`, reason: 'just_changed_over' };
   }
 
   /** A batch ended or was started by hand: what was seen of the one before is settled. */

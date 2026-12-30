@@ -10,6 +10,12 @@ const BACCO: Array<[number, number, number]> = [
   [1404, 219, 209], [1407, 215, 206], [1410, 216, 211], [1413, 219, 218], [1414, 219, 220], [1415, 218, 220], [1417, 213, 216], [1420, 201, 202],
 ];
 
+/** The next change of batches the same day: 20 s between the two, and no warming of the probe in between. */
+const BACCO_2: Array<[number, number, number]> = [
+  [1230, 215, 219], [1290, 222, 224], [1335, 229, 229], [1336, 230, 229], [1342, 230, 228], [1346, 229, 222], [1350, 228, 216], [1352, 228, 214], [1356, 224, 208],
+  [1360, 218, 200], [1363, 214, 198], [1366, 204, 189], [1370, 188, 173], [1376, 169, 155], [1382, 153, 142],
+];
+
 function readings(points: ReadonlyArray<[number, number, number]>): Sample[] {
   const out: Sample[] = [];
   for (let i = 1; i < points.length; i++) {
@@ -43,6 +49,15 @@ test('the next beans are seen within 6 s of going in, and not when the first one
   const seen = first(readings(BACCO), (s) => detectBeansIn(s, 1388))!;
   expect(seen.found).toEqual({ t: 1414, bt: 219 });
   expect(seen.at).toBeLessThanOrEqual(1420);
+});
+
+test('a second real change, with the next beans right behind: both moments within 2 s, seen within 20 s', () => {
+  const out = first(readings(BACCO_2), detectBeansOut)!;
+  expect(Math.abs(out.found.t - 1343)).toBeLessThanOrEqual(2);
+  expect(out.at).toBeLessThanOrEqual(1360);
+  const into = first(readings(BACCO_2), (s) => detectBeansIn(s, out.found.t))!;
+  expect(Math.abs(into.found.t - 1364)).toBeLessThanOrEqual(2);
+  expect(into.at).toBeLessThanOrEqual(1370);
 });
 
 test('beans that go in at once, before the drum warmed the probe again, are seen by the steeper fall', () => {

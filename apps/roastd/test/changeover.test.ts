@@ -104,10 +104,11 @@ test('Drop pressed late takes the moment the beans left; the next beans then sta
   expect(run({ cmd: 'changeover', action: 'reject' }, 340)).toMatchObject({ ok: false, reason: 'changeover_gone' });
 });
 
-test('the Drop meant for the batch before does not end the one just started', () => {
+test('the Drop or Abort meant for the batch before does not end the one just started', () => {
   const { recorder, feed, run } = make();
   feed(1, 333);
   expect(run({ cmd: 'drop' }, 333)).toMatchObject({ ok: false, reason: 'just_changed_over' });
+  expect(run({ cmd: 'abort' }, 333)).toMatchObject({ ok: false, reason: 'just_changed_over' });
   expect(run({ cmd: 'changeover', action: 'confirm' }, 340).ok).toBe(true);
   expect(run({ cmd: 'drop' }, 341)).toMatchObject({ ok: false, reason: 'just_changed_over' });
   expect(recorder.changeover()).toBeNull();

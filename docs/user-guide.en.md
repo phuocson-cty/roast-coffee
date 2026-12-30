@@ -88,7 +88,7 @@ A mark the software made by itself can be moved but not removed while roasting. 
 - When BT stops rising and falls after `Dry`, the screen says `Beans out at` with the time, and `Drop` shows that time too: pressed late, `Drop` still records it. If the beans are still in the drum, press `Not out yet`.
 - When the next beans go in, the batch ends and the next one starts by itself, with the same names and weight. Both times are taken from the curve.
 - When a hand is free, press `Right`, or `Edit` to move either time by seconds. `Not dropped, still batch 1` (press it twice) puts the two batches back together. With no answer the times stand.
-- In the first 2 minutes of a batch started this way `Drop` does nothing, because that press is usually meant for the batch before.
+- In the first 2 minutes of a batch started this way `Drop` and `Abort batch` do nothing, because that press is usually meant for the batch before.
 
 Charge is still pressed for the first batch, and after a pause of more than 10 minutes. `autoChangeover: false` in `config.yaml` turns all this off.
 

@@ -12,9 +12,9 @@ press Drop. The batch was recorded 33 seconds too long and 28 degrees too cold, 
   for 10 minutes.
 - **A question, not a gate.** The screen shows both times until someone says yes, corrects them or puts the batches back
   together. Silence keeps them.
-- **Drop is refused in the first 2 minutes** of a batch started this way: the operator is pressing it for the batch before.
+- **Drop and Abort are refused in the first 2 minutes** of a batch started this way: the operator is pressing it for the batch before.
 - **The curve between the two moments** stays with the batch that ended, so its Drop can be moved later.
 
-Consequences: the thresholds come from the Bacco, from one change of batches with real readings, and are constants in
+Consequences: the thresholds come from the Bacco, from two changes of batches with real readings, and are constants in
 `packages/core/src/changeover.ts`; another roaster may need others. `autoChangeover: false` in `config.yaml` turns it off. A
 chart of the batch that ended is drawn when the roast after it ends.

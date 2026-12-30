@@ -89,7 +89,7 @@ qua. `Hủy mẻ` (trên cùng) cũng làm như vậy; nút này đánh dấu m�
 - Khi BT ngừng tăng rồi giảm (sau mốc `Khô`), màn hình báo `Hạt đã ra lúc` kèm thời điểm, và nút `Xả` cũng hiện thời điểm đó: bấm `Xả` trễ thì vẫn ghi đúng. Nếu hạt còn trong trống, bấm `Chưa ra`.
 - Khi hạt mẻ sau vào, mẻ trước tự kết thúc và mẻ sau tự bắt đầu, giữ nguyên tên và số kg. Cả hai thời điểm lấy từ đường cong.
 - Khi rảnh tay, bấm `Đúng`, hoặc `Sửa` để chỉnh từng thời điểm theo giây. `Chưa xả, vẫn là mẻ 1` (bấm hai lần) ghép hai mẻ lại thành một. Không bấm gì thì các thời điểm được giữ nguyên.
-- Trong 2 phút đầu của mẻ tự bắt đầu, nút `Xả` không có tác dụng, vì lần bấm đó thường là dành cho mẻ trước.
+- Trong 2 phút đầu của mẻ tự bắt đầu, nút `Xả` và `Hủy mẻ` không có tác dụng, vì lần bấm đó thường là dành cho mẻ trước.
 
 Mẻ đầu tiên, và mẻ sau khi nghỉ hơn 10 phút, vẫn phải bấm `Nạp`. Ghi `autoChangeover: false` trong `config.yaml` để tắt.
 
